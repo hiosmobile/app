@@ -3,10 +3,10 @@ import { NavLink, useLocation } from "react-router-dom";
 
 const navItems = [
   { id: "home", path: "/", icon: "home", label: "home" },
-  { id: "eat", path: "/restaurant", icon: "restaurant", label: "eat" },
-  { id: "stay", path: "/hotelactivities", icon: "hotel", label: "stay" },
-  { id: "rewards", path: "/hirewards", icon: "award_star", label: "rewards" },
-  { id: "more", path: "/profile", icon: "account_circle", label: "you" },
+  { id: "eat", path: "/restaurant", icon: "restaurant", label: "Eat" },
+  { id: "stay", path: "/hotelactivities", icon: "hotel", label: "Stay" },
+  { id: "rewards", path: "/hirewards", icon: "award_star", label: "Rewards" },
+  { id: "more", path: "/profile", icon: "account_circle", label: "Profile" },
 ];
 
 export function BottomNav() {

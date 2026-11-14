@@ -208,7 +208,7 @@ export default function Profile() {
         <Row>
           <Col size={12}>
             <PageHeader
-              title="You"
+              title="Profile"
               subtitle="See your account overview and more below."
               className="joinTop pb-3 metro-anim-list-item delay-1"
             />
@@ -277,7 +277,7 @@ export default function Profile() {
 
             {isAdmin && (
               <Card title="For staff" className="rightColJoinTop metro-anim-list-item delay-4">
-                <MenuActionBtn icon="admin_panel_settings" text="Admin Dashboard" className="full" onClick={() => navigate("/admin")} />
+                <MenuActionBtn icon="admin_panel_settings" text="Admin Dashboard" onClick={() => navigate("/admin")} />
               </Card>
             )}
 
@@ -290,7 +290,7 @@ export default function Profile() {
             </Card>
 
             <Card className="joinBottomRight metro-anim-list-item delay-6" title="The danger zone">
-               <MenuActionBtn icon="warning" text="Delete HiAccount" className="red full" onClick={() => setActiveModal("delete")} />
+               <MenuActionBtn icon="warning" text="Delete HiAccount" className="red" onClick={() => setActiveModal("delete")} />
             </Card>
           </Col>
         </Row>

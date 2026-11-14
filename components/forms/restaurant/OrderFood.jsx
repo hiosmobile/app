@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { TextInput, Dropdown, MenuActionBtn, InfoBubble } from "../../../components/HiMaterial";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, updateDoc, increment, doc } from "firebase/firestore";
 import { db } from "../../../src/firebase";
 import { useAuth } from "../../../src/AuthContext";
 
@@ -9,6 +9,7 @@ export default function OrderFood() {
   const [status, setStatus] = useState("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [step, setStep] = useState(1);
+  const [earnedPoints, setEarnedPoints] = useState(0);
   const isSubmitting = useRef(false);
 
   const [formData, setFormData] = useState({
@@ -67,6 +68,7 @@ export default function OrderFood() {
     isSubmitting.current = true; setStatus("submitting"); setErrorMessage("");
 
     try {
+      // 1. Submit the order
       await addDoc(collection(db, "restaurant_orders"), {
         email: currentUser?.email || "Unknown Guest", restaurant: formData.branch,
         customerName: formData.orderName, tableNumber: formData.tableNumber,
@@ -74,6 +76,16 @@ export default function OrderFood() {
         allergens: formData.hasAllergens === "Yes" ? formData.allergenDetails : "None",
         additionalNotes: formData.notes, createdAt: serverTimestamp(), status: "pending"
       });
+
+      // 2. Award HiRewards Points
+      const pointsToAward = 50;
+      if (currentUser?.uid) {
+        const userRef = doc(db, "users", currentUser.uid);
+        await updateDoc(userRef, {
+          rewardPoints: increment(pointsToAward)
+        });
+        setEarnedPoints(pointsToAward);
+      }
 
       setStatus("success"); window.scrollTo({ top: 0, behavior: "smooth" }); setStep(1);
       setFormData({
@@ -93,7 +105,23 @@ export default function OrderFood() {
         <span className="material-symbols-rounded imageIcon mb-2" style={{ color: "var(--primary)" }}>room_service</span>
         <h3 className="card-title text-center mb-2">Order received!</h3>
         <p className="subtitle mb-3">Your food is being prepared. We will bring it to Table {formData.tableNumber} shortly.</p>
-        <MenuActionBtn icon="add_circle" text="New Order" className="full m-0 mt-3" onClick={() => setStatus("idle")} />
+
+        {earnedPoints > 0 && (
+          <div className="badge rounded-pill mb-3 px-3 py-2" style={{ backgroundColor: "var(--primaryContainer)", color: "var(--onPrimaryContainer)", fontSize: "0.95rem" }}>
+            <span className="material-symbols-rounded" style={{ fontSize: "16px", verticalAlign: "middle", marginRight: "6px" }}>stars</span>
+            You earned {earnedPoints} HiRewards points!
+          </div>
+        )}
+
+        <MenuActionBtn
+          icon="add_circle"
+          text="New Order"
+          className="full m-0 mt-3"
+          onClick={() => {
+            setStatus("idle");
+            setEarnedPoints(0);
+          }}
+        />
       </InfoBubble>
     );
   }
