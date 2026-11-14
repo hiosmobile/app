@@ -24,6 +24,258 @@ export function RewardsCodeWidget({ code, imageSrc, className = "" }) {
 }
 
 // =========================================
+// 1b. POINTS BALANCE WIDGET
+// =========================================
+export function PointsBalanceWidget({
+  points,
+  goal = 100,
+  className = "",
+  onClick,
+}) {
+  const { currentUser } = useAuth();
+  const [internalPoints, setInternalPoints] = useState(null);
+
+  useEffect(() => {
+    if (points === undefined && currentUser) {
+      const fetchPoints = async () => {
+        try {
+          const userRef = doc(db, "users", currentUser.uid);
+          const snap = await getDoc(userRef);
+          if (snap.exists() && snap.data().rewardPoints !== undefined) {
+            setInternalPoints(snap.data().rewardPoints);
+          } else {
+            setInternalPoints(50);
+          }
+        } catch (err) {
+          console.error("Error fetching points in PointsBalanceWidget:", err);
+          setInternalPoints(0);
+        }
+      };
+      fetchPoints();
+    }
+  }, [points, currentUser]);
+
+  const currentPoints = points !== undefined ? points : (internalPoints ?? 0);
+  const progressPercentage = Math.min((currentPoints / goal) * 100, 100);
+  const pointsNeeded = Math.max(goal - currentPoints, 0);
+
+  return (
+    <Card
+      className={`${className} h-100 border-0`}
+      bodyClass="p-0 h-100 border-0 d-flex flex-column"
+      onClick={onClick}
+    >
+      <div
+        style={{
+          padding: "16px",
+          position: "relative",
+          zIndex: 2,
+          display: "flex",
+          flexDirection: "column",
+          height: "100%",
+        }}
+      >
+        {/* Widget Header - matching other widgets */}
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <span
+            style={{
+              fontSize: "1.2rem",
+              fontWeight: "300",
+              color: "var(--onBackground)",
+              letterSpacing: "-0.5px",
+              textTransform: "lowercase",
+              textAlign: "left",
+            }}
+          >
+            points balance
+          </span>
+          <span
+            style={{
+              fontSize: "12px",
+              fontWeight: "600",
+              textTransform: "lowercase",
+              color: "var(--primary)",
+              letterSpacing: "0.5px",
+            }}
+          >
+            scan to earn & redeem
+          </span>
+        </div>
+
+        {/* Dual Split Tiles - identical to ProgressWidget style */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: "2px",
+            flexGrow: 1,
+            marginBottom: "12px",
+          }}
+        >
+          {/* Left Split Tile: Current Balance */}
+          <div
+            className="joinLeft"
+            style={{
+              backgroundColor:
+                "color-mix(in srgb, var(--surface) 35%, transparent)",
+              padding: "14px 16px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+            }}
+          >
+            <i
+              className="material-symbols-sharp"
+              style={{
+                fontSize: "28px",
+                color: "var(--primary)",
+                alignSelf: "flex-end",
+                fontWeight: "200",
+              }}
+            >
+              stars
+            </i>
+            <div className="text-start mt-2">
+              <span
+                style={{
+                  fontSize: "2.5rem",
+                  fontWeight: "200",
+                  color: "var(--onBackground)",
+                  display: "block",
+                  lineHeight: "1",
+                  letterSpacing: "-1px",
+                }}
+              >
+                {currentPoints}
+                <span style={{ fontSize: "1.1rem", opacity: 0.5, fontWeight: "300" }}>
+                  {" "}pts
+                </span>
+              </span>
+              <span
+                style={{
+                  fontSize: "13px",
+                  fontWeight: "600",
+                  textTransform: "lowercase",
+                  color: "var(--onBackground)",
+                  marginTop: "4px",
+                  display: "block",
+                }}
+              >
+                current balance
+              </span>
+            </div>
+          </div>
+
+          {/* Right Split Tile: Next Reward */}
+          <div
+            className="joinRight"
+            style={{
+              backgroundColor:
+                "color-mix(in srgb, var(--surface) 35%, transparent)",
+              padding: "14px 16px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+            }}
+          >
+            <i
+              className="material-symbols-sharp"
+              style={{
+                fontSize: "28px",
+                color: "var(--primary)",
+                alignSelf: "flex-end",
+                fontWeight: "200",
+              }}
+            >
+              redeem
+            </i>
+            <div className="text-start mt-2">
+              <span
+                style={{
+                  fontSize: "2.5rem",
+                  fontWeight: "200",
+                  color: "var(--onBackground)",
+                  display: "block",
+                  lineHeight: "1",
+                  letterSpacing: "-1px",
+                }}
+              >
+                {pointsNeeded > 0 ? (
+                  <>
+                    {pointsNeeded}
+                    <span style={{ fontSize: "1.1rem", opacity: 0.5, fontWeight: "300" }}>
+                      {" "}pts
+                    </span>
+                  </>
+                ) : (
+                  <span style={{ color: "var(--primary)", fontSize: "1.8rem" }}>
+                    ready!
+                  </span>
+                )}
+              </span>
+              <span
+                style={{
+                  fontSize: "13px",
+                  fontWeight: "600",
+                  textTransform: "lowercase",
+                  color: "var(--onBackground)",
+                  marginTop: "4px",
+                  display: "block",
+                }}
+              >
+                {pointsNeeded > 0 ? "to next reward" : "reward ready"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Sleek Metro Progress Bar */}
+        <div style={{ marginTop: "auto" }}>
+          <div
+            style={{
+              height: "6px",
+              width: "100%",
+              backgroundColor: "color-mix(in srgb, var(--surface) 45%, transparent)",
+              borderRadius: "999px",
+              overflow: "hidden",
+            }}
+          >
+            <div
+              style={{
+                width: `${progressPercentage}%`,
+                height: "100%",
+                backgroundColor: "var(--primary)",
+                borderRadius: "999px",
+                transition: "width 0.4s ease",
+              }}
+            />
+          </div>
+          <div
+            className="d-flex justify-content-between align-items-center mt-2"
+            style={{
+              fontSize: "12px",
+              color: "var(--onBackground)",
+              opacity: 0.75,
+              fontWeight: "500",
+              textTransform: "lowercase",
+            }}
+          >
+            <span>
+              {currentPoints} / {goal} points
+            </span>
+            <span>
+              {pointsNeeded > 0
+                ? `${pointsNeeded} pts to next reward`
+                : "you have a free reward ready!"}
+            </span>
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+// =========================================
 // 2. REWARDS PROGRESS WIDGET
 // =========================================
 export function ProgressWidget({ className = "" }) {

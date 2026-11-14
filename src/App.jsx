@@ -46,6 +46,7 @@ import About from "./pages/settings/About";
 import Privacy from "./pages/settings/Privacy";
 
 import Help from "./pages/HelpCenter";
+import NewHelpCenter from "./pages/NewHelpCenter";
 import Tutorial from "./pages/help/Tutorial";
 import RestaurantHelp from "./pages/help/Restaurant.jsx";
 import HotelHelp from "./pages/help/Hotel.jsx";
@@ -220,7 +221,15 @@ function AppRoutes() {
       <Route
         path="/help"
         element={
-          <TopBarWrapper title="Help Center">
+          <TopBarWrapper title="Help">
+            <NewHelpCenter />
+          </TopBarWrapper>
+        }
+      />
+      <Route
+        path="/help/legacy"
+        element={
+          <TopBarWrapper title="Help Center (Legacy)">
             <Help />
           </TopBarWrapper>
         }

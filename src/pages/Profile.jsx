@@ -199,7 +199,7 @@ export default function Profile() {
     gap: "2px",
     fontSize: "0.75rem",
     fontWeight: "bold",
-    textTransform: "lowercase"
+    textTransform: "lowercase",
   };
 
   return (
@@ -236,7 +236,7 @@ export default function Profile() {
               <div className="d-flex w-100 px-4 mt-2 gap-1">
                 <RippleButton
                   type="button"
-                  className="flex-grow-1 m-0 joinLeft"
+                  className="ripple-button flex-grow-1 m-0 joinLeft"
                   style={chunkyChipStyle}
                   onClick={() => setActiveModal("name")}
                 >
@@ -283,7 +283,8 @@ export default function Profile() {
 
             <Card title="Support & Legal" className={isAdmin ? "joinMiddle metro-anim-list-item delay-5" : "rightColJoinTop metro-anim-list-item delay-5"}>
               <div className="text-start mt-1">
-                <MenuActionBtn icon="help" text="Help" className="joinTop" onClick={() => navigate("/help")} />
+                <MenuActionBtn icon="web" text="Apps and websites" className="joinTop" onClick={() => navigate("/settings/apps")} />
+                <MenuActionBtn icon="help" text="Help" className="joinMiddle" onClick={() => navigate("/help")} />
                 <MenuActionBtn icon="info" text="About" className="joinMiddle" onClick={() => navigate("/settings/about")} />
                 <MenuActionBtn icon="security" text="Privacy" className="joinBottom" onClick={() => navigate("/settings/privacy")} />
               </div>

@@ -13,7 +13,8 @@ import {
   DateWidget,
   WeatherWidget,
   QuickActionsWidget,
-  ProgressWidget
+  ProgressWidget,
+  PointsBalanceWidget
 } from "../../components/Widgets";
 import frameImg from "../assets/media/frame.png";
 import { useAuth } from "../AuthContext";
@@ -29,6 +30,7 @@ const WIDGET_REGISTRY = {
     appName: "Rewards",
   },
   progress: { id: "progress", label: "Rewards Progress", icon: "donut_large" },
+  pointsBalance: { id: "pointsBalance", label: "Points Balance", icon: "stars", appName: "Rewards" },
   weather: {
     id: "weather",
     label: "weather",
@@ -187,6 +189,17 @@ export default function Home() {
 
       case "progress":
         return <ProgressWidget className={combinedClass} />;
+
+      case "pointsBalance":
+        return (
+          <div
+            className="m-0 p-0"
+            onClick={() => openApp("rewardsCode")}
+            style={{ cursor: isEditing ? "default" : "pointer" }}
+          >
+            <PointsBalanceWidget className={combinedClass} />
+          </div>
+        );
 
       case "weather":
         return (

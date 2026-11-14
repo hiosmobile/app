@@ -66,7 +66,7 @@ export const RippleButton = ({
 /**
  * Card
  */
-export const Card = ({ title, children, className = "", bodyClass = "" }) => {
+export const Card = ({ title, children, className = "", bodyClass = "", style = {}, ...props }) => {
   const isJoining =
     className.includes("joinTop") ||
     className.includes("joinBottom") ||
@@ -84,7 +84,9 @@ export const Card = ({ title, children, className = "", bodyClass = "" }) => {
       style={{
         backdropFilter: "blur(20px)",
         WebkitBackdropFilter: "blur(20px)",
+        ...style,
       }}
+      {...props}
     >
       <div className={`card-body ${bodyClass}`.trim()}>
         {title && <h5 className="card-title">{title}</h5>}
@@ -387,7 +389,7 @@ export const InfoBubble = ({ icon, title, children, className = "" }) => {
       )}
 
       {children && (
-        <p
+        <div
           style={{
             fontSize: "14px",
             margin: "8px 0 0 0",
@@ -395,7 +397,7 @@ export const InfoBubble = ({ icon, title, children, className = "" }) => {
           }}
         >
           {children}
-        </p>
+        </div>
       )}
     </div>
   );

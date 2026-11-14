@@ -13,7 +13,7 @@ import {
   MenuActionBtn,
 } from "../../components/HiMaterial";
 
-import { RewardsCodeWidget } from "../../components/Widgets";
+import { RewardsCodeWidget, PointsBalanceWidget } from "../../components/Widgets";
 import frameImg from "../assets/media/frame.png";
 import { useAuth } from "../AuthContext";
 
@@ -44,8 +44,6 @@ export default function Rewards() {
 
   // Gamification Logic
   const NEXT_REWARD_GOAL = 100;
-  const progressPercentage = Math.min((userPoints / NEXT_REWARD_GOAL) * 100, 100);
-  const pointsNeeded = Math.max(NEXT_REWARD_GOAL - userPoints, 0);
 
   useEffect(() => {
     fetchOffers();
@@ -296,25 +294,13 @@ export default function Rewards() {
         </Row>
 
         {/* Cleanly inserted joinMiddle block restoring the structural flow */}
-        <Row>
+        <Row className="mb-1">
           <Col size={12}>
-            <Card className="joinMiddle metro-anim-list-item delay-2" bodyClass="p-3">
-              <div className="d-flex justify-content-between align-items-center mb-2">
-                <div className="text-start">
-                  <h2 className="blue-h3 m-0" style={{ fontSize: "1.5rem" }}>Points Balance</h2>
-                  <p className="opacity-75 m-0 fw-bold" style={{ fontSize: "0.85rem", textTransform: "uppercase" }}>Scan to earn & redeem</p>
-                </div>
-                <div className="badge px-3 py-2 rounded-pill fw-bold" style={{ backgroundColor: "var(--primaryContainer)", color: "var(--onPrimaryContainer)", fontSize: "1.2rem", border: "1px solid var(--primary)" }}>
-                  {userPoints} pts
-                </div>
-              </div>
-              <div className="progress w-100 mt-3 mb-2" style={{ height: "8px", borderRadius: "10px", backgroundColor: "rgba(0,0,0,0.1)" }}>
-                <div className="progress-bar" style={{ width: `${progressPercentage}%`, backgroundColor: "var(--primary)", borderRadius: "10px" }}></div>
-              </div>
-              <p className="text-start m-0 opacity-75 fw-bold" style={{ fontSize: "0.8rem" }}>
-                {pointsNeeded > 0 ? `${pointsNeeded} points until your next free reward!` : "You have enough points for a free reward!"}
-              </p>
-            </Card>
+            <PointsBalanceWidget
+              points={userPoints}
+              goal={NEXT_REWARD_GOAL}
+              className="joinMiddle metro-anim-list-item delay-2"
+            />
           </Col>
         </Row>
 
