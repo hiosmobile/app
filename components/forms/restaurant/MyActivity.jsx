@@ -54,6 +54,7 @@ export default function MyActivity({ targetCollection }) {
 
   useEffect(() => {
     fetchMyActivity();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser, targetCollection]);
 
   const confirmCancel = async () => {
@@ -62,7 +63,7 @@ export default function MyActivity({ targetCollection }) {
       await deleteDoc(doc(db, targetCollection, cancelingItem.id));
       setActivities(prev => prev.filter(a => a.id !== cancelingItem.id));
       setCancelingItem(null);
-    } catch (err) {
+    } catch {
       alert("Could not cancel item. Please check your connection.");
       setCancelingItem(null);
     }
@@ -107,7 +108,7 @@ export default function MyActivity({ targetCollection }) {
       await updateDoc(docRef, payload);
       setEditingItem(null);
       fetchMyActivity();
-    } catch (err) {
+    } catch {
       alert("Could not update details.");
     }
   };

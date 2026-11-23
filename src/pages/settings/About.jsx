@@ -50,7 +50,7 @@ export default function About() {
               <p className="card-text">{appVersion}</p>
               <hr></hr>
               <h5 className="card-title mb-0">HiMaterial Version</h5>
-              <p className="card-text">8</p>
+              <p className="card-text">2026</p>
             </InfoBubble>
             <p className="mt-4 small mb-0">
               This webapp was made entirely with ReactJS.

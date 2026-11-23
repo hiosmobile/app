@@ -1,5 +1,4 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React from "react";
 import {
   Card,
   Back,
@@ -15,17 +14,6 @@ import ScrollTop from "../../assets/buttons/scrolltop.bmp";
 import BaristaOrder from "../../../components/forms/restaurant/CafefiestaOrder";
 
 export default function CafeFiesta() {
-  // State to manage which tab is currently active
-  const [activeTab, setActiveTab] = useState("menu");
-  const navigate = useNavigate();
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    document.documentElement.scrollTo({ top: 0, behavior: "smooth" });
-    const rootDiv = document.getElementById("root");
-    if (rootDiv) rootDiv.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   return (
     <main className="container mt-4 mb-5">
       <Row>

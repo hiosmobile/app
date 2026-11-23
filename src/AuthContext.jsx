@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { auth, storage } from "./firebase";
+import { auth } from "./firebase";
 import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
@@ -18,6 +18,7 @@ import { GoogleSignIn } from "@capawesome/capacitor-google-sign-in";
 
 const AuthContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   return useContext(AuthContext);
 }
@@ -78,7 +79,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (Capacitor.isNativePlatform()) {
       GoogleSignIn.initialize({
-        clientId: "YOUR_WEB_CLIENT_ID_GOES_HERE.apps.googleusercontent.com",
+        clientId: "144612262854-06feulrdc0hadpuiqf7saf0q37fg2ca2.apps.googleusercontent.com",
       });
     }
 

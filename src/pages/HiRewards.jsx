@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { doc, getDoc, updateDoc, setDoc, increment } from "firebase/firestore";
 import { db } from "../firebase";
 import {
@@ -31,9 +30,6 @@ export default function Rewards() {
   const [redeemSuccess, setRedeemSuccess] = useState(false);
 
   const { currentUser } = useAuth();
-  const navigate = useNavigate();
-
-  const firstName = currentUser?.displayName?.split(" ")[0] || "Member";
 
   const membershipCode = currentUser?.uid
     ? currentUser.uid.slice(0, 10).toUpperCase()
@@ -48,6 +44,7 @@ export default function Rewards() {
   useEffect(() => {
     fetchOffers();
     fetchUserPoints();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser]);
 
   const fetchUserPoints = async () => {
@@ -187,7 +184,7 @@ export default function Rewards() {
 
       setUserPoints(prev => prev - redeemOffer.points);
       setRedeemSuccess(true);
-    } catch (err) {
+    } catch {
       setRedeemError("Network error. Could not process redemption.");
     } finally {
       setIsRedeeming(false);

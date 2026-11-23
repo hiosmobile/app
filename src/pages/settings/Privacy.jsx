@@ -18,7 +18,7 @@ export default function PrivacyPolicy() {
         className="pb-3 joinTop delay-1 metro-anim-list-item"
       />
 
-      <Card className="joinBottom d-none" bodyClass="text-start p-4">
+      <Card className="joinMiddle delay-2 metro-anim-list-item" bodyClass="text-start p-4">
         <h6 className="mb-4">
           <b>Last Updated:</b> April 8th, 2025
         </h6>
@@ -141,7 +141,7 @@ export default function PrivacyPolicy() {
         </div>
       </Card>
 
-      <Card className="joinBottom delay-2 metro-anim-list-item text-start">
+      <Card className="joinBottom delay-3 metro-anim-list-item text-start">
         <h3>
           How we process your details
         </h3>

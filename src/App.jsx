@@ -40,7 +40,6 @@ import Settings from "./pages/Settings";
 import Sync from "./pages/settings/Sync.jsx";
 import Appearance from "./pages/settings/Appearance";
 import Accessibility from "./pages/settings/Accessibility";
-import Apps from "./pages/settings/Apps";
 import Updates from "./pages/settings/Updates.jsx";
 import About from "./pages/settings/About";
 import Privacy from "./pages/settings/Privacy";
@@ -187,14 +186,6 @@ function AppRoutes() {
         }
       />
       <Route
-        path="/settings/apps"
-        element={
-          <TopBarWrapper title="Apps and websites">
-            <Apps />
-          </TopBarWrapper>
-        }
-      />
-      <Route
         path="/settings/updates"
         element={
           <TopBarWrapper title="Updates">
@@ -270,7 +261,7 @@ function AppRoutes() {
       <Route
         path="/admin"
         element={
-          <TopBarWrapper title="Staff Portal">
+          <TopBarWrapper title="Admin Dash">
             <AdminDashboard />
           </TopBarWrapper>
         }

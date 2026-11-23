@@ -1,40 +1,38 @@
 import React, { useState, useEffect } from "react";
 import { collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from "firebase/firestore";
-import { useNavigate } from "react-router-dom";
 import { db } from "../firebase";
 import { Card, PageHeader, Row, Col, RippleButton, Dropdown, InfoBubble, Modal } from "../../components/HiMaterial";
 import { useAuth } from "../AuthContext";
 
 export default function AdminDashboard() {
   const { currentUser } = useAuth();
-  const navigate = useNavigate();
 
   // New 2-Tier Tab State
   const [adminCategory, setAdminCategory] = useState("restaurant"); // 'restaurant' or 'hotel'
   const [activeTab, setActiveTab] = useState("restaurant_bookings");
 
+  const ADMIN_EMAIL = "jefaar80@gmail.com";
+
   const [dataList, setDataList] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(currentUser?.email === ADMIN_EMAIL);
   const [locationFilter, setLocationFilter] = useState("All Locations");
   const [showHidden, setShowHidden] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
 
-  const ADMIN_EMAIL = "jefaar80@gmail.com";
-
   const handleCategoryChange = (category) => {
     setAdminCategory(category);
     setLocationFilter("All Locations");
+    setLoading(true);
     if (category === "restaurant") setActiveTab("restaurant_bookings");
     else setActiveTab("hotel_bookings");
   };
 
+
   useEffect(() => {
-    if (currentUser?.email !== ADMIN_EMAIL) {
-      setLoading(false);
+    if (currentUser?.email != ADMIN_EMAIL) {
       return;
     }
 
-    setLoading(true);
     const q = query(collection(db, activeTab), orderBy("createdAt", "desc"));
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -56,7 +54,7 @@ export default function AdminDashboard() {
     try {
       const docRef = doc(db, activeTab, docId);
       await updateDoc(docRef, { status: newStatus });
-    } catch (err) {
+    } catch {
       alert("Network error. Could not update status.");
     }
   };
@@ -66,7 +64,7 @@ export default function AdminDashboard() {
     try {
       await deleteDoc(doc(db, activeTab, itemToDelete));
       setItemToDelete(null);
-    } catch (err) {
+    } catch {
       alert("Network error. Could not delete record.");
       setItemToDelete(null);
     }

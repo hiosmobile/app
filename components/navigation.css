@@ -37,9 +37,8 @@
 
 /* Active Pill - iOS 26 Geometry with HiOS Glass & Theme Tokens */
 .activeIcon {
-  background-color: var(--primaryContainer);
-  color: var(--onSurface);
-  border: 0.5px solid var(--glass-border);
+    background-color: var(--primary);
+    color: var(--onPrimary);
 }
 
 /* Specular glass sheen inside the active pill */

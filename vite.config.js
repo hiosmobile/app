@@ -8,4 +8,8 @@ export default defineConfig({
   build: {
     cssMinify: false,
   },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+  }
 });

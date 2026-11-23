@@ -10,6 +10,7 @@ import {
   GoogleAuthButton,
 } from "../../components/HiMaterial";
 import { useAuth } from "../AuthContext";
+import { getAuthErrorMessage } from "../utils/authErrors";
 
 export default function Gateway() {
   const navigate = useNavigate();
@@ -58,7 +59,8 @@ export default function Gateway() {
       await login(email, password);
       navigate("/");
     } catch (err) {
-      setError("Failed to log in. Please check your credentials.");
+      console.error("Login error:", err);
+      setError(getAuthErrorMessage(err, "login"));
       setIsLoading(false);
     }
   };
@@ -80,7 +82,8 @@ export default function Gateway() {
       setPassword("");
       setIsLoading(false);
     } catch (err) {
-      setError("Failed to create account. Email may already be in use.");
+      console.error("Signup error:", err);
+      setError(getAuthErrorMessage(err, "signup"));
       setIsLoading(false);
     }
   };
@@ -93,7 +96,8 @@ export default function Gateway() {
       await loginWithGoogle();
       navigate("/");
     } catch (err) {
-      setError("Failed to log in with Google.");
+      console.error("Google sign-in error:", err);
+      setError(getAuthErrorMessage(err, "google"));
       setIsLoading(false);
     }
   };

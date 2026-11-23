@@ -1,5 +1,4 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Card,
   Back,
@@ -13,8 +12,6 @@ import BreakfastCheckin from "../../../components/forms/restaurant/BreakfastChec
 import MyActivity from "../../../components/forms/restaurant/MyActivity";
 
 export default function Breakfast() {
-  const navigate = useNavigate();
-
   const ScrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
     document.documentElement.scrollTo({ top: 0, behavior: "smooth" });

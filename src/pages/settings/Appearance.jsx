@@ -5,12 +5,10 @@ import {
   Card,
   Switch,
   Dropdown,
-  MenuActionBtn,
   Row,
   Col,
 } from "../../../components/HiMaterial";
 import { ThemeContext } from "../../../components/ThemeContext";
-import { openExternalLink } from "../../utils/externalLink";
 
 export default function Appearance() {
   const {
@@ -283,12 +281,6 @@ export default function Appearance() {
                       className="joinBottom"
                     >
                       Glass is the beautiful effect used throughout Harmony. It stands out amongst the rather dull and plain designs used in today's apps.
-                      <MenuActionBtn
-                        icon="open_in_new"
-                        text="HiMaterial page"
-                        className="mt-3"
-                        onClick={() => openExternalLink("https://hienterprises.github.io/#/hiosmobile/himaterial")}
-                      />
                     </InfoBubble>
                   </div>
                 </Card>

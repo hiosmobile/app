@@ -60,11 +60,4 @@
     <li><strong>Harmony Web Source Code (deprecated):</strong> <a href="https://github.com/thehighlandcafe/hiosmobileweb">https://github.com/thehighlandcafe/hiosmobileweb</a></li>
 </ul>
 
-<h2>Our Official Websites</h2>
-<p>Learn more about our brands and services:</p>
-<ul>
-  <li><strong>Harmony Website:</strong> <a href="https://hienterprises.github.io/hiosmobile/home">https://hienterprises.github.io/hiosmobile/home</a></li>
-  <li><strong>The Highland Cafe™ Enterprises Website:</strong> <a href="https://hienterprises.github.io">https://hienterprises.github.io</a></li>
-</ul>
-
 <p>Thank you for being a part of The Highland Cafe™ Enterprises community and for using Harmony!</p>

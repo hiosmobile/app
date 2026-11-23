@@ -67,7 +67,7 @@ export default function BreakfastCheckin() {
         roomNo: "", firstName: defaultFirstName, lastName: defaultLastName,
         date: "", time: "", breakfastType: [], specialRequest: ""
       });
-    } catch (error) {
+    } catch {
       setStatus("error"); setErrorMessage("Network error. Please try again.");
     } finally {
       isSubmitting.current = false;

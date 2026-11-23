@@ -9,9 +9,10 @@ import {
   Col,
   InfoBubble,
   TextInput,
-  GoogleAuthButton, // Make sure you import the new component
+  GoogleAuthButton,
 } from "../../components/HiMaterial";
 import { useAuth } from "../AuthContext";
+import { getAuthErrorMessage } from "../utils/authErrors";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -33,7 +34,8 @@ export default function Login() {
       await login(email, password);
       navigate("/");
     } catch (err) {
-      setError("Failed to log in. Please check your credentials.");
+      console.error("Login error:", err);
+      setError(getAuthErrorMessage(err, "login"));
       setIsLoading(false);
     }
   };
@@ -46,7 +48,8 @@ export default function Login() {
       await loginWithGoogle();
       navigate("/");
     } catch (err) {
-      setError("Failed to log in with Google.");
+      console.error("Google login error:", err);
+      setError(getAuthErrorMessage(err, "google"));
       setIsLoading(false);
     }
   };

@@ -13,6 +13,7 @@ import {
   GoogleAuthButton,
 } from "../../components/HiMaterial";
 import { useAuth } from "../AuthContext";
+import { getAuthErrorMessage } from "../utils/authErrors";
 
 export default function Signup() {
   const [name, setName] = useState("");
@@ -39,7 +40,8 @@ export default function Signup() {
         },
       });
     } catch (err) {
-      setError("Failed to create account. Email may already be in use.");
+      console.error("Signup error:", err);
+      setError(getAuthErrorMessage(err, "signup"));
       setIsLoading(false);
     }
   };
@@ -52,7 +54,8 @@ export default function Signup() {
       await loginWithGoogle();
       navigate("/");
     } catch (err) {
-      setError("Failed to log in with Google.");
+      console.error("Google sign-in error:", err);
+      setError(getAuthErrorMessage(err, "google"));
       setIsLoading(false);
     }
   };
@@ -76,7 +79,7 @@ export default function Signup() {
           <Card title="Sign-up with email">
             {error && (
               <div
-                className="infoBubble text-start"
+                className="infoBubble text-start mb-2"
                 style={{
                   backgroundColor: "var(--errorContainer)",
                   color: "var(--onErrorContainer)",
@@ -134,6 +137,17 @@ export default function Signup() {
 
         <Col size={12} md={6}>
           <Card title="Sign up with Google">
+            {error && (
+              <div
+                className="infoBubble text-start mb-2"
+                style={{
+                  backgroundColor: "var(--errorContainer)",
+                  color: "var(--onErrorContainer)",
+                }}
+              >
+                {error}
+              </div>
+            )}
             <p>Create a HiAccount using your Google account below.</p>
             <GoogleAuthButton
               onClick={handleGoogleLogin}

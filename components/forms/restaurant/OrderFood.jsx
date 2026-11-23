@@ -92,7 +92,7 @@ export default function OrderFood() {
         branch: "", orderName: currentUser?.displayName || "", tableNumber: "", menu: "",
         foodItems: "", drinkItems: "", hasAllergens: "", allergenDetails: "", notes: ""
       });
-    } catch (err) {
+    } catch {
       setStatus("error"); setErrorMessage("Network error. Please try again.");
     } finally {
       isSubmitting.current = false;

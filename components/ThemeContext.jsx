@@ -3,6 +3,7 @@ import { useAuth } from "../src/AuthContext";
 import { db } from "../src/firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {

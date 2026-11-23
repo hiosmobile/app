@@ -69,7 +69,7 @@ export default function Accessibility() {
               className="joinBottom"
             >
               This overrides theme colours with high-contrast alternatives and
-              disables materials like ZenGlass.
+              disables effects like Glass, and also adds thicker borders to elements.
             </InfoBubble>
           </Card>
         </Col>

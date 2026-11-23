@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Card,
   RippleButton,
@@ -18,8 +17,6 @@ import HotelCheckin from "../../components/forms/hotel/HotelCheckin";
 import HotelCheckout from "../../components/forms/hotel/HotelCheckout";
 
 export default function HotelActivities() {
-  const navigate = useNavigate();
-
   const [activeMainTab, setActiveMainTab] = useState("book");
 
   const mainTabs = [

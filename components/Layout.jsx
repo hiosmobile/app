@@ -5,7 +5,7 @@ import FabMenu from "./FabMenu";
 import "./layout.css";
 
 export default function Layout() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const setIsMenuOpen = useState(false);
 
   return (
     <div className="app-container">

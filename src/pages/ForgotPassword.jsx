@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Card,
   RippleButton,
@@ -11,6 +10,7 @@ import {
   InfoBubble,
 } from "../../components/HiMaterial";
 import { useAuth } from "../AuthContext";
+import { getAuthErrorMessage } from "../utils/authErrors";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -19,7 +19,6 @@ export default function ForgotPassword() {
   const [isLoading, setIsLoading] = useState(false);
 
   const { resetPassword } = useAuth();
-  const navigate = useNavigate();
 
   const handleReset = async (e) => {
     e.preventDefault();
@@ -33,7 +32,8 @@ export default function ForgotPassword() {
         "Check your inbox! We have sent you a link to reset your password.",
       );
     } catch (err) {
-      setError("Failed to send link. Please ensure this email is registered.");
+      console.error("Reset password error:", err);
+      setError(getAuthErrorMessage(err, "resetPassword"));
     } finally {
       setIsLoading(false);
     }

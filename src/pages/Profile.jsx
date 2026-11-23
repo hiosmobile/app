@@ -128,7 +128,7 @@ export default function Profile() {
       await setDoc(doc(db, "users", currentUser.uid), { photoString: base64String }, { merge: true });
       setProfilePic(base64String);
       closeModal();
-    } catch (error) {
+    } catch {
       alert("Failed to upload profile picture. Ensure you are connected to the internet.");
     } finally {
       setIsLoading(false);
@@ -144,7 +144,7 @@ export default function Profile() {
       await updateProfile(currentUser, { displayName: nameInput });
       setModalStatus({ type: "success", message: "Name updated successfully!" });
       setTimeout(closeModal, 1500);
-    } catch (error) {
+    } catch {
       setModalStatus({ type: "error", message: "Failed to update name." });
     } finally {
       setIsLoading(false);
@@ -161,7 +161,7 @@ export default function Profile() {
       await updatePassword(currentUser, newPasswordInput);
       setModalStatus({ type: "success", message: "Password updated successfully!" });
       setTimeout(closeModal, 1500);
-    } catch (error) {
+    } catch {
       setModalStatus({ type: "error", message: "Error: Current password incorrect." });
     } finally {
       setIsLoading(false);
@@ -177,7 +177,7 @@ export default function Profile() {
       await reauthenticateWithCredential(currentUser, credential);
       await deleteUser(currentUser);
       navigate("/");
-    } catch (error) {
+    } catch {
       setModalStatus({ type: "error", message: "Error: Password incorrect." });
     } finally {
       setIsLoading(false);
@@ -277,14 +277,13 @@ export default function Profile() {
 
             {isAdmin && (
               <Card title="For staff" className="rightColJoinTop metro-anim-list-item delay-4">
-                <MenuActionBtn icon="admin_panel_settings" text="Admin Dashboard" onClick={() => navigate("/admin")} />
+                <MenuActionBtn icon="admin_panel_settings" text="Admin Dash" onClick={() => navigate("/admin")} />
               </Card>
             )}
 
             <Card title="Support & Legal" className={isAdmin ? "joinMiddle metro-anim-list-item delay-5" : "rightColJoinTop metro-anim-list-item delay-5"}>
               <div className="text-start mt-1">
-                <MenuActionBtn icon="web" text="Apps and websites" className="joinTop" onClick={() => navigate("/settings/apps")} />
-                <MenuActionBtn icon="help" text="Help" className="joinMiddle" onClick={() => navigate("/help")} />
+                <MenuActionBtn icon="help" text="Help" className="joinTop" onClick={() => navigate("/help")} />
                 <MenuActionBtn icon="info" text="About" className="joinMiddle" onClick={() => navigate("/settings/about")} />
                 <MenuActionBtn icon="security" text="Privacy" className="joinBottom" onClick={() => navigate("/settings/privacy")} />
               </div>

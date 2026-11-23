@@ -19,7 +19,6 @@ import OrderFood from "../../../components/forms/restaurant/OrderFood";
 
 export default function HiCafe() {
   const [activeMainTab, setActiveMainTab] = useState("book");
-  const [activeMenuTab, setActiveMenuTab] = useState("normal");
   const navigate = useNavigate();
 
   const mainTabs = [
@@ -27,19 +26,6 @@ export default function HiCafe() {
     { id: "menus", icon: "menu_book", label: "Menus" },
     { id: "order", icon: "edit", label: "Order" },
   ];
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    document.documentElement.scrollTo({ top: 0, behavior: "smooth" });
-    const rootDiv = document.getElementById("root");
-    if (rootDiv) rootDiv.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const isPastBooking = (dateStr, timeStr) => {
-    if (!dateStr || !timeStr) return false; // Fallback if data is missing
-    const bookingDateTime = new Date(`${dateStr}T${timeStr}`);
-    return bookingDateTime < new Date();
-  };
 
   return (
     <main className="container mt-4 mb-5">

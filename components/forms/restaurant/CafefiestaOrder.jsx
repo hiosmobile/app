@@ -124,7 +124,7 @@ export default function BaristaOrder() {
         branch: "", orderName: currentUser?.displayName || "", tableNumber: "",
         hotDrink: "", coldDrink: "", foodItem: "", sizePrefs: "", hasAllergens: "", allergenDetails: "", notes: ""
       });
-    } catch (err) {
+    } catch {
       setStatus("error"); setErrorMessage("Network error. Please try again.");
     } finally {
       isSubmitting.current = false;

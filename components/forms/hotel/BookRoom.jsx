@@ -99,7 +99,7 @@ export default function BookRoom() {
           firstName: defaultFirstName, lastName: defaultLastName, email: currentUser?.email || "", phone: "", anythingElse: "", tellUs: ""
         });
         setCurrentPage(1);
-      } catch (error) {
+      } catch {
         setStatus("error"); setErrorMessage("Network error. Please try again.");
       } finally {
         isSubmitting.current = false;

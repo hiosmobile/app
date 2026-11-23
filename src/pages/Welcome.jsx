@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Card,
   MenuActionBtn,
@@ -13,7 +12,6 @@ import {
   DateWidget,
   WeatherWidget,
   QuickActionsWidget,
-  ProgressWidget,
   PointsBalanceWidget
 } from "../../components/Widgets";
 import frameImg from "../assets/media/frame.png";
@@ -29,7 +27,6 @@ const WIDGET_REGISTRY = {
     icon: "qr_code_2",
     appName: "Rewards",
   },
-  progress: { id: "progress", label: "Rewards Progress", icon: "donut_large" },
   pointsBalance: { id: "pointsBalance", label: "Points Balance", icon: "stars", appName: "Rewards" },
   weather: {
     id: "weather",
@@ -49,12 +46,11 @@ const WIDGET_REGISTRY = {
 };
 
 const DEFAULT_LAYOUT = {
-  left: ["rewardsCode", "progress"],
+  left: ["rewardsCode", "pointsBalance"],
   right: ["weather", "calendar", "quickActions"],
 };
 
 export default function Home() {
-  const navigate = useNavigate();
   const { currentUser } = useAuth();
 
   const [layout, setLayout] = useState(() => {

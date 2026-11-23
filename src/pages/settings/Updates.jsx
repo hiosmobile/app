@@ -21,14 +21,14 @@ export default function Updates() {
       try {
         const info = await App.getInfo();
         setAppVersion(`${info.version} (${info.build})`);
-      } catch (error) {
+      } catch {
         setAppVersion("Web/Dev Mode");
       }
 
       // 2. Fetch the latest release from GitHub
       try {
         const response = await fetch(
-          "https://api.github.com/repos/hiosmobile/app/releases/latest",
+          "",
         );
         if (response.ok) {
           const data = await response.json();
@@ -38,7 +38,7 @@ export default function Updates() {
         } else {
           setLatestVersion("Failed to fetch");
         }
-      } catch (error) {
+      } catch {
         setLatestVersion("Offline");
       }
     };

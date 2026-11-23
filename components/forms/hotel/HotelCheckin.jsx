@@ -80,7 +80,7 @@ export default function HotelCheckin() {
           arrivalDate: "", arrivalTime: "", vehicleReg: "", specialRequests: ""
         });
         setCurrentPage(1);
-      } catch (error) {
+      } catch {
         setStatus("error"); setErrorMessage("Network error. Please try again.");
       } finally {
         isSubmitting.current = false;

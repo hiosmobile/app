@@ -347,7 +347,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
       setWeather(data.current_weather);
       setDaily(data.daily || null);
       setLocationName(name);
-    } catch (err) {
+    } catch {
       setError("Failed to fetch weather.");
     } finally {
       setLoading(false);
@@ -368,7 +368,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
       const data = await res.json();
       if (data && data.length > 0) setSearchResults(data);
       else setError("No locations found.");
-    } catch (err) {
+    } catch {
       setError("Failed to search location.");
     } finally {
       setIsSearching(false);
@@ -439,6 +439,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
     window.addEventListener("hiosWeatherUpdated", loadSavedWeather);
     return () =>
       window.removeEventListener("hiosWeatherUpdated", loadSavedWeather);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const wrapperClass = `w-100 h-100 text-start d-flex flex-column ${className}`.trim();

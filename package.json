@@ -1,7 +1,7 @@
 {
   "name": "core",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.0.0",
   "homepage": "https://hiosmobile.github.io/app",
   "type": "module",
   "scripts": {
@@ -10,7 +10,8 @@
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist",
+    "test": "vitest run"
   },
   "dependencies": {
     "@capacitor/android": "^8.3.0",
@@ -38,6 +39,8 @@
   "devDependencies": {
     "@capacitor/cli": "^8.3.0",
     "@eslint/js": "^9.39.4",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
@@ -46,6 +49,8 @@
     "eslint-plugin-react-refresh": "^0.5.2",
     "gh-pages": "^6.3.0",
     "globals": "^17.4.0",
-    "vite": "^8.0.1"
+    "jsdom": "^31.0.1",
+    "vite": "^8.0.1",
+    "vitest": "^5.1.1"
   }
 }

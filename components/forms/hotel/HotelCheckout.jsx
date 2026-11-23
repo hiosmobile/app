@@ -87,7 +87,7 @@ export default function HotelCheckout() {
           departureTime: "", experience: "", comments: ""
         });
         setCurrentPage(1);
-      } catch (error) {
+      } catch {
         setStatus("error"); setErrorMessage("Network error. Please try again.");
       } finally {
         isSubmitting.current = false;
