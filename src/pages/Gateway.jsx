@@ -103,7 +103,13 @@ export default function Gateway() {
   };
 
   return (
-    <main className="container mt-4 mb-5">
+    <main
+      className="container mt-4 mb-5"
+      style={{
+              paddingTop: "var(--statusbar-pad)",
+              paddingBottom: "var(--nav-pad-bottom)",
+            }}
+    >
       <Row>
         <Col size={12}>
           <Card className="joinTop metro-anim-list-item delay-1" bodyClass="p-4">
@@ -217,7 +223,7 @@ export default function Gateway() {
                     fontWeight: "bold",
                   }}
                 >
-                  — OR —
+                  or
                 </div>
 
                 <GoogleAuthButton
@@ -329,7 +335,7 @@ export default function Gateway() {
                     fontWeight: "bold",
                   }}
                 >
-                  — OR —
+                  or
                 </div>
 
                 <p className="text-center mb-2">Create a HiAccount using your Google account.</p>

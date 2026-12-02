@@ -40,7 +40,13 @@ export default function ForgotPassword() {
   };
 
   return (
-    <main className="container mt-4 mb-5">
+    <main
+      className="container mt-4 mb-5"
+      style={{
+              paddingTop: "var(--statusbar-pad)",
+              paddingBottom: "var(--nav-pad-bottom)",
+            }}
+    >
       <Row>
         <Col size={12}>
           <PageHeader

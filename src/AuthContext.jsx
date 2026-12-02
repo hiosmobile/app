@@ -13,8 +13,6 @@ import {
   signInWithPopup,
   signInWithCredential,
 } from "firebase/auth";
-import { Capacitor } from "@capacitor/core";
-import { GoogleSignIn } from "@capawesome/capacitor-google-sign-in";
 
 const AuthContext = createContext();
 
@@ -34,12 +32,14 @@ export function AuthProvider({ children }) {
   }
 
   async function loginWithGoogle() {
-    if (Capacitor.isNativePlatform()) {
+    if (window.flutter_inappwebview) {
       try {
-        const googleUser = await GoogleSignIn.signIn();
-        const idToken = googleUser.idToken;
-        const credential = GoogleAuthProvider.credential(idToken);
-        return await signInWithCredential(auth, credential);
+        const res = await window.flutter_inappwebview.callHandler("nativeGoogleSignIn");
+        if (res?.success && res?.idToken) {
+          const credential = GoogleAuthProvider.credential(res.idToken);
+          return await signInWithCredential(auth, credential);
+        }
+        throw new Error(res?.error || "Google Sign-In failed.");
       } catch (error) {
         console.error("Native Google Sign-In Error:", error);
         throw error;
@@ -77,12 +77,6 @@ export function AuthProvider({ children }) {
   }
 
   useEffect(() => {
-    if (Capacitor.isNativePlatform()) {
-      GoogleSignIn.initialize({
-        clientId: "144612262854-06feulrdc0hadpuiqf7saf0q37fg2ca2.apps.googleusercontent.com",
-      });
-    }
-
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
       setLoading(false);

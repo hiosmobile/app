@@ -79,12 +79,12 @@ export default function Accessibility() {
           <Card className="joinBottomRight-mobile metro-anim-list-item delay-3">
             <InfoBubble
               icon="accessible_forward"
-              title="At nuggetdev, we like to cater for everyone."
+              title="We like to cater for everyone."
               className="full"
             >
-              Not everyone has top notch vision. That's why we like to add stuff
+              We like adding accessibility features
               like a high-contrast UI, so that as many people can use our apps
-              as physically possible.
+              as physically possible without any sorts of discomfort.
             </InfoBubble>
           </Card>
         </div>

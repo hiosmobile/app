@@ -53,7 +53,7 @@ export default function About() {
               <p className="card-text">2026</p>
             </InfoBubble>
             <p className="mt-4 small mb-0">
-              This webapp was made entirely with ReactJS.
+              This app was made with ReactJS, and the shell on Android was made with Flutter.
             </p>
           </Card>
         </Col>

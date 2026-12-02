@@ -1100,6 +1100,12 @@ body.generic-orange.theme-dark {
     --outline: rgb(158 141 130);
 }
 
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+  overscroll-behavior-x: none;
+}
+
 body {
     background-color: var(--background);
     font-family: var(--fontPrimary);

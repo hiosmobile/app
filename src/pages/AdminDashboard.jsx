@@ -105,7 +105,7 @@ export default function AdminDashboard() {
       <main className="container mt-4 mb-5">
         <Row>
           <Col size={12}>
-            <PageHeader title="Staff Portal" subtitle="Manage incoming requests and orders." className="joinTop pb-3" />
+            <PageHeader title="Admin Dash" subtitle="Manage weB&B and HiCafe bookings, orders, and more from here." className="joinTop pb-3" />
           </Col>
         </Row>
 
