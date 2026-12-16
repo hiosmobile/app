@@ -57,7 +57,7 @@ export default function FabMenu({ isOpen, onClose, onEditDashboard }) {
             className="joinTop"
             onClick={() => handleNavigation("/settings/appearance")}
           />
-          <InfoBubble title="Change Harmony's appearance." className="joinBottom">
+          <InfoBubble title="Change HiOSMobile's appearance." className="joinBottom">
             You can change your wallpaper, colour, and glass preferences here.
           </InfoBubble>
         </div>

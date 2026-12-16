@@ -123,7 +123,7 @@ export default function Gateway() {
                 >
                   {greeting}!
                 </p>
-                <p className="gradientHeadingSmall mb-0">Welcome to Harmony!</p>
+                <p className="gradientHeadingSmall mb-0">Welcome to HiOSMobile!</p>
               </Col>
             </Row>
           </Card>
@@ -349,13 +349,13 @@ export default function Gateway() {
             </Col>
 
             <Col size={12} md={6}>
-              <Card title="What can Harmony do?" className="joinBottomRight-mobile metro-anim-list-item delay-4">
+              <Card title="What can HiOSMobile do?" className="joinBottomRight-mobile metro-anim-list-item delay-4">
                 <InfoBubble
                   icon="dashboard"
                   title="Your dashboard."
                   className="joinTop"
                 >
-                  Harmony has a beautiful dashboard for you to see all your HiCafe™
+                  HiOSMobile has a beautiful dashboard for you to see all your HiCafe™
                   info at a glance.
                 </InfoBubble>
 

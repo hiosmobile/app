@@ -1,14 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,400,1,0');
+/* ==========================================================================
+   TABLE OF CONTENTS (Ctrl+F / Cmd+F -> "SEC:")
+- SEC: FONTS & BASE TOKENS
+- SEC: WALLPAPER THEMES (AUTO COLOURS)
+- SEC: BASE LAYOUT & BACKGROUND LAYER
+- SEC: CARD JOINS & CORNERS
+- SEC: BUTTONS, CARDS & TYPOGRAPHY
+- SEC: LEGACY NAV PILLS & OLD BUTTONS
+- SEC: LEGACY OFFERS, HEADINGS & ROOMKEY
+- SEC: FORM CONTROLS & INPUTS
+- SEC: DARK MODE TOKENS & GLASS/ACRYLIC SURFACES
+- SEC: SPACING UTILITIES & DRAWERS
+- SEC: HEADER TABS, SWITCHES & INFO BUBBLES
+- SEC: HIGH CONTRAST & GOOGLE SIGN-IN
+- SEC: METRO ANIMATIONS, MODALS & METRO BUTTONS
+   ========================================================================== */
 
 /*STYLES, FONTS, AND COLOURS*/
 
-@font-face {
-    font-family: "Material Symbols Sharp";
-    font-style: normal;
-    font-weight: 400;
-    src: url("../fonts/icons.woff2") format("woff2");
-}
-
+/* === SEC: FONTS & BASE TOKENS === */
 /*Variables*/
 :root {
     --statusbar-pad: env(safe-area-inset-top, 0px);
@@ -44,8 +53,8 @@
     --onErrorContainer: #93000a;
 
     /*Fonts*/
-    --fontPrimary: "Outfit Variable", sans-serif;
-    --fontCode: "Outfit Variable", sans-serif;
+    --fontPrimary: "Noto Sans Variable", sans-serif;
+    --fontCode: "Noto Sans Variable", sans-serif;
 
     font-variation-settings:
         "slnt" 0,
@@ -58,6 +67,7 @@
     -webkit-touch-callout: none;
 }
 
+/* === SEC: WALLPAPER THEMES (AUTO COLOURS) === */
 /*HiOSCore Wallpapers -- Auto Wallpaper Colours (Vibrant Upgrades)*/
 body.dobrota {
     --primary: #006edf;
@@ -1100,6 +1110,7 @@ body.generic-orange.theme-dark {
     --outline: rgb(158 141 130);
 }
 
+/* === SEC: BASE LAYOUT & BACKGROUND LAYER === */
 html, body {
   overflow-x: clip;
   max-width: 100%;
@@ -1190,12 +1201,13 @@ body {
     border: 0.5px solid var(--tertiary);
 }
 
+/* === SEC: CARD JOINS & CORNERS === */
 .joinTop {
     border-radius: var(--radius-card) var(--radius-card) 6px 6px !important;
     margin-bottom: 3px !important;
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 599.98px) {
     .joinTop-mobile {
         border-radius: var(--radius-card) var(--radius-card) 6px 6px !important;
         margin-bottom: 3px;
@@ -1212,7 +1224,7 @@ body {
     margin-bottom: 3px !important;
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 599.98px) {
     .joinMiddle-mobile {
         border-radius: 6px 6px var(--radius-card) var(--radius-card) !important;
         margin-bottom: 3px !important;
@@ -1224,7 +1236,7 @@ body {
     margin-bottom: 3px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 600px) {
     .joinMiddle-mobile {
         border-radius: 6px 6px 6px var(--radius-card) !important;
         margin-bottom: 3px !important;
@@ -1260,7 +1272,7 @@ body {
     border-radius: var(--radius-card);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 600px) {
     .card.joinBottomLeft {
         border-radius: 6px 6px 6px var(--radius-card) !important;
     }
@@ -1270,6 +1282,7 @@ body {
     }
 }
 
+/* === SEC: BUTTONS, CARDS & TYPOGRAPHY === */
 .button,
 .form-select {
     width: 100%;
@@ -1325,7 +1338,7 @@ body {
         "FILL" 1,
         "wght" 400,
         "GRAD" 0,
-        "opsz" 24 !important;
+        "opsz" 20 !important;
 }
 
 .subtitle {
@@ -1417,6 +1430,7 @@ body {
     margin-left: 10px;
 }
 
+/* === SEC: LEGACY NAV PILLS & OLD BUTTONS === */
 .nav-pills {
     display: flex;
     justify-content: space-around;
@@ -1520,6 +1534,7 @@ body {
     vertical-align: middle;
 }
 
+/* === SEC: LEGACY OFFERS, HEADINGS & ROOMKEY === */
 .offerBox {
     background: #006ee6;
 }
@@ -1742,6 +1757,7 @@ body {
     right: 10px;
 }
 
+/* === SEC: FORM CONTROLS & INPUTS === */
 /* =========================================
    FORM CONTROLS & INPUTS
    ========================================= */
@@ -1801,6 +1817,7 @@ body {
     ) !important;
 }
 
+/* === SEC: DARK MODE TOKENS & GLASS/ACRYLIC SURFACES === */
 @media (prefers-color-scheme: dark) {
     :root {
         --primary: #a0c9ff;
@@ -1837,7 +1854,8 @@ body {
 }
 
 :root {
-    --glass-tint: rgba(255, 255, 255, 0.62); /* Was rgba(242, 242, 242, 0.62) */    --glass-border: rgba(255, 255, 255, 0.45);
+    --glass-tint: rgba(255, 255, 255, 0.62);
+    --glass-border: rgba(255, 255, 255, 0.45);
     --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.1);
     --glass-noise-opacity: 0.22;
     --glass-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
@@ -2001,29 +2019,34 @@ body.theme-dark.acrylic-on .glass-content {
     border-color: rgba(255, 255, 255, 0.18) !important;
 }
 
+/* ==========================================================================
+   HIGH-CONTRAST METRO MODE (WHEN WALLPAPER OR ACRYLIC IS OFF)
+   ========================================================================== */
+
 .background-off .background-wrapper {
     display: none;
 }
 
-.background-off {
-    background-color: var(--background);
+body.background-off,
+body:not(.acrylic-on) {
+    background-image: none !important;
 }
 
-.background-off .card,
-.background-off .card.glass-container-ready,
-body:not(.acrylic-on) .card,
-body:not(.acrylic-on) .card.glass-container-ready,
-body:not(.acrylic-on) .bottom-sheet,
-body:not(.acrylic-on) .metro-modal-content,
-body:not(.acrylic-on) .top-app-bar,
-body:not(.acrylic-on) .side-rail,
-body:not(.acrylic-on) .bottom-nav {
-    background: var(--primaryContainer) !important;
-    color: var(--onPrimaryContainer) !important;
-    border: 0.5px solid var(--outline) !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+html:has(body.background-off),
+body.background-off {
+    background-color: #ffffff !important;
+}
+
+@media (prefers-color-scheme: dark) {
+    html:has(body:not(.theme-light).background-off),
+    body:not(.theme-light).background-off {
+        background-color: #000000 !important;
+    }
+}
+
+html:has(body.theme-dark.background-off),
+body.theme-dark.background-off {
+    background-color: #000000 !important;
 }
 
 .background-off .card::before,
@@ -2043,8 +2066,21 @@ body:not(.acrylic-on) .bottom-nav::after {
     display: none !important;
 }
 
-.background-off .glass-content {
-    padding: 0;
+.background-off .card,
+.background-off .card.glass-container-ready,
+body:not(.acrylic-on) .card,
+body:not(.acrylic-on) .card.glass-container-ready,
+body:not(.acrylic-on) .bottom-sheet,
+body:not(.acrylic-on) .metro-modal-content,
+body:not(.acrylic-on) .top-app-bar,
+body:not(.acrylic-on) .side-rail,
+body:not(.acrylic-on) .bottom-nav {
+    background: #f4f6fa !important;
+    color: #0d1015 !important;
+    border: 1px solid rgba(0, 0, 0, 0.18) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -2057,8 +2093,10 @@ body:not(.acrylic-on) .bottom-nav::after {
     body:not(.theme-light):not(.acrylic-on) .top-app-bar,
     body:not(.theme-light):not(.acrylic-on) .side-rail,
     body:not(.theme-light):not(.acrylic-on) .bottom-nav {
-        background: #1f1f1f !important;
+        background: #1b1f27 !important;
         color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow: none !important;
     }
 }
 
@@ -2071,10 +2109,100 @@ body.theme-dark:not(.acrylic-on) .metro-modal-content,
 body.theme-dark:not(.acrylic-on) .top-app-bar,
 body.theme-dark:not(.acrylic-on) .side-rail,
 body.theme-dark:not(.acrylic-on) .bottom-nav {
-    background: #1f1f1f !important;
+    background: #1b1f27 !important;
     color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: none !important;
 }
 
+body:not(.acrylic-on) .card.joinTop,
+.background-off .card.joinTop {
+    background: var(--primaryContainer) !important;
+    color: var(--onPrimaryContainer) !important;
+    border-left: 6px solid var(--primary) !important;
+}
+
+body:not(.acrylic-on) .metro-tile-btn,
+.background-off .metro-tile-btn {
+    background-color: #282e3a !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+body.theme-light:not(.acrylic-on) .metro-tile-btn,
+body.theme-light.background-off .metro-tile-btn {
+    background-color: #e3e8f2 !important;
+    color: #0d1015 !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+}
+
+body:not(.acrylic-on) .metro-tile-btn:hover,
+.background-off .metro-tile-btn:hover {
+    background-color: var(--primary) !important;
+    color: var(--onPrimary) !important;
+    border-color: var(--primary) !important;
+}
+
+body:not(.acrylic-on) .card-title,
+.background-off .card-title {
+    font-weight: 400 !important;
+    letter-spacing: -0.3px !important;
+}
+
+body:not(.acrylic-on) .button,
+body:not(.acrylic-on) .metro-list-btn,
+body:not(.acrylic-on) .form-select,
+body:not(.acrylic-on) .form-control,
+body:not(.acrylic-on) .switchContainer {
+    background-color: #262c38 !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+}
+
+body.theme-light:not(.acrylic-on) .button,
+body.theme-light:not(.acrylic-on) .metro-list-btn,
+body.theme-light:not(.acrylic-on) .form-select,
+body.theme-light:not(.acrylic-on) .form-control,
+body.theme-light:not(.acrylic-on) .switchContainer {
+    background-color: #e6ebf4 !important;
+    color: #0d1015 !important;
+    border: 1px solid rgba(0, 0, 0, 0.16) !important;
+}
+
+body:not(.acrylic-on) .infoBubble {
+    background-color: var(--tertiaryContainer) !important;
+    color: var(--onTertiaryContainer) !important;
+    border: 1px solid color-mix(in srgb, var(--tertiary) 55%, transparent) !important;
+}
+
+body:not(.acrylic-on) .nav-pills-header,
+body:not(.acrylic-on) .sub-nav-pills-header {
+    background-color: #11141a !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: none !important;
+}
+
+body.theme-light:not(.acrylic-on) .nav-pills-header,
+body.theme-light:not(.acrylic-on) .sub-nav-pills-header {
+    background-color: #e6ebf4 !important;
+    border: 1px solid rgba(0, 0, 0, 0.14) !important;
+    box-shadow: none !important;
+}
+
+body:not(.acrylic-on) .metro-modal-overlay {
+    background-color: rgba(0, 0, 0, 0.78) !important;
+}
+
+body:not(.acrylic-on) .metro-modal-overlay::before {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.background-off .glass-content {
+    padding: 0;
+}
+
+/* === SEC: SPACING UTILITIES & DRAWERS === */
 :root {
     --h-margin-bottom: 0.5rem;
 }
@@ -2116,7 +2244,7 @@ p {
     box-sizing: border-box;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 599.98px) {
     :root {
         --bs-space-1: 0.15rem;
         --bs-space-2: 0.35rem;
@@ -2127,6 +2255,19 @@ p {
     .container {
         padding-left: 0.5rem;
         padding-right: 0.5rem;
+    }
+}
+
+/* Keep Bootstrap two-column layouts synced with the 600px desktop top bar */
+@media (min-width: 600px) {
+    .col-md-6 {
+        flex: 0 0 auto;
+        width: 50%;
+    }
+
+    .col-md-auto {
+        flex: 0 0 auto;
+        width: auto;
     }
 }
 
@@ -2750,6 +2891,7 @@ input:checked + .slider:before {
     transform: translateX(36px);
 }
 
+/* === SEC: HIGH CONTRAST & GOOGLE SIGN-IN === */
 body.high-contrast {
     --background: #ffffff !important;
     --onBackground: #000000 !important;
@@ -2910,6 +3052,7 @@ body.high-contrast .blue-h3 {
     opacity: 8%;
 }
 
+/* === SEC: METRO ANIMATIONS, MODALS & METRO BUTTONS === */
 @keyframes metro-tumble-in {
     0% {
         transform: perspective(800px) rotateX(-40deg) translateY(40px);
@@ -2952,15 +3095,23 @@ body.theme-dark {
 
 .material-symbols-sharp {
     font-family: "Material Symbols Sharp";
-    font-weight: 300;
+    font-weight: 400;
     font-style: normal;
     line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
     display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: "liga";
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
     font-variation-settings:
         "FILL" 1,
-        "wght" 300,
+        "wght" 400,
         "GRAD" 0,
-        "opsz" 48;
+        "opsz" 20;
 }
 
 .metro-modal-overlay {
@@ -2974,8 +3125,6 @@ body.theme-dark {
     transition: opacity 0.3s ease;
 }
 
-/* Put the dark dim and blur on ::before so it is a sibling to .metro-modal-content,
-   matching how .bottom-sheet-overlay and .bottom-sheet work! */
 .metro-modal-overlay::before {
     content: "";
     position: fixed;
@@ -2987,12 +3136,17 @@ body.theme-dark {
 }
 
 body:not(.acrylic-on) .metro-modal-overlay {
-    background-color: grey;
+    background-color: rgba(0, 0, 0, 0.78) !important;
+}
+
+body:not(.acrylic-on) .metro-modal-overlay::before {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
 }
 
 .metro-modal-content {
     border: 1px solid var(--glass-border);
-    border-top: 6px solid var(--metro-cyan) !important; /* Preserves the Metro top bar over shared border rules */
+    border-top: 6px solid var(--metro-cyan) !important;
     box-shadow: var(--glass-shadow);
     color: var(--text-color);
     border-radius: var(--radius-card);
@@ -3137,7 +3291,7 @@ body:not(.acrylic-on) .metro-modal-content {
 
 .metro-list-btn:hover {
     background-color: var(--secondary);
-    color: var(--onSecondary)
+    color: var(--onSecondary);
 }
 
 .metro-list-btn:active {
@@ -3148,7 +3302,7 @@ body:not(.acrylic-on) .metro-modal-content {
 
 .metro-list-btn .material-symbols-rounded {
     font-size: 28px !important;
-    font-variation-settings: 'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 24 !important;
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20 !important;
     margin: 0 !important;
     float: none !important;
     line-height: 1 !important;

@@ -1,7 +1,7 @@
 {
   "name": "core",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.1.0",
   "homepage": "https://hiosmobile.github.io/app",
   "type": "module",
   "scripts": {
@@ -25,10 +25,12 @@
     "@fontsource-variable/noto-sans": "^5.3.0",
     "@fontsource-variable/outfit": "^5.3.0",
     "@fontsource-variable/space-grotesk": "^5.3.0",
+    "@fontsource/titillium-web": "^5.3.1",
     "firebase": "^12.12.0",
     "forminit": "^0.2.4",
     "framer-motion": "^12.38.0",
     "lucide-react": "^1.8.0",
+    "qrcode": "^1.5.4",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-easy-crop": "^6.2.5",

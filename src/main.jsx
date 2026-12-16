@@ -9,6 +9,7 @@ import "./assets/style.css"; // style.css loads last, ensuring its theme/glass v
 import "@fontsource-variable/google-sans-flex/wght.css";
 import "@fontsource-variable/noto-sans";
 import "@fontsource-variable/outfit";
+import "@fontsource/titillium-web";
 
 // Fix for Android safe areas where env(safe-area-inset-*) might return 0px
 if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") {

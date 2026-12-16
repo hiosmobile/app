@@ -478,7 +478,7 @@ export const GoogleAuthButton = ({
 export function Modal({
   isOpen,
   onClose,
-  appName = "Harmony",
+  appName = "HiOSMobile",
   title,
   color = "var(--primary)",
   children,
@@ -531,7 +531,7 @@ export function Modal({
  * ProfileHeader
  */
 export const ProfileHeader = ({ name, email, photoURL, onPfpClick, isUploading, className = "", children }) => {
-  const avatarSrc = photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "Harmony User")}&background=random&color=fff&size=200`;
+  const avatarSrc = photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "HiOSMobile User")}&background=random&color=fff&size=200`;
 
   return (
     <Card
@@ -585,7 +585,7 @@ export const ProfileHeader = ({ name, email, photoURL, onPfpClick, isUploading, 
         </div>
 
         <h2 className="card-title mb-1 text-center" style={{ fontSize: "1.7rem", fontWeight: "bold" }}>
-          {name || "Harmony User"}
+          {name || "HiOSMobile User"}
         </h2>
         <p className="mb-0" style={{ opacity: 0.7, fontSize: "1rem" }}>
           {email}

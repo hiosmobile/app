@@ -1,70 +1,104 @@
+// src/components/Widgets.jsx
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Card, RippleButton, Modal, Switch } from "./HiMaterial";
+import { Card, RippleButton, Modal, Switch, InfoBubble } from "./HiMaterial";
 import { useAuth } from "../src/AuthContext";
 import { db } from "../src/firebase";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, onSnapshot } from "firebase/firestore";
+import frameImg from "../src/assets/media/frame.png";
 
 // =========================================
 // 1. REWARDS CODE WIDGET
 // =========================================
-export function RewardsCodeWidget({ code, imageSrc, className = "" }) {
-  return (
-    <Card className={`${className} h-100 border-0`} bodyClass="p-0 h-100 border-0 d-flex flex-column">
-      <div style={{ padding: "16px", position: "relative", zIndex: 2, display: "flex", flexDirection: "column", height: "100%" }}>
-        <div className="d-flex flex-column align-items-center justify-content-center" style={{ flexGrow: 1, backgroundColor: "var(--primaryContainer)", padding: "12px", borderRadius: "25px" }}>
-          <img src={imageSrc} alt="Rewards QR/Barcode" className="img-fluid" style={{ width: "100%", maxWidth: "160px", borderRadius: "25px" }} />
-        </div>
-        <span className="mt-3 text-center" style={{ fontSize: "1.1rem", fontWeight: "600", color: "var(--onBackground)", letterSpacing: "2px", fontStyle: "italic" }}>
-          {code}
-        </span>
-      </div>
-    </Card>
-  );
-}
-
-// =========================================
-// 1b. POINTS BALANCE WIDGET
-// =========================================
-export function PointsBalanceWidget({
-  points,
-  goal = 100,
-  className = "",
-  onClick,
-}) {
+export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = "" }) {
   const { currentUser } = useAuth();
-  const [internalPoints, setInternalPoints] = useState(null);
+  const [resolvedCode, setResolvedCode] = useState(code || "490020-384380-3842992-9");
+  const [resolvedImg, setResolvedImg] = useState(imageSrc || frameImg);
+  const [resolvedOffers, setResolvedOffers] = useState(redeemedOffers || []);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
-    if (points === undefined && currentUser) {
-      const fetchPoints = async () => {
-        try {
-          const userRef = doc(db, "users", currentUser.uid);
-          const snap = await getDoc(userRef);
-          if (snap.exists() && snap.data().rewardPoints !== undefined) {
-            setInternalPoints(snap.data().rewardPoints);
-          } else {
-            setInternalPoints(50);
-          }
-        } catch (err) {
-          console.error("Error fetching points in PointsBalanceWidget:", err);
-          setInternalPoints(0);
-        }
-      };
-      fetchPoints();
-    }
-  }, [points, currentUser]);
+    const timer = setInterval(() => setNowMs(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
-  const currentPoints = points !== undefined ? points : (internalPoints ?? 0);
-  const progressPercentage = Math.min((currentPoints / goal) * 100, 100);
-  const pointsNeeded = Math.max(goal - currentPoints, 0);
+  useEffect(() => {
+    if (code) setResolvedCode(code);
+    if (imageSrc) setResolvedImg(imageSrc);
+    if (redeemedOffers !== undefined) setResolvedOffers(redeemedOffers);
+  }, [code, imageSrc, redeemedOffers]);
+
+  useEffect(() => {
+    if ((code && imageSrc && redeemedOffers !== undefined) || !currentUser?.uid) return;
+
+    const loadOrCreateQr = async () => {
+      try {
+        const userRef = doc(db, "users", currentUser.uid);
+        const snap = await getDoc(userRef);
+        const data = snap.exists() ? snap.data() : {};
+
+        const userCode =
+          code || data.membershipCode || currentUser.uid.slice(0, 10).toUpperCase();
+        const userOffers =
+          redeemedOffers !== undefined
+            ? redeemedOffers
+            : Array.isArray(data.redeemedOffers)
+            ? data.redeemedOffers
+            : [];
+        let userQr = imageSrc || data.rewardsQrDataUrl;
+
+        const updates = {};
+        if (!data.membershipCode) updates.membershipCode = userCode;
+
+        if (!userQr) {
+          userQr = await QRCode.toDataURL(`HIREWARDS:${userCode}`, {
+            width: 320,
+            margin: 2,
+            errorCorrectionLevel: "M",
+            color: { dark: "#0b192c", light: "#ffffff" },
+          });
+          updates.rewardsQrDataUrl = userQr;
+        }
+
+        if (Object.keys(updates).length > 0) {
+          await setDoc(userRef, updates, { merge: true });
+        }
+
+        setResolvedCode(userCode);
+        setResolvedImg(userQr);
+        setResolvedOffers(userOffers);
+      } catch (err) {
+        console.error("Error loading RewardsCodeWidget QR:", err);
+      }
+    };
+
+    loadOrCreateQr();
+  }, [code, imageSrc, redeemedOffers, currentUser]);
+
+  const activeCardOffers = resolvedOffers.filter((offer) => {
+    const expiryIso = offer.cardExpiresAt;
+    if (!expiryIso) {
+      // Fallback for legacy entries without cardExpiresAt: 24h from redeemedAt
+      const redeemedMs = offer.redeemedAt ? Date.parse(offer.redeemedAt) : 0;
+      return redeemedMs + 24 * 60 * 60 * 1000 > nowMs;
+    }
+    return Date.parse(expiryIso) > nowMs;
+  });
+
+  const formatTimeRemaining = (offer) => {
+    const endMs = offer.cardExpiresAt
+      ? Date.parse(offer.cardExpiresAt)
+      : Date.parse(offer.redeemedAt) + 24 * 60 * 60 * 1000;
+    const diffMs = Math.max(0, endMs - nowMs);
+    const totalMins = Math.floor(diffMs / 60000);
+    const hours = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
+    if (hours > 0) return `expires in ${hours}h ${mins}m`;
+    return `expires in ${Math.max(1, mins)}m`;
+  };
 
   return (
-    <Card
-      className={`${className} h-100 border-0`}
-      bodyClass="p-0 h-100 border-0 d-flex flex-column"
-      onClick={onClick}
-    >
+    <Card className={`${className} border-0`} bodyClass="p-0 border-0 d-flex flex-column">
       <div
         style={{
           padding: "16px",
@@ -72,10 +106,8 @@ export function PointsBalanceWidget({
           zIndex: 2,
           display: "flex",
           flexDirection: "column",
-          height: "100%",
         }}
       >
-        {/* Widget Header - matching other widgets */}
         <div className="d-flex justify-content-between align-items-center mb-3">
           <span
             style={{
@@ -87,7 +119,7 @@ export function PointsBalanceWidget({
               textAlign: "left",
             }}
           >
-            points balance
+            member pass
           </span>
           <span
             style={{
@@ -95,24 +127,191 @@ export function PointsBalanceWidget({
               fontWeight: "600",
               textTransform: "lowercase",
               color: "var(--primary)",
-              letterSpacing: "0.5px",
             }}
           >
-            scan to earn & redeem
+            {activeCardOffers.length === 1
+              ? "1 active offer"
+              : `${activeCardOffers.length} active offers`}
           </span>
         </div>
 
-        {/* Dual Split Tiles - identical to ProgressWidget style */}
+        <div
+          className="d-flex flex-column align-items-center justify-content-center"
+          style={{
+            backgroundColor: "var(--primaryContainer)",
+            padding: "16px",
+            borderRadius: "25px",
+          }}
+        >
+          <img
+            src={resolvedImg}
+            alt="Rewards QR Code"
+            className="img-fluid"
+            style={{
+              width: "100%",
+              maxWidth: "160px",
+              borderRadius: "18px",
+              backgroundColor: "#ffffff",
+              padding: "6px",
+            }}
+          />
+          <span
+            className="mt-2 text-center"
+            style={{
+              fontSize: "1rem",
+              fontWeight: "600",
+              color: "var(--onPrimaryContainer)",
+              letterSpacing: "2px",
+              fontStyle: "italic",
+            }}
+          >
+            {resolvedCode}
+          </span>
+        </div>
+
+        {/* Visual InfoBubble stack showing offers currently added to the card */}
+        <div className="mt-3 text-start">
+          {activeCardOffers.length === 0 ? (
+            <InfoBubble
+              icon="local_activity"
+              title="active on your card"
+              className="full m-0 text-start"
+            >
+              no active offers on your card right now — redeem an offer to add it here for 24 hours.
+            </InfoBubble>
+          ) : (
+            activeCardOffers.map((offer, idx) => {
+              const joinCls =
+                activeCardOffers.length === 1
+                  ? "full"
+                  : idx === 0
+                  ? "joinTop"
+                  : idx === activeCardOffers.length - 1
+                  ? "joinBottom"
+                  : "joinMiddle";
+
+              return (
+                <InfoBubble
+                  key={offer.id || idx}
+                  icon="verified"
+                  title={offer.title.toLowerCase()}
+                  className={`${joinCls} m-0 text-start`}
+                >
+                  <span className="fw-semibold" style={{ color: "var(--primary)" }}>
+                    {formatTimeRemaining(offer)}
+                  </span>
+                  {" · "}show member pass to claim
+                </InfoBubble>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+// =========================================
+// 1b. POINTS BALANCE WIDGET
+// =========================================
+export function PointsBalanceWidget({
+  points,
+  goal,
+  unlockedCount,
+  className = "",
+  onClick,
+}) {
+  const { currentUser } = useAuth();
+  const navigate = useNavigate();
+  const [internalPoints, setInternalPoints] = useState(null);
+
+  useEffect(() => {
+    if (points !== undefined || !currentUser?.uid) return;
+    const userRef = doc(db, "users", currentUser.uid);
+    const unsub = onSnapshot(
+      userRef,
+      (snap) => {
+        if (snap.exists() && snap.data().rewardPoints !== undefined) {
+          setInternalPoints(Number(snap.data().rewardPoints));
+        } else {
+          setInternalPoints(50);
+        }
+      },
+      (err) => {
+        console.error("Error listening to points in PointsBalanceWidget:", err);
+        setInternalPoints(0);
+      }
+    );
+    return () => unsub();
+  }, [points, currentUser]);
+
+  const currentPoints = points !== undefined ? points : (internalPoints ?? 0);
+  const targetGoal = goal && goal > 0 ? goal : 100;
+  const progressPercentage = Math.min((currentPoints / targetGoal) * 100, 100);
+  const pointsNeeded = Math.max(targetGoal - currentPoints, 0);
+  const gbpValue = ((currentPoints / 100) * 5).toFixed(2);
+
+  const handleWidgetClick = () => {
+    if (onClick) {
+      onClick();
+    } else if (points === undefined) {
+      navigate("/hirewards");
+    }
+  };
+
+  return (
+    <Card
+      className={`${className} border-0`}
+      bodyClass="p-0 border-0 d-flex flex-column"
+      onClick={handleWidgetClick}
+      style={{ cursor: onClick || points === undefined ? "pointer" : "default" }}
+    >
+      <div
+        style={{
+          padding: "16px",
+          position: "relative",
+          zIndex: 2,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {/* Header */}
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <span
+            style={{
+              fontSize: "1.2rem",
+              fontWeight: "300",
+              color: "var(--onBackground)",
+              letterSpacing: "-0.5px",
+              textTransform: "lowercase",
+              textAlign: "left",
+            }}
+          >
+            hirewards balance
+          </span>
+          <span
+            style={{
+              fontSize: "12px",
+              fontWeight: "600",
+              textTransform: "lowercase",
+              color: "var(--primary)",
+              letterSpacing: "0.3px",
+            }}
+          >
+            ≈ £{gbpValue} cafe value
+          </span>
+        </div>
+
+        {/* Dual Split Tiles */}
         <div
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
             gap: "2px",
-            flexGrow: 1,
             marginBottom: "12px",
           }}
         >
-          {/* Left Split Tile: Current Balance */}
+          {/* Left Tile: Available Points */}
           <div
             className="joinLeft"
             style={{
@@ -127,7 +326,7 @@ export function PointsBalanceWidget({
             <i
               className="material-symbols-sharp"
               style={{
-                fontSize: "28px",
+                fontSize: "26px",
                 color: "var(--primary)",
                 alignSelf: "flex-end",
                 fontWeight: "200",
@@ -138,7 +337,7 @@ export function PointsBalanceWidget({
             <div className="text-start mt-2">
               <span
                 style={{
-                  fontSize: "2.5rem",
+                  fontSize: "2.35rem",
                   fontWeight: "200",
                   color: "var(--onBackground)",
                   display: "block",
@@ -147,26 +346,27 @@ export function PointsBalanceWidget({
                 }}
               >
                 {currentPoints}
-                <span style={{ fontSize: "1.1rem", opacity: 0.5, fontWeight: "300" }}>
+                <span style={{ fontSize: "1rem", opacity: 0.55, fontWeight: "300" }}>
                   {" "}pts
                 </span>
               </span>
               <span
                 style={{
-                  fontSize: "13px",
+                  fontSize: "12px",
                   fontWeight: "600",
                   textTransform: "lowercase",
                   color: "var(--onBackground)",
-                  marginTop: "4px",
+                  opacity: 0.8,
+                  marginTop: "6px",
                   display: "block",
                 }}
               >
-                current balance
+                available points
               </span>
             </div>
           </div>
 
-          {/* Right Split Tile: Next Reward */}
+          {/* Right Tile: Next Milestone or Unlocked Count */}
           <div
             className="joinRight"
             style={{
@@ -181,18 +381,18 @@ export function PointsBalanceWidget({
             <i
               className="material-symbols-sharp"
               style={{
-                fontSize: "28px",
+                fontSize: "26px",
                 color: "var(--primary)",
                 alignSelf: "flex-end",
                 fontWeight: "200",
               }}
             >
-              redeem
+              {pointsNeeded > 0 ? "trending_up" : "redeem"}
             </i>
             <div className="text-start mt-2">
               <span
                 style={{
-                  fontSize: "2.5rem",
+                  fontSize: "2.35rem",
                   fontWeight: "200",
                   color: "var(--onBackground)",
                   display: "block",
@@ -203,34 +403,46 @@ export function PointsBalanceWidget({
                 {pointsNeeded > 0 ? (
                   <>
                     {pointsNeeded}
-                    <span style={{ fontSize: "1.1rem", opacity: 0.5, fontWeight: "300" }}>
+                    <span style={{ fontSize: "1rem", opacity: 0.55, fontWeight: "300" }}>
                       {" "}pts
                     </span>
                   </>
+                ) : unlockedCount !== undefined ? (
+                  <>
+                    {unlockedCount}
+                    <span style={{ fontSize: "1rem", opacity: 0.55, fontWeight: "300" }}>
+                      {" "}ready
+                    </span>
+                  </>
                 ) : (
-                  <span style={{ color: "var(--primary)", fontSize: "1.8rem" }}>
+                  <span style={{ color: "var(--primary)", fontSize: "1.75rem" }}>
                     ready!
                   </span>
                 )}
               </span>
               <span
                 style={{
-                  fontSize: "13px",
+                  fontSize: "12px",
                   fontWeight: "600",
                   textTransform: "lowercase",
                   color: "var(--onBackground)",
-                  marginTop: "4px",
+                  opacity: 0.8,
+                  marginTop: "6px",
                   display: "block",
                 }}
               >
-                {pointsNeeded > 0 ? "to next reward" : "reward ready"}
+                {pointsNeeded > 0
+                  ? "until next reward"
+                  : unlockedCount !== undefined
+                  ? "offers unlocked"
+                  : "reward unlocked"}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Sleek Metro Progress Bar */}
-        <div style={{ marginTop: "auto" }}>
+        {/* Progress Bar */}
+        <div>
           <div
             style={{
               height: "6px",
@@ -261,12 +473,12 @@ export function PointsBalanceWidget({
             }}
           >
             <span>
-              {currentPoints} / {goal} points
+              {currentPoints} / {targetGoal} pts
             </span>
             <span>
               {pointsNeeded > 0
-                ? `${pointsNeeded} pts to next reward`
-                : "you have a free reward ready!"}
+                ? "earn 2 pts per £1 at hicafe™"
+                : "tap an offer or redeem £5 at checkout"}
             </span>
           </div>
         </div>
@@ -682,13 +894,12 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                 </span>
               </div>
 
-              {/* Using material-symbols-sharp bypasses the 30px !important lock on material-symbols-rounded */}
               <i
                 className="material-symbols-sharp"
                 style={{
                   fontSize: "84px",
                   color: "var(--primary)",
-                  fontVariationSettings: "'FILL' 0, 'wght' 200, 'opsz' 48",
+                  fontVariationSettings: "'FILL' 1, 'wght' 400, 'opsz' 20",
                   lineHeight: "0.85",
                 }}
               >
@@ -698,7 +909,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
           ) : null}
         </div>
 
-        {/* Bottom Split Stat Tiles (matching ProgressWidget) */}
+        {/* Bottom Split Stat Tiles */}
         {weather && !loading && (
           <div
             style={{
@@ -817,7 +1028,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
     );
   }
 
-  // 3. COMPACT DASHBOARD TILE VIEW (Unchanged layout, fixed icon scaling)
+  // 3. COMPACT DASHBOARD TILE VIEW
   return (
     <div
       className={wrapperClass}
@@ -908,7 +1119,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
               style={{
                 fontSize: "64px",
                 color: "var(--onBackground)",
-                fontVariationSettings: "'FILL' 0, 'wght' 200, 'opsz' 48",
+                fontVariationSettings: "'FILL' 1, 'wght' 400, 'opsz' 20",
                 lineHeight: "0.9",
               }}
             >
@@ -996,7 +1207,7 @@ export function DateWidget({ className = "", isExpanded = false }) {
 // =========================================
 const APP_PAGES = [
   { id: "hicafe", label: "Your HiCafe™ Visit", icon: "dining", path: "/restaurant/hicafe" },
-  { id: "cafefiesta", label: "CafeFiesta", icon: "coffee", path: "/restaurant/cafefiesta" },
+  { id: "cafefiesta", label: "Barista", icon: "coffee", path: "/restaurant/cafefiesta" },
   { id: "hotel", label: "Stay", icon: "hotel", path: "/hotelactivities" },
   { id: "rewards", label: "Rewards", icon: "award_star", path: "/hirewards" },
   { id: "settings", label: "Profile", icon: "account_circle", path: "/profile" },
@@ -1060,55 +1271,54 @@ export function QuickActionsWidget({ isEditing, className = "" }) {
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px", flexGrow: 1 }}>
             {visiblePages.length === 0 && !isEditing ? (
-                          <p className="small mb-0" style={{ gridColumn: "span 2", color: "var(--onBackground)", opacity: 0.6 }}>no shortcuts selected.</p>
-                        ) : (
-                          visiblePages.map((page) => (
-                            <button
-                              key={page.id}
-                              /* Apply the new 3D tilt class here */
-                              className={`metro-tile-btn ${isEditing ? "opacity-50" : ""}`}
-                              onClick={() => !isEditing && navigate(page.path)}
-                              style={{
-                                backgroundColor: "color-mix(in srgb, var(--surface) 35%, transparent)",
-                                border: "none",
-                                color: "var(--onBackground)",
-                                padding: "20px 8px",
-                                display: "flex",
-                                flexDirection: "column",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                gap: "8px",
-                                cursor: isEditing ? "default" : "pointer"
-                              }}
-                            >
-                              <i className="material-symbols-rounded" style={{ fontSize: "32px", fontWeight: "200" }}>{page.icon}</i>
-                              <span style={{ fontSize: "13px", fontWeight: "600", textTransform: "lowercase" }}>{page.label}</span>
-                            </button>
-                          ))
-                        )}
+              <p className="small mb-0" style={{ gridColumn: "span 2", color: "var(--onBackground)", opacity: 0.6 }}>no shortcuts selected.</p>
+            ) : (
+              visiblePages.map((page) => (
+                <button
+                  key={page.id}
+                  className={`metro-tile-btn ${isEditing ? "opacity-50" : ""}`}
+                  onClick={() => !isEditing && navigate(page.path)}
+                  style={{
+                    backgroundColor: "color-mix(in srgb, var(--surface) 35%, transparent)",
+                    border: "none",
+                    color: "var(--onBackground)",
+                    padding: "20px 8px",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
+                    cursor: isEditing ? "default" : "pointer"
+                  }}
+                >
+                  <i className="material-symbols-rounded" style={{ fontSize: "32px", fontWeight: "200" }}>{page.icon}</i>
+                  <span style={{ fontSize: "13px", fontWeight: "600", textTransform: "lowercase" }}>{page.label}</span>
+                </button>
+              ))
+            )}
 
             {isEditing && (
-                          <button
-                            onClick={() => setIsModalOpen(true)}
-                            className="metro-tile-btn" // Added here
-                            style={{
-                              gridColumn: "span 2",
-                              backgroundColor: "transparent",
-                              border: "1px dashed var(--onBackground)",
-                              color: "var(--onBackground)",
-                              padding: "12px",
-                              marginTop: "8px",
-                              cursor: "pointer",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              gap: "8px"
-                            }}
-                          >
-                            <i className="material-symbols-rounded" style={{ fontSize: "20px", fontWeight: "300" }}>edit</i>
-                            <span style={{ fontSize: "14px", fontWeight: "400", textTransform: "lowercase" }}>edit shortcuts</span>
-                          </button>
-                        )}
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="metro-tile-btn"
+                style={{
+                  gridColumn: "span 2",
+                  backgroundColor: "transparent",
+                  border: "1px dashed var(--onBackground)",
+                  color: "var(--onBackground)",
+                  padding: "12px",
+                  marginTop: "8px",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "8px"
+                }}
+              >
+                <i className="material-symbols-rounded" style={{ fontSize: "20px", fontWeight: "300" }}>edit</i>
+                <span style={{ fontSize: "14px", fontWeight: "400", textTransform: "lowercase" }}>edit shortcuts</span>
+              </button>
+            )}
           </div>
         </div>
       </Card>

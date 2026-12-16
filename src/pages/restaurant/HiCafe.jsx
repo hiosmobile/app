@@ -1,39 +1,134 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+// src/pages/restaurant/HiCafe.jsx
+import React, { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import {
   Card,
-  PageNavHeader,
-  RippleButton,
   PageHeader,
   Row,
   Col,
-  MenuActionBtn,
-  InfoBubble
+  MenuActionBtn
 } from "../../../components/HiMaterial";
-import ScrollTop from "../../assets/buttons/scrolltop.bmp";
 
 import BookTable from "../../../components/forms/restaurant/BookTable";
 import MyActivity from "../../../components/forms/restaurant/MyActivity";
-
+import MenuBrowser from "../../../components/forms/restaurant/MenuBrowser";
 import OrderFood from "../../../components/forms/restaurant/OrderFood";
+import "./HiCafe.css";
+
+const CART_STORAGE_KEY = "hicafe_cart";
 
 export default function HiCafe() {
-  const [activeMainTab, setActiveMainTab] = useState("book");
-  const navigate = useNavigate();
+  const location = useLocation();
+  const [activeMainTab, setActiveMainTab] = useState(
+    location.state?.initialTab || "book"
+  );
+  const [ordersRefreshKey, setOrdersRefreshKey] = useState(0);
+
+  const [cart, setCart] = useState(() => {
+    try {
+      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [cart]);
+
+  useEffect(() => {
+    if (location.state?.initialTab) {
+      setActiveMainTab(location.state.initialTab);
+    }
+  }, [location.state]);
+
+  const totalItems = cart.reduce((sum, line) => sum + line.qty, 0);
+  const subtotal = cart.reduce((sum, line) => sum + line.unitPrice * line.qty, 0);
 
   const mainTabs = [
-    { id: "book", icon: "table_restaurant", label: "Book" },
-    { id: "menus", icon: "menu_book", label: "Menus" },
-    { id: "order", icon: "edit", label: "Order" },
+    { id: "book", label: "Book" },
+    { id: "menu", label: "Browse" },
+    { id: "order", label: totalItems > 0 ? `Basket (${totalItems})` : "Basket" }
   ];
+
+  const handleAddItem = (item, menuId, variant, choices, addons) => {
+    const basePrice = variant ? variant.price : item.price;
+    const addonsTotal = addons.reduce((sum, a) => sum + a.price, 0);
+    const unitPrice = Number((basePrice + addonsTotal).toFixed(2));
+
+    const lineKey = JSON.stringify({
+      id: item.id,
+      v: variant?.id || null,
+      c: [...choices].sort(),
+      a: addons.map((a) => a.id).sort()
+    });
+
+    setCart((prev) => {
+      const existing = prev.find((line) => line.lineKey === lineKey);
+      if (existing) {
+        return prev.map((line) =>
+          line.lineKey === lineKey ? { ...line, qty: line.qty + 1 } : line
+        );
+      }
+      return [
+        ...prev,
+        {
+          lineKey,
+          itemId: item.id,
+          name: item.name,
+          menu: menuId,
+          isDrink: Boolean(item.isDrink),
+          variantLabel: variant?.label || null,
+          choices,
+          addons,
+          unitPrice,
+          qty: 1
+        }
+      ];
+    });
+  };
+
+  const handleUpdateQty = (lineKey, delta) => {
+    setCart((prev) =>
+      prev
+        .map((line) =>
+          line.lineKey === lineKey ? { ...line, qty: line.qty + delta } : line
+        )
+        .filter((line) => line.qty > 0)
+    );
+  };
+
+  const handleAddNothingDrink = () => {
+    handleAddItem(
+      { id: "nothing-drink", name: "Nothing", price: 16.49, isDrink: true },
+      "regular",
+      null,
+      [],
+      []
+    );
+  };
+
+  const handleReorder = (pastItems) => {
+    if (!Array.isArray(pastItems) || pastItems.length === 0) return;
+    setCart(pastItems.map((line) => ({ ...line })));
+    setActiveMainTab("order");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <main className="container mt-4 mb-5">
+      {/* Top Tab Bar */}
       <Card className="mt-1 joinTop metro-anim-list-item delay-1" bodyClass="p-2">
         <div className="sub-nav-pills-header">
           {mainTabs.map((tab) => (
             <button
               key={tab.id}
+              type="button"
               className={`sub-header-tab ripple-button ${activeMainTab === tab.id ? "active" : ""}`}
               onClick={() => setActiveMainTab(tab.id)}
             >
@@ -44,7 +139,7 @@ export default function HiCafe() {
       </Card>
 
       <div className="tab-content">
-        {/* --- BOOK TAB CONTENT --- */}
+        {/* --- 1. BOOK TAB --- */}
         {activeMainTab === "book" && (
           <div className="fade show active">
             <PageHeader
@@ -66,129 +161,74 @@ export default function HiCafe() {
           </div>
         )}
 
-        {/* --- MENUS TAB CONTENT --- */}
-        {activeMainTab === "menus" && (
+        {/* --- 2. MENU TAB --- */}
+        {activeMainTab === "menu" && (
           <div className="fade show active">
             <PageHeader
-              title="Menus"
-              subtitle="Take a look at our menus below."
+              title="Browse"
+              subtitle="Browse our menus below and tap items to add them to your order."
               className="joinMiddle pb-3 metro-anim-list-item delay-2"
             />
 
-            <Row className="g-1">
-              <Col size={12} md={6}>
-                <Card title="Classics" className="joinMiddle metro-anim-list-item delay-3">
-                  <MenuActionBtn
-                    icon="dinner_dining"
-                    text="Open regular menu"
-                    className="joinTop"
-                    onClick={() =>
-                      navigate("/viewer", {
-                        state: {
-                          src: "https://drive.google.com/file/d/1Smu3eEMsNc_ToWfnSDiEZEsF-upo1OWV/preview?usp=embed_googleplus",
-                          title: "Regular"
-                        },
-                      })
-                    }
-                  />
-                  <InfoBubble
-                    className="joinBottom"
-                    title="All the classics you love."
-                  >
-                    View all your The Highland Cafe™ favourites here, from the classic Breakfast menu, to the newer Gormet menu!
-                  </InfoBubble>
-                </Card>
+            <MenuBrowser
+              cart={cart}
+              onAddItem={handleAddItem}
+              initialCatalog={location.state?.initialCatalog}
+            />
 
-                <Card title="Worldwide" className="joinBottomLeft metro-anim-list-item delay-4">
+            {totalItems > 0 && (
+              <div
+                className="metro-anim-list-item delay-2"
+                style={{ position: "sticky", bottom: "12px", zIndex: 20, marginTop: "8px" }}
+              >
+                <Card className="full" bodyClass="p-2">
                   <MenuActionBtn
-                    icon="connecting_airports"
-                    text="Open worldwide menu"
-                    className="joinTop"
-                    onClick={() =>
-                      navigate("/viewer", {
-                        state: {
-                          src: "https://drive.google.com/file/d/1pXK9euCFK9bvbgIwBJv_wSNRMFPikAg9/view?usp=drive_link",
-                          title: "Worldwide"
-                        },
-                      })
-                    }
+                    type="button"
+                    icon="shopping_bag"
+                    text={`Review & send order (${totalItems} · £${subtotal.toFixed(2)})`}
+                    className="full m-0"
+                    onClick={() => {
+                      setActiveMainTab("order");
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
                   />
-                  <InfoBubble
-                    className="joinBottom"
-                    title="Taste our exotic food."
-                  >
-                    Our worldwide food is amazing. There is nothing else on the planet that can compete with this much range of countries that we have represented so well in our Worldwide menu. Go on, have a try!
-                  </InfoBubble>
                 </Card>
-              </Col>
-
-              <Col size={12} md={6}>
-                <Card className="rightColJoinTop metro-anim-list-item delay-5" title="Pizza">
-                  <MenuActionBtn
-                    icon="local_pizza"
-                    text="Open pizza menu"
-                    className="joinTop"
-                    onClick={() =>
-                      navigate("/viewer", {
-                        state: {
-                          src: "https://drive.google.com/file/d/1tZH3a5TPs74N8nfz0rhfdMfuEOdsY4LL/preview?usp=embed_googleplus",
-                          title: "Pizza"
-                        },
-                      })
-                    }
-                  />
-                  <InfoBubble
-                    className="joinBottom"
-                    title="Buy our pizza."
-                  >
-                    Our pizza is some of the best you can get ever. Nothing beats it. It ranges from classics like hawain all the way to exotics like margarita and pepperoni. Taste the quality.
-                  </InfoBubble>
-                </Card>
-
-                <Card className="joinBottomRight metro-anim-list-item delay-6" title="Gastro">
-                  <MenuActionBtn
-                    icon="local_dining"
-                    text="Open gastro menu"
-                    className="joinTop"
-                    onClick={() =>
-                      navigate("/viewer", {
-                        state: {
-                          src: "https://drive.google.com/file/d/1JMqzGzobo50nPBlqFNs1cx6Ce3JPE9fc/preview?usp=embed_googleplus",
-                          title: "Gastro"
-                        },
-                      })
-                    }
-                  />
-                  <InfoBubble
-                    className="joinBottom"
-                    title="We know food."
-                  >
-                    That's why we've taken it upon ourselves over the past few years to create some of the best ever Gastro pub favourites for our customers that we know you are bound to love and enjoy :D
-                  </InfoBubble>
-                </Card>
-              </Col>
-            </Row>
+              </div>
+            )}
           </div>
         )}
 
-        {/* --- ORDER TAB CONTENT --- */}
+        {/* --- 3. ORDER TAB --- */}
         {activeMainTab === "order" && (
           <div className="fade show active">
             <PageHeader
-              title="Order"
-              subtitle="Order the food you would like below."
+              title="Basket"
+              subtitle="Review your basket and send your order to the kitchen."
               className="joinMiddle pb-3 metro-anim-list-item delay-2"
             />
 
             <Row className="g-1">
               <Col size={12} md={6}>
-                <Card className="joinBottomLeft metro-anim-list-item delay-3" title="New order">
-                  <OrderFood />
+                <Card
+                  className="joinBottomLeft metro-anim-list-item delay-3"
+                  title={totalItems > 0 ? `Your order (${totalItems})` : "New order"}
+                >
+                  <OrderFood
+                    cart={cart}
+                    onUpdateQty={handleUpdateQty}
+                    onAddNothingDrink={handleAddNothingDrink}
+                    onClearCart={() => setCart([])}
+                    onOrderSubmitted={() => setOrdersRefreshKey((k) => k + 1)}
+                  />
                 </Card>
               </Col>
 
               <Col size={12} md={6}>
-                <MyActivity targetCollection="restaurant_orders" />
+                <MyActivity
+                  key={ordersRefreshKey}
+                  targetCollection="restaurant_orders"
+                  onReorder={handleReorder}
+                />
               </Col>
             </Row>
           </div>

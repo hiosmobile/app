@@ -12,7 +12,7 @@ import {
   Modal,
 } from "../../components/HiMaterial";
 
-// Full registry of comprehensive Harmony Help guides & topics
+// Full registry of comprehensive HiOSMobile Help guides & topics
 const HELP_ARTICLES = [
   // --- DINING & CAFE ---
   {
@@ -90,7 +90,7 @@ const HELP_ARTICLES = [
     actionPath: "/restaurant/breakfast",
     actionLabel: 'Breakfast check-in',
     steps: [
-      "When you are ready for breakfast, open the Restaurant tab in Harmony.",
+      "When you are ready for breakfast, open the Restaurant tab in HiOSMobile.",
       "Select 'Breakfast check-in'.",
       "Input your weB&B room number and the number of guests in your party.",
       "Submit the check-in form. Our breakfast host will seat you upon arrival.",
@@ -139,7 +139,7 @@ const HELP_ARTICLES = [
       "Provide guest names, contact email, phone number, and any special requests.",
       "Confirm booking to receive your reservation confirmation.",
     ],
-    tip: "HiRewards members automatically earn loyalty points on every room reservation made through Harmony.",
+    tip: "HiRewards members automatically earn loyalty points on every room reservation made through HiOSMobile.",
   },
   {
     id: "hotel-checkin",
@@ -153,7 +153,7 @@ const HELP_ARTICLES = [
     actionPath: "/hotelactivities",
     actionLabel: "Digital check-in",
     steps: [
-      "When arriving at the hotel, open the 'Hotel' section on Harmony.",
+      "When arriving at the hotel, open the 'Hotel' section on HiOSMobile.",
       "Tap the 'Check-in' tab at the top.",
       "Select your hotel branch location.",
       "Confirm your arrival date and reservation details.",
@@ -173,7 +173,7 @@ const HELP_ARTICLES = [
     actionPath: "/hotelactivities",
     actionLabel: "Express check-out",
     steps: [
-      "On your day of departure, open the 'Hotel' section in Harmony.",
+      "On your day of departure, open the 'Hotel' section in HiOSMobile.",
       "Select the 'Check-out' tab.",
       "Choose your hotel location and estimated departure time.",
       "Rate your stay experience and leave any optional feedback.",
@@ -279,10 +279,10 @@ const HELP_ARTICLES = [
     actionPath: "/profile",
     actionLabel: "Go to profile",
     steps: [
-      "Upon signing up, Harmony sends an automated verification link to your registered email address.",
+      "Upon signing up, HiOSMobile sends an automated verification link to your registered email address.",
       "Check your email inbox (and spam folder if not immediately visible).",
       "Click the verification link to confirm your email address.",
-      "Return to Harmony. Your account status will update to verified, unlocking all features.",
+      "Return to HiOSMobile. Your account status will update to verified, unlocking all features.",
     ],
     tip: "If you have not received the verification email, check that your email address was spelt correctly on the signup screen.",
   },
@@ -301,7 +301,7 @@ const HELP_ARTICLES = [
       "Go to 'Profile' via the navigation rail or user menu.",
       "Tap on your avatar photo or the pencil icon to upload a new picture from your device.",
       "Use the built-in image cropper to adjust framing and positioning perfectly.",
-      "Tap save to upload and update your profile photo across Harmony.",
+      "Tap save to upload and update your profile photo across HiOSMobile.",
       "To change your display name, head to Settings -> Account -> 'Change name'.",
     ],
     tip: "Square images with good lighting produce the crispest profile avatars.",
@@ -376,7 +376,7 @@ const HELP_ARTICLES = [
     icon: "palette",
     badge: "Style",
     readTime: "1 min read",
-    summary: "Tailor Harmony with expressive Material You accents, dark mode, and glass acrylic.",
+    summary: "Tailor HiOSMobile with expressive Material You accents, dark mode, and glass acrylic.",
     actionPath: "/settings/appearance",
     actionLabel: "Appearance settings",
     steps: [
@@ -455,7 +455,7 @@ const HELP_ARTICLES = [
     icon: "support_agent",
     badge: "Support",
     readTime: "1 min read",
-    summary: "Get in touch with the Harmony customer experience and tech team.",
+    summary: "Get in touch with the HiOSMobile customer experience and tech team.",
     actionPath: "/help/feedback",
     actionLabel: "Send feedback",
     steps: [
@@ -1132,7 +1132,7 @@ export default function NewHelpCenter() {
       <Modal
         isOpen={!!selectedArticle}
         onClose={() => setSelectedArticle(null)}
-        appName="Harmony Help"
+        appName="HiOSMobile Help"
         title={selectedArticle?.title}
         color="var(--primary)"
       >

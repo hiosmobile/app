@@ -1,18 +1,73 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import { doc, onSnapshot } from "firebase/firestore";
+import { useAuth } from "../src/AuthContext";
+import { db } from "../src/firebase";
 
-const navItems = [
+const primaryNavItems = [
   { id: "home", path: "/", icon: "home", label: "home" },
-  { id: "eat", path: "/restaurant", icon: "restaurant", label: "Eat" },
-  { id: "stay", path: "/hotelactivities", icon: "hotel", label: "Stay" },
-  { id: "rewards", path: "/hirewards", icon: "award_star", label: "Rewards" },
-  { id: "more", path: "/profile", icon: "account_circle", label: "Profile" },
+  { id: "eat", path: "/restaurant", icon: "restaurant", label: "eat" },
+  { id: "stay", path: "/hotelactivities", icon: "hotel", label: "stay" },
+  { id: "rewards", path: "/hirewards", icon: "award_star", label: "rewards" },
 ];
+
+const profileNavItem = {
+  id: "more",
+  path: "/profile",
+  icon: "account_circle",
+  label: "profile",
+};
+
+function useProfilePhoto() {
+  const auth = useAuth();
+  const currentUser = auth?.currentUser;
+  const [firestorePhoto, setFirestorePhoto] = useState({ uid: null, src: null });
+  const [failedSrc, setFailedSrc] = useState(null);
+
+  useEffect(() => {
+    if (!currentUser) return;
+
+    const uid = currentUser.uid;
+    const unsubscribe = onSnapshot(
+      doc(db, "users", uid),
+      (userDoc) => {
+        const src = userDoc.exists() ? userDoc.data().photoString || null : null;
+        setFirestorePhoto({ uid, src });
+      },
+      (err) => {
+        console.error("Error listening to profile pic:", err);
+      },
+    );
+
+    return () => unsubscribe();
+  }, [currentUser]);
+
+  const fallbackPhoto = currentUser?.photoURL
+    ? currentUser.photoURL.includes("=s96-c")
+      ? currentUser.photoURL.replace("=s96-c", "=s200-c")
+      : currentUser.photoURL
+    : null;
+
+  const resolvedPhoto =
+    currentUser && firestorePhoto.uid === currentUser.uid && firestorePhoto.src
+      ? firestorePhoto.src
+      : fallbackPhoto;
+
+  const profilePic =
+    resolvedPhoto && resolvedPhoto !== failedSrc ? resolvedPhoto : null;
+
+  const handlePhotoError = () => {
+    if (resolvedPhoto) setFailedSrc(resolvedPhoto);
+  };
+
+  return [profilePic, handlePhotoError];
+}
 
 export function BottomNav() {
   const lastScrollY = useRef(0);
   const ticking = useRef(false);
   const location = useLocation();
+  const [profilePic, handlePhotoError] = useProfilePhoto();
 
   // 1. Reset scroll to the top & reveal nav whenever the route changes
   useEffect(() => {
@@ -30,7 +85,7 @@ export function BottomNav() {
   // 2. Smooth, bounce-proof scroll direction listener
   useEffect(() => {
     const handleScroll = (e) => {
-      if (window.innerWidth >= 768) {
+      if (window.innerWidth >= 600) {
         document.body.classList.remove("scroll-down");
         return;
       }
@@ -96,27 +151,56 @@ export function BottomNav() {
   }, []);
 
   return (
-    <nav className="bottom-nav">
-      {navItems.map((item) => (
-        <NavLink key={item.path} to={item.path} className="nav-item">
-          {({ isActive }) => (
-            <div className={isActive ? "activeIcon" : "inactiveIcon"}>
-              <i className="material-symbols-rounded">{item.icon}</i>
-            </div>
-          )}
-        </NavLink>
-      ))}
-    </nav>
+    <div className="bottom-nav-dock">
+      <nav className="bottom-nav" aria-label="Primary navigation">
+        {primaryNavItems.map((item) => (
+          <NavLink key={item.path} to={item.path} className="nav-item">
+            {({ isActive }) => (
+              <div className={isActive ? "activeIcon" : "inactiveIcon"}>
+                <i className="material-symbols-rounded">{item.icon}</i>
+              </div>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+
+      <NavLink
+        to={profileNavItem.path}
+        className="bottom-nav bottom-nav-profile"
+        aria-label={profileNavItem.label}
+      >
+        {({ isActive }) => (
+          <div
+            className={`profile-nav-inner ${isActive ? "activeIcon" : "inactiveIcon"} ${
+              profilePic ? "has-avatar" : ""
+            }`}
+          >
+            {profilePic ? (
+              <img
+                src={profilePic}
+                alt={profileNavItem.label}
+                className="bottom-nav-avatar"
+                onError={handlePhotoError}
+              />
+            ) : (
+              <i className="material-symbols-rounded">{profileNavItem.icon}</i>
+            )}
+          </div>
+        )}
+      </NavLink>
+    </div>
   );
 }
 
 export function SideRail() {
+  const [profilePic, handlePhotoError] = useProfilePhoto();
+
   return (
-    <>
+    <div className="side-rail-dock">
       {/*Desktop top navigation*/}
-      <div className="side-rail">
+      <nav className="side-rail" aria-label="Primary navigation">
         <ul>
-          {navItems.map((item) => (
+          {primaryNavItems.map((item) => (
             <li key={`top-${item.path}`}>
               <NavLink to={item.path}>
                 <span className="material-symbols-rounded">{item.icon}</span>
@@ -125,33 +209,33 @@ export function SideRail() {
             </li>
           ))}
         </ul>
-      </div>
-    </>
+      </nav>
+
+      <NavLink
+        to={profileNavItem.path}
+        className="side-rail side-rail-profile"
+        aria-label={profileNavItem.label}
+        title={profileNavItem.label}
+      >
+        {({ isActive }) => (
+          <div
+            className={`profile-nav-inner ${isActive ? "activeIcon" : "inactiveIcon"} ${
+              profilePic ? "has-avatar" : ""
+            }`}
+          >
+            {profilePic ? (
+              <img
+                src={profilePic}
+                alt={profileNavItem.label}
+                className="bottom-nav-avatar"
+                onError={handlePhotoError}
+              />
+            ) : (
+              <i className="material-symbols-rounded">{profileNavItem.icon}</i>
+            )}
+          </div>
+        )}
+      </NavLink>
+    </div>
   );
 }
-
-/*export function SideRail() {
-  return (
-    <aside className="side-rail">
-      {navItems.map((item) => (
-        <NavLink
-          key={item.path}
-          to={item.path}
-          className="nav-item"
-          style={{ marginBottom: '30px' }}
-        >
-          {({ isActive }) => (
-            <>
-              <div className={isActive ? 'activeIcon' : 'inactiveIcon'}>
-                <i className="material-symbols-rounded">{item.icon}</i>
-              </div>
-              <span style={{ fontSize: '12px', marginTop: '6px', fontWeight: '500' }}>
-                {item.label}
-              </span>
-            </>
-          )}
-        </NavLink>
-      ))}
-    </aside>
-  );
-}*/

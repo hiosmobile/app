@@ -7,6 +7,7 @@ import {
   Dropdown,
   Row,
   Col,
+  RippleButton,
 } from "../../../components/HiMaterial";
 import { ThemeContext } from "../../../components/ThemeContext";
 
@@ -101,6 +102,12 @@ export default function Appearance() {
     return `url('${basePath}${themeName}${isDark ? "-dark.webp" : ".webp"}')`;
   };
 
+  const gridStyle = {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
+    gap: "6px",
+  };
+
   return (
     <main className="container mt-4 mb-5">
       {/* Tab Navigation */}
@@ -109,6 +116,7 @@ export default function Appearance() {
           {mainTabs.map((tab) => (
             <button
               key={tab.id}
+              type="button"
               className={`sub-header-tab ripple-button ${activeMainTab === tab.id ? "active" : ""}`}
               onClick={() => setActiveMainTab(tab.id)}
             >
@@ -124,115 +132,121 @@ export default function Appearance() {
           <div className="fade show active">
             <PageHeader
               title="Themes"
-              subtitle="Pick a theme for Harmony from our amazing collection below."
+              subtitle="Pick a theme for HiOSMobile from our collection below."
               className="joinMiddle pb-3 metro-anim-list-item delay-2"
             />
 
-            <Row className="g-1">
-              <Col size={12}>
-                <Card className="joinMiddle metro-anim-list-item delay-3 text-start" title="Landscape collection">
-                  <p className="text-start" style={{ fontSize: "0.9rem", opacity: 0.8 }}>
-                    Beautiful wallpapers paired with our signature glass effect and dynamic colors.
-                  </p>
-
-                  <div
-                    className="translucentAboutBox d-flex overflow-auto py-3"
-                    style={{
-                      scrollSnapType: "x mandatory",
-                      gap: "12px",
-                      msOverflowStyle: "none",
-                      scrollbarWidth: "none",
-                      paddingLeft: "16px",
-                      paddingRight: "16px",
-                      scrollPaddingLeft: "16px"
-                    }}
-                  >
-                    {glassThemes.map((theme) => {
-                      const isActive = backgroundEnabled && wallpaperTheme === theme.value;
-                      return (
-                        <div
-                          key={theme.value}
-                          className="flex-shrink-0 text-center"
-                          style={{ width: "120px", scrollSnapAlign: "start" }}
-                          onClick={() => handleGlassThemeSelect(theme.value)}
-                        >
-                          <div
-                            style={{
-                              height: "160px",
-                              borderRadius: "var(--radius-card)",
-                              backgroundColor: "var(--secondaryContainer)",
-                              backgroundImage: getThumbnailUrl(theme.value),
-                              backgroundSize: "cover",
-                              backgroundPosition: "center",
-                              border: isActive ? "3px solid var(--primary)" : "1px solid transparent",
-                              cursor: "pointer",
-                              transition: "all 0.2s"
-                            }}
-                          />
-                          <span className="d-block mt-2" style={{ fontSize: "0.85rem" }}>
-                            {theme.label}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </Card>
-
-                <Card className="joinBottom metro-anim-list-item delay-4" title="Basic colours">
-                  <p className="text-start" style={{ fontSize: "0.9rem", opacity: 0.8 }}>
-                    Clean, distraction-free basic color schemes.
-                  </p>
-
-                  <div
-                    className="translucentAboutBox d-flex overflow-auto py-3"
-                    style={{
-                      scrollSnapType: "x mandatory",
-                      gap: "12px",
-                      msOverflowStyle: "none",
-                      scrollbarWidth: "none",
-                      paddingLeft: "16px",
-                      paddingRight: "16px",
-                      scrollPaddingLeft: "16px"
-                    }}
-                  >
-                    {plainThemes.map((theme) => {
-                      const isActive = !backgroundEnabled && genericColor === theme.value;
-                      return (
-                        <div
-                          key={theme.value}
-                          className="flex-shrink-0 text-center"
-                          style={{ width: "120px", scrollSnapAlign: "start" }}
-                          onClick={() => handlePlainThemeSelect(theme.value)}
-                        >
-                          <div
-                            style={{
-                              height: "160px",
-                              borderRadius: "var(--radius-card)",
-                              backgroundColor: theme.preview,
-                              border: isActive ? "3px solid var(--onBackground)" : "1px solid var(--outline)",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              cursor: "pointer",
-                              transition: "all 0.2s"
-                            }}
+            <Card
+              className="joinMiddle metro-anim-list-item delay-3 text-start"
+              title="Landscape collection"
+            >
+              <div style={gridStyle}>
+                {glassThemes.map((theme) => {
+                  const isActive = backgroundEnabled && wallpaperTheme === theme.value;
+                  return (
+                    <RippleButton
+                      key={theme.value}
+                      type="button"
+                      className="m-0 p-0 text-start"
+                      style={{
+                        position: "relative",
+                        height: "110px",
+                        borderRadius: "var(--radius-card)",
+                        backgroundColor: "var(--secondaryContainer)",
+                        backgroundImage: getThumbnailUrl(theme.value),
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                        border: isActive
+                          ? "3px solid var(--primary)"
+                          : "1px solid color-mix(in srgb, var(--outline) 35%, transparent)",
+                        overflow: "hidden",
+                        display: "block",
+                      }}
+                      onClick={() => handleGlassThemeSelect(theme.value)}
+                    >
+                      <div
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          background: "linear-gradient(to top, rgba(0,0,0,0.72), rgba(0,0,0,0.1))",
+                          display: "flex",
+                          alignItems: "flex-end",
+                          justifyContent: "space-between",
+                          padding: "10px",
+                          color: "#ffffff",
+                        }}
+                      >
+                        <span style={{ fontWeight: 700, fontSize: "0.88rem", lineHeight: 1.2 }}>
+                          {theme.label}
+                        </span>
+                        {isActive && (
+                          <span
+                            className="material-symbols-rounded"
+                            style={{ fontSize: "18px", flexShrink: 0 }}
                           >
-                            {isActive && (
-                              <span className="material-symbols-rounded fs-1" style={{ color: "var(--background)", textShadow: "0px 2px 5px rgba(0,0,0,0.2)" }}>
-                                check_circle
-                              </span>
-                            )}
-                          </div>
-                          <span className="d-block mt-2" style={{ fontSize: "0.85rem" }}>
-                            {theme.label}
+                            check
                           </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </Card>
-              </Col>
-            </Row>
+                        )}
+                      </div>
+                    </RippleButton>
+                  );
+                })}
+              </div>
+            </Card>
+
+            <Card
+              className="joinBottom metro-anim-list-item delay-4 text-start"
+              title="Basic colours"
+            >
+              <div style={gridStyle}>
+                {plainThemes.map((theme) => {
+                  const isActive = !backgroundEnabled && genericColor === theme.value;
+                  return (
+                    <RippleButton
+                      key={theme.value}
+                      type="button"
+                      className="m-0 p-0 text-start"
+                      style={{
+                        position: "relative",
+                        height: "88px",
+                        borderRadius: "var(--radius-card)",
+                        backgroundColor: theme.preview,
+                        border: isActive
+                          ? "3px solid var(--onSurface)"
+                          : "1px solid color-mix(in srgb, var(--outline) 35%, transparent)",
+                        overflow: "hidden",
+                        display: "block",
+                      }}
+                      onClick={() => handlePlainThemeSelect(theme.value)}
+                    >
+                      <div
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          display: "flex",
+                          alignItems: "flex-end",
+                          justifyContent: "space-between",
+                          padding: "10px",
+                          color: "#ffffff",
+                        }}
+                      >
+                        <span style={{ fontWeight: 700, fontSize: "0.88rem", lineHeight: 1.2 }}>
+                          {theme.label}
+                        </span>
+                        {isActive && (
+                          <span
+                            className="material-symbols-rounded"
+                            style={{ fontSize: "18px", flexShrink: 0 }}
+                          >
+                            check
+                          </span>
+                        )}
+                      </div>
+                    </RippleButton>
+                  );
+                })}
+              </div>
+            </Card>
           </div>
         )}
 
@@ -241,7 +255,7 @@ export default function Appearance() {
           <div className="fade show active">
             <PageHeader
               title="Advanced"
-              subtitle="Further customise the look and feel of Harmony to your taste below."
+              subtitle="Further customise the look and feel of HiOSMobile to your taste below."
               className="joinMiddle pb-3 metro-anim-list-item delay-2"
             />
 
@@ -280,7 +294,7 @@ export default function Appearance() {
                       title="Turn glass on or off."
                       className="joinBottom"
                     >
-                      Glass is the beautiful effect used throughout Harmony. It stands out amongst the rather dull and plain designs used in today's apps.
+                      Glass is the beautiful effect used throughout HiOSMobile. It stands out amongst the rather dull and plain designs used in today's apps.
                     </InfoBubble>
                   </div>
                 </Card>
