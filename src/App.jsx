@@ -13,6 +13,8 @@ import { App as CapacitorApp } from "@capacitor/app";
 // Layouts
 import Layout from "../components/Layout.jsx";
 import TopBarWrapper from "../components/TopBarWrapper.jsx";
+import RevealHighlight from "../components/RevealHighlight.jsx";
+import MessageDialog from "../components/MessageDialog.jsx";
 import {
   Card,
   RippleButton,
@@ -307,6 +309,8 @@ export default function App() {
         <HashRouter>
           <NativeBackButtonHandler />
           <AppRoutes />
+          <RevealHighlight />
+          <MessageDialog />
         </HashRouter>
       </ThemeProvider>
     </AuthProvider>

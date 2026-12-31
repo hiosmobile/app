@@ -3,18 +3,19 @@ import { TextInput, Dropdown, MenuActionBtn, InfoBubble } from "../../../compone
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../../../src/firebase";
 import { useAuth } from "../../../src/AuthContext";
+import { useDraft } from "../../../src/hooks/useDraft";
 
 export default function HotelCheckout() {
   const { currentUser } = useAuth();
-  const [status, setStatus] = useState("idle");
+  const [status, setStatus] = useDraft("hotelCheckout.status", "idle");
   const [errorMessage, setErrorMessage] = useState("");
   const isSubmitting = useRef(false);
 
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useDraft("hotelCheckout.currentPage", 1);
 
   const defaultLastName = currentUser?.displayName?.split(" ").slice(1).join(" ") || "";
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useDraft("hotelCheckout.formData", {
     location: "", roomNumber: "", lastName: defaultLastName,
     departureTime: "", experience: "", comments: ""
   });

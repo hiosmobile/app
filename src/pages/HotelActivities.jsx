@@ -1,8 +1,8 @@
 import React, { useState } from "react";
+import { useLocation } from "react-router-dom";
 import {
   Card,
-  RippleButton,
-  PageHeader,
+  Pivot,
   Row,
   Col,
   MenuActionBtn,
@@ -17,43 +17,41 @@ import HotelCheckin from "../../components/forms/hotel/HotelCheckin";
 import HotelCheckout from "../../components/forms/hotel/HotelCheckout";
 
 export default function HotelActivities() {
-  const [activeMainTab, setActiveMainTab] = useState("book");
+  const location = useLocation();
+  const [activeMainTab, setActiveMainTab] = useState(
+    location.state?.initialTab || "book"
+  );
 
   const mainTabs = [
-    { id: "book", label: "Book" },
-    { id: "checkin", label: "Check-in" },
-    { id: "checkout", label: "Check-out" },
+    {
+      id: "book",
+      label: "Book",
+      description: "Wanting to stay with us? Please book a room below.",
+    },
+    {
+      id: "checkin",
+      label: "Check-in",
+      description: "Check-in to your hotel room below.",
+    },
+    {
+      id: "checkout",
+      label: "Check-out",
+      description:
+        "Thanks for staying with us! Check-out of your hotel room below.",
+    },
   ];
 
   return (
     <>
     <main className="container mt-4 mb-5">
-      <Card className="mt-1 joinTop metro-anim-list-item delay-1" bodyClass="p-2">
-        <div className="sub-nav-pills-header">
-          {mainTabs.map((tab) => (
-            <button
-              key={tab.id}
-              className={`sub-header-tab ripple-button ${activeMainTab === tab.id ? "active" : ""}`}
-              onClick={() => setActiveMainTab(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </Card>
-      <div className="tab-content">
+      <Pivot
+        tabs={mainTabs}
+        value={activeMainTab}
+        onChange={setActiveMainTab}
+        className="mt-1 joinTop metro-anim-list-item delay-1"
+      >
         {activeMainTab === "book" && (
         <div className="fade show active">
-          <Row>
-            <Col size={12}>
-              <PageHeader
-                title="Book a room"
-                subtitle="Wanting to stay with us? Please book a room below."
-                className="pb-3 joinMiddle metro-anim-list-item delay-2"
-              />
-            </Col>
-          </Row>
-
           <Row className="g-1">
                 <Col size={12} md={6}>
                   <Card className="joinBottomLeft metro-anim-list-item delay-3">
@@ -70,16 +68,6 @@ export default function HotelActivities() {
 
         {activeMainTab === "checkin" && (
           <div className="fade show ">
-            <Row>
-              <Col size={12}>
-                <PageHeader
-                  title="Check-in"
-                  subtitle="Check-in to your hotel room below."
-                  className="pb-3 joinMiddle metro-anim-list-item delay-2"
-                />
-              </Col>
-            </Row>
-
             <Row className="g-1">
               <Col size={12} md={6}>
                 <Card className="joinBottomLeft metro-anim-list-item delay-3">
@@ -96,16 +84,6 @@ export default function HotelActivities() {
 
           {activeMainTab === "checkout" && (
             <div className="fade show">
-              <Row>
-                <Col size={12}>
-                  <PageHeader
-                    title="Check-out"
-                    subtitle="Thanks for staying with us! Check-out of your hotel room below."
-                    className="pb-3 joinMiddle metro-anim-list-item delay-2"
-                  />
-                </Col>
-              </Row>
-
               <Row className="g-1">
                 <Col size={12} md={6}>
                   <Card className="joinBottomLeft metro-anim-list-item delay-3">
@@ -119,7 +97,7 @@ export default function HotelActivities() {
               </Row>
             </div>
           )}
-        </div>
+        </Pivot>
       </main>
     </>
   );

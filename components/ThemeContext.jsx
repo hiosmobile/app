@@ -19,6 +19,15 @@ export const ThemeProvider = ({ children }) => {
   const [glassTint, setGlassTint] = useState(
     localStorage.getItem("hiosGlassTint") || "off",
   );
+  const [glassTransparency, setGlassTransparency] = useState(
+    Number(localStorage.getItem("hiosGlassTransparency") ?? 35),
+  );
+  const [glassBlur, setGlassBlur] = useState(
+    Number(localStorage.getItem("hiosGlassBlur") ?? 30),
+  );
+  const [glassGrain, setGlassGrain] = useState(
+    localStorage.getItem("hiosGlassGrain") !== "false",
+  );
   const [autoColor, setAutoColor] = useState(
     localStorage.getItem("hiosAutoColor") !== "false",
   );
@@ -82,6 +91,12 @@ export const ThemeProvider = ({ children }) => {
             setAcrylicEnabled(cloudTheme.acrylicEnabled);
           if (cloudTheme.glassTint !== undefined)
             setGlassTint(cloudTheme.glassTint);
+          if (cloudTheme.glassTransparency !== undefined)
+            setGlassTransparency(cloudTheme.glassTransparency);
+          if (cloudTheme.glassBlur !== undefined)
+            setGlassBlur(cloudTheme.glassBlur);
+          if (cloudTheme.glassGrain !== undefined)
+            setGlassGrain(cloudTheme.glassGrain);
           if (cloudTheme.autoColor !== undefined)
             setAutoColor(cloudTheme.autoColor);
           if (cloudTheme.wallpaperTheme !== undefined)
@@ -140,6 +155,15 @@ export const ThemeProvider = ({ children }) => {
       document.body.removeAttribute("data-glass-tint");
     }
 
+    const style = document.body.style;
+    style.setProperty("--glass-alpha", `${(100 - glassTransparency) / 100}`);
+    style.setProperty("--glass-blur", `${glassBlur}px`);
+    if (glassGrain) style.removeProperty("--glass-noise-opacity");
+    else style.setProperty("--glass-noise-opacity", "0");
+
+    localStorage.setItem("hiosGlassTransparency", glassTransparency);
+    localStorage.setItem("hiosGlassBlur", glassBlur);
+    localStorage.setItem("hiosGlassGrain", glassGrain);
     localStorage.setItem("hiosBackgroundEnabled", backgroundEnabled);
     localStorage.setItem("hiosAcrylicEnabled", acrylicEnabled);
     localStorage.setItem("hiosGlassTint", glassTint);
@@ -161,6 +185,9 @@ export const ThemeProvider = ({ children }) => {
             backgroundEnabled,
             acrylicEnabled,
             glassTint,
+            glassTransparency,
+            glassBlur,
+            glassGrain,
             autoColor,
             wallpaperTheme,
             genericColor,
@@ -175,6 +202,9 @@ export const ThemeProvider = ({ children }) => {
     backgroundEnabled,
     acrylicEnabled,
     glassTint,
+    glassTransparency,
+    glassBlur,
+    glassGrain,
     autoColor,
     wallpaperTheme,
     genericColor,
@@ -212,6 +242,12 @@ export const ThemeProvider = ({ children }) => {
         setAcrylicEnabled,
         glassTint,
         setGlassTint,
+        glassTransparency,
+        setGlassTransparency,
+        glassBlur,
+        setGlassBlur,
+        glassGrain,
+        setGlassGrain,
         autoColor,
         setAutoColor,
         wallpaperTheme,

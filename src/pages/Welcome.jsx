@@ -10,25 +10,37 @@ import {
   Col,
   Modal,
   Dropdown,
+  ActionButton,
+  RangeSlider,
+  JoinedList,
 } from "../../components/HiMaterial";
 import {
   RewardsCodeWidget,
   DateWidget,
   WeatherWidget,
-  QuickActionsWidget,
   PointsBalanceWidget,
+  OffersWidget,
+  UsualWidget,
 } from "../../components/Widgets";
 import { useAuth } from "../AuthContext";
+import { useNavigate } from "react-router-dom";
 import { db } from "../firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import FabMenu from "../../components/FabMenu";
+import BookingsCalendar from "../../components/BookingsCalendar";
+import EditBar from "../features/liveTiles/EditBar";
 import LiveTileBoard from "../features/liveTiles/LiveTileBoard";
 import {
   BREAKPOINT_COLS,
   DEFAULT_LAYOUTS_BY_BREAKPOINT,
   MODE_STORAGE_KEY,
+  OPACITY_STORAGE_KEY,
   STORAGE_KEY,
+  compactRows,
   findFirstOpenSlot,
+  rectsOverlap,
+  sizeForTile,
+  snapSize,
 } from "../features/liveTiles/tileRegistry";
 
 const WIDGET_REGISTRY = {
@@ -37,8 +49,8 @@ const WIDGET_REGISTRY = {
     label: "member pass",
     icon: "qr_code_2",
     appName: "rewards",
-    defaultW: 1,
-    defaultH: 1,
+    defaultW: 2,
+    defaultH: 2,
   },
   pointsBalance: {
     id: "pointsBalance",
@@ -46,7 +58,7 @@ const WIDGET_REGISTRY = {
     icon: "stars",
     appName: "rewards",
     defaultW: 2,
-    defaultH: 1,
+    defaultH: 2,
   },
   weather: {
     id: "weather",
@@ -54,7 +66,7 @@ const WIDGET_REGISTRY = {
     icon: "partly_cloudy_day",
     color: "var(--primary)",
     appName: "weather",
-    defaultW: 2,
+    defaultW: 4,
     defaultH: 2,
   },
   calendar: {
@@ -66,11 +78,75 @@ const WIDGET_REGISTRY = {
     defaultW: 4,
     defaultH: 2,
   },
-  quickActions: {
-    id: "quickActions",
-    label: "quick actions",
-    icon: "bolt",
-    appName: "shortcuts",
+  offers: {
+    id: "offers",
+    label: "offers",
+    icon: "local_activity",
+    appName: "rewards",
+    defaultW: 2,
+    defaultH: 2,
+  },
+  myUsual: {
+    id: "myUsual",
+    label: "my usual",
+    icon: "local_cafe",
+    appName: "hicafe",
+    defaultW: 2,
+    defaultH: 2,
+  },
+  pinVisit: {
+    id: "pinVisit",
+    label: "hicafe visit",
+    icon: "dining",
+    path: "/restaurant/hicafe",
+    defaultW: 1,
+    defaultH: 1,
+  },
+  pinBarista: {
+    id: "pinBarista",
+    label: "barista",
+    icon: "coffee",
+    path: "/restaurant/cafefiesta",
+    defaultW: 1,
+    defaultH: 1,
+  },
+  pinProfile: {
+    id: "pinProfile",
+    label: "profile",
+    icon: "account_circle",
+    path: "/profile",
+    defaultW: 1,
+    defaultH: 1,
+  },
+  pinEat: {
+    id: "pinEat",
+    label: "eat",
+    icon: "restaurant",
+    path: "/restaurant",
+    defaultW: 1,
+    defaultH: 1,
+  },
+  pinStay: {
+    id: "pinStay",
+    label: "stay",
+    icon: "hotel",
+    path: "/hotelactivities",
+    defaultW: 1,
+    defaultH: 1,
+  },
+  pinRewards: {
+    id: "pinRewards",
+    label: "rewards",
+    icon: "award_star",
+    path: "/hirewards",
+    defaultW: 1,
+    defaultH: 1,
+  },
+  pinHelp: {
+    id: "pinHelp",
+    label: "help",
+    icon: "help",
+    path: "/help",
     defaultW: 1,
     defaultH: 1,
   },
@@ -81,16 +157,29 @@ const DEFAULT_WIDGETS = [
   "pointsBalance",
   "weather",
   "calendar",
-  "quickActions",
+  "pinVisit",
+  "pinBarista",
+  "pinProfile",
+  "pinEat",
+  "pinStay",
+  "pinRewards",
+  "pinHelp",
+  "offers",
+  "myUsual",
 ];
 
+// The old shortcuts widget is replaced by the page tiles it used to cover
+function upgradeWidgets(ids) {
+  const next = ids.flatMap((id) =>
+    id === "quickActions" ? ["pinVisit", "pinBarista", "pinProfile"] : [id]
+  );
+  return [...new Set(next)].filter((id) => Boolean(WIDGET_REGISTRY[id]));
+}
+
 function normalizeWidgets(raw) {
-  if (Array.isArray(raw)) {
-    return raw.filter((id) => Boolean(WIDGET_REGISTRY[id]));
-  }
+  if (Array.isArray(raw)) return upgradeWidgets(raw);
   if (raw && typeof raw === "object") {
-    const merged = [...(raw.left || []), ...(raw.right || [])];
-    return merged.filter((id) => Boolean(WIDGET_REGISTRY[id]));
+    return upgradeWidgets([...(raw.left || []), ...(raw.right || [])]);
   }
   return [...DEFAULT_WIDGETS];
 }
@@ -99,10 +188,12 @@ function normalizeBreakpointTiles(raw, activeWidgetIds, breakpoint) {
   const cols = BREAKPOINT_COLS[breakpoint];
   const presets = DEFAULT_LAYOUTS_BY_BREAKPOINT[breakpoint];
   const validIds = new Set(
-    (activeWidgetIds?.length ? activeWidgetIds : DEFAULT_WIDGETS).filter(
+    (Array.isArray(activeWidgetIds) ? activeWidgetIds : DEFAULT_WIDGETS).filter(
       (id) => Boolean(WIDGET_REGISTRY[id])
     )
   );
+  // Always on the tile grid. It isn't a widget, so it can't be added or removed.
+  validIds.add("greeting");
 
   const placed = Array.isArray(raw)
     ? raw
@@ -119,66 +210,58 @@ function normalizeBreakpointTiles(raw, activeWidgetIds, breakpoint) {
           id: t.id,
           x: Math.max(0, Math.floor(t.x)),
           y: Math.max(0, Math.floor(t.y)),
-          w: Math.min(cols, Math.max(1, Math.floor(t.w))),
-          h: Math.min(2, Math.max(1, Math.floor(t.h))),
+          ...sizeForTile(t.id, snapSize(t.w, t.h), cols),
         }))
     : [];
 
   const present = new Set(placed.map((t) => t.id));
 
+  const place = (id, rect) => {
+    const fits =
+      rect.x !== undefined && !placed.some((p) => rectsOverlap(rect, p));
+    const slot = fits ? rect : findFirstOpenSlot(placed, rect.w, rect.h, cols);
+    placed.push({ id, x: slot.x, y: slot.y, w: rect.w, h: rect.h });
+    present.add(id);
+  };
+
   presets.forEach((preset) => {
     if (validIds.has(preset.id) && !present.has(preset.id)) {
-      const slot =
-        placed.length === 0
-          ? { x: preset.x, y: preset.y }
-          : findFirstOpenSlot(placed, preset.w, preset.h, cols);
-      placed.push({
-        id: preset.id,
-        x: slot.x,
-        y: slot.y,
-        w: preset.w,
-        h: preset.h,
-      });
-      present.add(preset.id);
+      place(preset.id, preset);
     }
   });
 
   validIds.forEach((id) => {
-    if (!present.has(id)) {
+    if (id !== "greeting" && !present.has(id)) {
       const meta = WIDGET_REGISTRY[id];
-      const w = Math.min(cols, meta?.defaultW || 1);
-      const h = meta?.defaultH || 1;
-      const slot = findFirstOpenSlot(placed, w, h, cols);
-      placed.push({ id, x: slot.x, y: slot.y, w, h });
+      place(id, { w: Math.min(cols, meta.defaultW), h: meta.defaultH });
     }
   });
 
-  return placed;
+  // New to this layout: put it on top and move everything else down
+  if (!present.has("greeting")) {
+    placed.forEach((t) => {
+      t.y += 1;
+    });
+    placed.push({ id: "greeting", x: 0, y: 0, w: cols, h: 1 });
+  }
+
+  return compactRows(placed);
 }
 
-function normalizeAllLayouts(raw, activeWidgetIds, legacyV3) {
+function normalizeAllLayouts(raw, activeWidgetIds) {
   const source =
     raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
-
-  // Carry over your existing mobile layout from liveTilesLayoutV3 automatically
-  const mobileSeed =
-    source.mobile ||
-    (Array.isArray(legacyV3)
-      ? legacyV3
-      : DEFAULT_LAYOUTS_BY_BREAKPOINT.mobile);
+  const build = (breakpoint) =>
+    normalizeBreakpointTiles(
+      source[breakpoint] || DEFAULT_LAYOUTS_BY_BREAKPOINT[breakpoint],
+      activeWidgetIds,
+      breakpoint
+    );
 
   return {
-    desktop: normalizeBreakpointTiles(
-      source.desktop || DEFAULT_LAYOUTS_BY_BREAKPOINT.desktop,
-      activeWidgetIds,
-      "desktop"
-    ),
-    tablet: normalizeBreakpointTiles(
-      source.tablet || DEFAULT_LAYOUTS_BY_BREAKPOINT.tablet,
-      activeWidgetIds,
-      "tablet"
-    ),
-    mobile: normalizeBreakpointTiles(mobileSeed, activeWidgetIds, "mobile"),
+    desktop: build("desktop"),
+    tablet: build("tablet"),
+    mobile: build("mobile"),
   };
 }
 
@@ -193,6 +276,15 @@ function loadInitialMode() {
 
 export default function Home() {
   const { currentUser } = useAuth();
+  const navigate = useNavigate();
+
+  const [tileOpacity, setTileOpacity] = useState(() => {
+    try {
+      return Number(localStorage.getItem(OPACITY_STORAGE_KEY)) || 70;
+    } catch {
+      return 70;
+    }
+  });
 
   const [widgets, setWidgets] = useState(() => {
     try {
@@ -256,7 +348,16 @@ export default function Home() {
   };
 
   const openApp = (id) => {
-    if (!isEditing) setActiveApp(id);
+    // The greeting tile has nothing to open
+    if (isEditing || id === "greeting") return;
+    const path = WIDGET_REGISTRY[id]?.path;
+    if (path) navigate(path);
+    else setActiveApp(id);
+  };
+
+  const changeTileOpacity = (value) => {
+    setTileOpacity(value);
+    localStorage.setItem(OPACITY_STORAGE_KEY, String(value));
   };
 
   const closeApp = () => {
@@ -322,25 +423,12 @@ export default function Home() {
           localStorage.setItem(MODE_STORAGE_KEY, data.dashboardLayoutMode);
         }
 
-        if (
-          data.liveTilesLayoutsV4 &&
-          typeof data.liveTilesLayoutsV4 === "object"
-        ) {
-          const synced = normalizeAllLayouts(
-            data.liveTilesLayoutsV4,
-            nextWidgets
-          );
-          setLiveTileLayouts(synced);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(synced));
-        } else {
-          const synced = normalizeAllLayouts(
-            null,
-            nextWidgets,
-            data.liveTilesLayoutV3
-          );
-          setLiveTileLayouts(synced);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(synced));
-        }
+        const synced = normalizeAllLayouts(
+          data.liveTilesLayoutsV5,
+          nextWidgets
+        );
+        setLiveTileLayouts(synced);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(synced));
       } catch (error) {
         console.error("Failed to load dashboard config:", error);
       }
@@ -367,7 +455,7 @@ export default function Home() {
 
     persistUserPatch({
       dashboardLayout: nextList,
-      liveTilesLayoutsV4: nextLayouts,
+      liveTilesLayoutsV5: nextLayouts,
     });
   };
 
@@ -378,7 +466,7 @@ export default function Home() {
     };
     setLiveTileLayouts(nextLayouts);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(nextLayouts));
-    persistUserPatch({ liveTilesLayoutsV4: nextLayouts });
+    persistUserPatch({ liveTilesLayoutsV5: nextLayouts });
   };
 
   const handleModeChange = (nextMode) => {
@@ -397,7 +485,7 @@ export default function Home() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(resetLayouts));
     persistUserPatch({
       dashboardLayout: nextWidgets,
-      liveTilesLayoutsV4: resetLayouts,
+      liveTilesLayoutsV5: resetLayouts,
     });
   };
 
@@ -474,13 +562,17 @@ export default function Home() {
     window.addEventListener("pointercancel", handlePointerUp);
   };
 
-  const availableToAdd = Object.values(WIDGET_REGISTRY).filter(
-    (w) => !widgets.includes(w.id)
-  );
+  const isTileMode = dashboardMode === "compact-tiles";
 
-  const splitIndex = Math.ceil(widgets.length / 2);
-  const leftWidgets = widgets.slice(0, splitIndex);
-  const rightWidgets = widgets.slice(splitIndex);
+  // Page pins only exist as live tiles, not as classic cards
+  const availableToAdd = Object.values(WIDGET_REGISTRY).filter(
+    (w) => !widgets.includes(w.id) && (isTileMode || !w.path)
+  );
+  const cardWidgets = widgets.filter((id) => !WIDGET_REGISTRY[id]?.path);
+
+  const splitIndex = Math.ceil(cardWidgets.length / 2);
+  const leftWidgets = cardWidgets.slice(0, splitIndex);
+  const rightWidgets = cardWidgets.slice(splitIndex);
 
   const renderWidgetContent = (id, combinedClass) => {
     switch (id) {
@@ -541,13 +633,11 @@ export default function Home() {
           </div>
         );
 
-      case "quickActions":
-        return (
-          <QuickActionsWidget
-            isEditing={isEditing}
-            className={combinedClass}
-          />
-        );
+      case "offers":
+        return <OffersWidget className={combinedClass} />;
+
+      case "myUsual":
+        return <UsualWidget className={combinedClass} />;
 
       default:
         return null;
@@ -705,136 +795,142 @@ export default function Home() {
   return (
     <>
       <main className="container mt-4 mb-5">
-        <Row>
-          <Col size={12}>
-            <Card
-              className={`metro-anim-list-item delay-1 ${
-                !isEditing ? "joinTop pb-3" : "joinTop pb-3 mb-1"
-              }`}
-              bodyClass="d-flex flex-wrap justify-content-between align-items-center gap-3"
-            >
-              <div
-                className="top-container m-0 text-start"
-                style={{ minWidth: "auto", flex: 1 }}
+        {isTileMode ? (
+          // The greeting is a tile here; screen readers still get a heading
+          <h1 className="visually-hidden">dashboard</h1>
+        ) : (
+          <Row>
+            <Col size={12}>
+              <Card
+                className={`metro-anim-list-item delay-1 ${
+                  !isEditing ? "joinTop pb-3" : "joinTop pb-3 mb-1"
+                }`}
+                bodyClass="d-flex flex-wrap justify-content-between align-items-center gap-3"
               >
-                <h1 className="gradientHeading mb-0">
-                  {isEditing
-                    ? "customise dashboard"
-                    : `${getGreeting()}, ${name}!`}
-                </h1>
-                <p id="para" className="subtitle mb-0 mt-0">
-                  {isEditing
-                    ? dashboardMode === "compact-tiles"
-                      ? "drag tiles anywhere on the grid, or drag a corner to resize."
-                      : "drag any widget handle to reorder your dashboard."
-                    : getMessage()}
-                </p>
-              </div>
+                <div
+                  className="top-container m-0 text-start"
+                  style={{ minWidth: "auto", flex: 1 }}
+                >
+                  <h1 className="gradientHeading mb-0">
+                    {isEditing
+                      ? "customise dashboard"
+                      : `${getGreeting()}, ${name}!`}
+                  </h1>
+                  <p id="para" className="subtitle mb-0 mt-0">
+                    {isEditing
+                      ? "drag any widget handle to reorder your dashboard."
+                      : getMessage()}
+                  </p>
+                </div>
 
-              {isEditing && (
-                <div className="d-flex flex-wrap align-items-center gap-1">
-                  <RippleButton
-                    type="button"
-                    className="metro-list-btn m-0 joinLeft justify-content-center"
-                    style={{
-                      backgroundColor: "var(--secondaryContainer)",
-                      color: "var(--onSecondaryContainer)",
-                      padding: "0 14px",
-                      height: "42px",
-                    }}
-                    onClick={() => setIsModeModalOpen(true)}
-                  >
-                    <span
-                      className="material-symbols-rounded"
-                      style={{ fontSize: "18px" }}
-                    >
-                      dashboard_customize
-                    </span>
-                    <span className="button-text" style={{ fontSize: "0.9rem" }}>
-                      mode
-                    </span>
-                  </RippleButton>
-
-                  {availableToAdd.length > 0 && (
+                {isEditing && (
+                  <div className="d-flex flex-wrap align-items-center gap-1">
                     <RippleButton
                       type="button"
-                      className="metro-list-btn m-0 joinMiddle justify-content-center"
+                      className="metro-list-btn m-0 joinLeft justify-content-center"
                       style={{
-                        backgroundColor: "var(--primaryContainer)",
-                        color: "var(--onPrimaryContainer)",
-                        padding: "0 16px",
+                        backgroundColor: "var(--secondaryContainer)",
+                        color: "var(--onSecondaryContainer)",
+                        padding: "0 14px",
                         height: "42px",
                       }}
-                      onClick={() => setIsAddModalOpen(true)}
+                      onClick={() => setIsModeModalOpen(true)}
                     >
                       <span
                         className="material-symbols-rounded"
                         style={{ fontSize: "18px" }}
                       >
-                        add_circle
+                        dashboard_customize
                       </span>
-                      <span
-                        className="button-text"
-                        style={{ fontSize: "0.9rem" }}
-                      >
-                        add ({availableToAdd.length})
+                      <span className="button-text" style={{ fontSize: "0.9rem" }}>
+                        mode
                       </span>
                     </RippleButton>
-                  )}
 
-                  <RippleButton
-                    type="button"
-                    className="metro-list-btn m-0 joinMiddle justify-content-center"
-                    style={{
-                      backgroundColor: "var(--secondaryContainer)",
-                      color: "var(--onSecondaryContainer)",
-                      padding: "0 16px",
-                      height: "42px",
-                    }}
-                    onClick={resetLayout}
-                  >
-                    <span
-                      className="material-symbols-rounded"
-                      style={{ fontSize: "18px" }}
-                    >
-                      restart_alt
-                    </span>
-                    <span className="button-text" style={{ fontSize: "0.9rem" }}>
-                      reset
-                    </span>
-                  </RippleButton>
+                    {availableToAdd.length > 0 && (
+                      <RippleButton
+                        type="button"
+                        className="metro-list-btn m-0 joinMiddle justify-content-center"
+                        style={{
+                          backgroundColor: "var(--primaryContainer)",
+                          color: "var(--onPrimaryContainer)",
+                          padding: "0 16px",
+                          height: "42px",
+                        }}
+                        onClick={() => setIsAddModalOpen(true)}
+                      >
+                        <span
+                          className="material-symbols-rounded"
+                          style={{ fontSize: "18px" }}
+                        >
+                          add_circle
+                        </span>
+                        <span
+                          className="button-text"
+                          style={{ fontSize: "0.9rem" }}
+                        >
+                          add ({availableToAdd.length})
+                        </span>
+                      </RippleButton>
+                    )}
 
-                  <RippleButton
-                    type="button"
-                    className="metro-list-btn m-0 joinRight justify-content-center"
-                    style={{
-                      backgroundColor: "var(--primary)",
-                      color: "var(--onPrimary)",
-                      padding: "0 18px",
-                      height: "42px",
-                    }}
-                    onClick={() => setIsEditing(false)}
-                  >
-                    <span
-                      className="material-symbols-rounded"
-                      style={{ fontSize: "18px" }}
+                    <RippleButton
+                      type="button"
+                      className="metro-list-btn m-0 joinMiddle justify-content-center"
+                      style={{
+                        backgroundColor: "var(--secondaryContainer)",
+                        color: "var(--onSecondaryContainer)",
+                        padding: "0 16px",
+                        height: "42px",
+                      }}
+                      onClick={resetLayout}
                     >
-                      check
-                    </span>
-                    <span className="button-text" style={{ fontSize: "0.9rem" }}>
-                      done
-                    </span>
-                  </RippleButton>
-                </div>
-              )}
-            </Card>
-          </Col>
-        </Row>
+                      <span
+                        className="material-symbols-rounded"
+                        style={{ fontSize: "18px" }}
+                      >
+                        restart_alt
+                      </span>
+                      <span className="button-text" style={{ fontSize: "0.9rem" }}>
+                        reset
+                      </span>
+                    </RippleButton>
+
+                    <RippleButton
+                      type="button"
+                      className="metro-list-btn m-0 joinRight justify-content-center"
+                      style={{
+                        backgroundColor: "var(--primary)",
+                        color: "var(--onPrimary)",
+                        padding: "0 18px",
+                        height: "42px",
+                      }}
+                      onClick={() => setIsEditing(false)}
+                    >
+                      <span
+                        className="material-symbols-rounded"
+                        style={{ fontSize: "18px" }}
+                      >
+                        check
+                      </span>
+                      <span className="button-text" style={{ fontSize: "0.9rem" }}>
+                        done
+                      </span>
+                    </RippleButton>
+                  </div>
+                )}
+              </Card>
+            </Col>
+          </Row>
+        )}
 
         {dashboardMode === "compact-tiles" ? (
           <LiveTileBoard
             layouts={liveTileLayouts}
             editMode={isEditing}
+            tileOpacity={tileOpacity}
+            onStartEdit={() => setIsEditing(true)}
+            onEndEdit={() => setIsEditing(false)}
             currentUser={currentUser}
             userProfile={userProfile}
             canAddMore={availableToAdd.length > 0}
@@ -843,7 +939,7 @@ export default function Home() {
             onRemoveTile={removeWidget}
             onOpenAddModal={() => setIsAddModalOpen(true)}
           />
-        ) : widgets.length === 0 ? (
+        ) : cardWidgets.length === 0 ? (
           <Row>
             <Col size={12}>
               <Card className="joinBottom text-center py-5">
@@ -892,20 +988,30 @@ export default function Home() {
         )}
       </main>
 
-      <RippleButton
-        className="fab shadow-lg"
-        onClick={() => {
-          if (isEditing) {
-            setIsEditing(false);
-          } else {
-            setIsFabOpen(true);
-          }
-        }}
-      >
-        <span className="material-symbols-rounded fs-4">
-          {isEditing ? "check" : "tune"}
-        </span>
-      </RippleButton>
+      {isTileMode && isEditing ? (
+        <EditBar
+          canAdd={availableToAdd.length > 0}
+          onMode={() => setIsModeModalOpen(true)}
+          onAdd={() => setIsAddModalOpen(true)}
+          onReset={resetLayout}
+          onDone={() => setIsEditing(false)}
+        />
+      ) : (
+        <RippleButton
+          className="fab shadow-lg"
+          onClick={() => {
+            if (isEditing) {
+              setIsEditing(false);
+            } else {
+              setIsFabOpen(true);
+            }
+          }}
+        >
+          <span className="material-symbols-rounded fs-4">
+            {isEditing ? "check" : "tune"}
+          </span>
+        </RippleButton>
+      )}
 
       <FabMenu
         isOpen={isFabOpen}
@@ -943,17 +1049,22 @@ export default function Home() {
                 </InfoBubble>
               </div>
 
-              <RippleButton
-                type="button"
-                className="metro-list-btn w-100 m-0 full justify-content-center"
-                style={{
-                  backgroundColor: "var(--primary)",
-                  color: "var(--onPrimary)",
-                }}
-                onClick={() => setIsModeModalOpen(false)}
-              >
-                <span className="button-text">done</span>
-              </RippleButton>
+              {isTileMode &&
+                !document.body.classList.contains("acrylic-on") && (
+                <RangeSlider
+                  label="tile transparency"
+                  className="mb-3"
+                  max={80}
+                  step={5}
+                  unit="%"
+                  value={100 - tileOpacity}
+                  onChange={(value) => changeTileOpacity(100 - value)}
+                />
+              )}
+
+              <ActionButton onClick={() => setIsModeModalOpen(false)}>
+                done
+              </ActionButton>
             </div>
           </Modal>,
           document.body
@@ -980,42 +1091,25 @@ export default function Home() {
                 </InfoBubble>
               ) : (
                 <div className="mb-3">
-                  {availableToAdd.map((widget, index) => {
-                    const isFirst = index === 0;
-                    const isLast = index === availableToAdd.length - 1;
-                    const joinClass =
-                      isFirst && isLast
-                        ? "full"
-                        : isFirst
-                        ? "joinTop"
-                        : isLast
-                        ? "joinBottom"
-                        : "joinMiddle";
-
-                    return (
+                  <JoinedList>
+                    {availableToAdd.map((widget) => (
                       <MenuActionBtn
                         key={widget.id}
                         icon={widget.icon}
                         text={widget.label}
-                        className={`${joinClass} m-0`}
                         onClick={() => addWidget(widget.id)}
                       />
-                    );
-                  })}
+                    ))}
+                  </JoinedList>
                 </div>
               )}
 
-              <RippleButton
-                type="button"
-                className="metro-list-btn w-100 m-0 full justify-content-center"
-                style={{
-                  backgroundColor: "var(--secondaryContainer)",
-                  color: "var(--onSecondaryContainer)",
-                }}
+              <ActionButton
+                variant="secondary"
                 onClick={() => setIsAddModalOpen(false)}
               >
-                <span className="button-text">cancel</span>
-              </RippleButton>
+                cancel
+              </ActionButton>
             </div>
           </Modal>,
           document.body
@@ -1033,24 +1127,19 @@ export default function Home() {
           >
             <div className="mt-2">
               {activeApp === "weather" && <WeatherWidget isExpanded={true} />}
-              {activeApp === "calendar" && <DateWidget isExpanded={false} />}
+              {activeApp === "calendar" && <BookingsCalendar />}
               {activeApp === "rewardsCode" && <RewardsCodeWidget />}
               {activeApp === "pointsBalance" && <PointsBalanceWidget />}
-              {activeApp === "quickActions" && (
-                <QuickActionsWidget isEditing={false} />
-              )}
+              {activeApp === "offers" && <OffersWidget />}
+              {activeApp === "myUsual" && <UsualWidget />}
 
-              <RippleButton
-                type="button"
-                className="metro-list-btn w-100 m-0 full justify-content-center mt-3"
-                style={{
-                  backgroundColor: "var(--secondaryContainer)",
-                  color: "var(--onSecondaryContainer)",
-                }}
+              <ActionButton
+                variant="secondary"
+                className="mt-3"
                 onClick={closeApp}
               >
-                <span className="button-text">close</span>
-              </RippleButton>
+                close
+              </ActionButton>
             </div>
           </Modal>,
           document.body

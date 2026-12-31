@@ -4,7 +4,7 @@ import {
   Card,
   Back,
   RippleButton,
-  PageHeader,
+  Pivot,
   Row,
   Col,
 } from "../../../components/HiMaterial";
@@ -13,6 +13,27 @@ import ScrollTop from "../../assets/buttons/scrolltop.bmp";
 export default function AppFeedback() {
   const [activeTab, setActiveTab] = useState("feedback");
   const navigate = useNavigate();
+
+  const tabs = [
+    {
+      id: "feedback",
+      label: "Feedback",
+      description:
+        "Have any feedback on the new HiOSMobile app that you would like to share with us? Please fill in the form below :)",
+    },
+    {
+      id: "bugreport",
+      label: "Bug Report",
+      description:
+        "Have you noticed a bug in HiOSMobile? Then please fill in the form below and we'll see to it ASAP!",
+    },
+    {
+      id: "complain",
+      label: "Complain",
+      description:
+        "Wanting to complain for something unsatisfactory you experienced from The Highland Cafe(tm)? We'd rather you didn't, but if you are being persistant about it, please fill in the form below. :(",
+    },
+  ];
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -23,53 +44,17 @@ export default function AppFeedback() {
 
   return (
     <main className="container mt-4 mb-5">
-      <Card className="full" bodyClass="text-start">
-        <div className="top-container">
-          <h1 className="blue-h2">
-            <span className="titleIcon material-symbols-rounded">
-              rate_review
-            </span>
-            Send feedback
-          </h1>
-          <p id="para" className="subtitle mb-0">
-            Use this page to send feedback to us.
-          </p>
-        </div>
-      </Card>
-
-      <Card className="mt-2 joinTop" bodyClass="p-2">
-        <div className="sub-nav-pills-header">
-          <button
-            className={`sub-header-tab ripple-button ${activeTab === "feedback" ? "active" : ""}`}
-            onClick={() => setActiveTab("feedback")}
-          >
-            Feedback
-          </button>
-          <button
-            className={`sub-header-tab ripple-button ${activeTab === "bugreport" ? "active" : ""}`}
-            onClick={() => setActiveTab("bugreport")}
-          >
-            Bug Report
-          </button>
-          <button
-            className={`sub-header-tab ripple-button ${activeTab === "complain" ? "active" : ""}`}
-            onClick={() => setActiveTab("complain")}
-          >
-            Complain
-          </button>
-        </div>
-      </Card>
-
-      <div className="tab-content mt-2">
+      <Pivot
+        tabs={tabs}
+        value={activeTab}
+        onChange={setActiveTab}
+        className="joinTop"
+        swipe={false}
+      >
         {/* --- FEEDBACK TAB CONTENT --- */}
         {activeTab === "feedback" && (
           <div className="fade show active">
             <Card className="joinBottom text-center">
-              <h2 className="card-title">App Feedback</h2>
-              <p className="card-text">
-                Have any feedback on the new HiOSMobile app that you would like
-                to share with us? Please fill in the form below :)
-              </p>
               <RippleButton
                 className="form-button"
                 onClick={() =>
@@ -116,11 +101,6 @@ export default function AppFeedback() {
         {activeTab === "bugreport" && (
           <div className="fade show active">
             <Card className="joinBottom text-center">
-              <h2 className="card-title">Bug Report</h2>
-              <p className="card-text">
-                Have you noticed a bug in HiOSMobile? Then please fill in the
-                form below and we'll see to it ASAP!
-              </p>
               <RippleButton
                 className="form-button"
                 onClick={() =>
@@ -167,14 +147,6 @@ export default function AppFeedback() {
         {activeTab === "complain" && (
           <div className="fade show active">
             <Card className="joinBottom text-center">
-              <h2 className="card-title">Complain</h2>
-              <p className="card-text">
-                Wanting to complain for something unsatisfactory you experienced
-                from The Highland Cafe(tm)?
-                <br />
-                We'd rather you didn't, but if you are being persistant about
-                it, please fill in the form below. :(
-              </p>
               <RippleButton
                 className="form-button"
                 onClick={() =>
@@ -216,7 +188,7 @@ export default function AppFeedback() {
             </Card>
           </div>
         )}
-      </div>
+      </Pivot>
     </main>
   );
 }

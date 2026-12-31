@@ -1,3 +1,4 @@
+import { showMessage } from "../../components/MessageDialog";
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -82,7 +83,7 @@ export default function Profile() {
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("Image is too large. Please choose an image under 5MB.");
+      showMessage("Image is too large. Please choose an image under 5MB.");
       return;
     }
 
@@ -129,7 +130,7 @@ export default function Profile() {
       setProfilePic(base64String);
       closeModal();
     } catch {
-      alert("Failed to upload profile picture. Ensure you are connected to the internet.");
+      showMessage("Failed to upload profile picture. Ensure you are connected to the internet.");
     } finally {
       setIsLoading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";

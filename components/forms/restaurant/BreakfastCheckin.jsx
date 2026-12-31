@@ -3,17 +3,18 @@ import { TextInput, MenuActionBtn, InfoBubble } from "../../../components/HiMate
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../../../src/firebase";
 import { useAuth } from "../../../src/AuthContext";
+import { useDraft } from "../../../src/hooks/useDraft";
 
 export default function BreakfastCheckin() {
   const { currentUser } = useAuth();
-  const [status, setStatus] = useState("idle");
+  const [status, setStatus] = useDraft("breakfast.status", "idle");
   const [errorMessage, setErrorMessage] = useState("");
   const isSubmitting = useRef(false);
 
   const defaultFirstName = currentUser?.displayName?.split(" ")[0] || "";
   const defaultLastName = currentUser?.displayName?.split(" ").slice(1).join(" ") || "";
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useDraft("breakfast.formData", {
     roomNo: "", firstName: defaultFirstName, lastName: defaultLastName,
     date: "", time: "", breakfastType: [], specialRequest: ""
   });

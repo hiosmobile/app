@@ -1,8 +1,22 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef, Children, cloneElement } from "react";
 import { useNavigate } from "react-router-dom";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import "../src/assets/ripple.css";
+import "./progressDots.css";
+
+/**
+ * ProgressDots - the Windows Phone loading animation
+ */
+export const ProgressDots = ({ label = "Loading" }) => (
+  <div className="hios-progress" role="status" aria-label={label}>
+    <span />
+    <span />
+    <span />
+    <span />
+    <span />
+  </div>
+);
 
 /**
  * RippleButton
@@ -13,6 +27,7 @@ export const RippleButton = ({
   className = "",
   style = {},
   delay = 0,
+  ...props // type, disabled, aria-* and the like go on to the button
 }) => {
   const [ripples, setRipples] = useState([]);
 
@@ -41,6 +56,7 @@ export const RippleButton = ({
 
   return (
     <button
+      {...props}
       className={`fluent-interactive ripple-button ${className}`}
       onClick={handleClick}
       style={{ position: "relative", overflow: "hidden", ...style }}
@@ -140,9 +156,10 @@ export const Col = ({ children, size, md, className = "" }) => {
 /**
  * MenuActionBtn
  */
-export const MenuActionBtn = ({ icon, text, className = "", onClick }) => {
+export const MenuActionBtn = ({ icon, text, className = "", onClick, ...props }) => {
   return (
     <RippleButton
+      {...props}
       delay={150}
       className={`metro-list-btn ${className}`.trim()}
       onClick={onClick}
@@ -162,8 +179,7 @@ export const SubNavPills = ({ tabs, activeTab, setActiveTab }) => {
       {tabs.map((tab) => (
         <RippleButton
           key={tab.id}
-          // Added metro-tile-btn here for the 3D click effect
-          className={`sub-header-tab metro-tile-btn ${activeTab === tab.id ? "active" : ""}`}
+          className={`sub-header-tab ${activeTab === tab.id ? "active" : ""}`}
           onClick={() => setActiveTab(tab.id)}
         >
           {tab.label}
@@ -204,20 +220,23 @@ export const Dropdown = ({
  */
 export const PageHeader = ({ icon, title, subtitle, className = "" }) => {
   return (
-    <Card className={className}>
-      <div className="top-container">
-        <h1 className="blue-h2 mb-0">
-          {icon && (
-            <span className="titleIcon material-symbols-rounded">{icon}</span>
-          )}
-          {title}
-        </h1>
-        {subtitle && (
-          <p id="para" className="subtitle mb-0 mt-0">
-            {subtitle}
-          </p>
+    // Matches the Pivot header, for pages with nothing to switch between
+    // Pages pass pb-3 for the old, taller header, so it's dropped here
+    <Card
+      className={className.replace(/\bpb-3\b/, "")}
+      bodyClass="py-3"
+    >
+      <h1 className="hios-page-title">
+        {icon && (
+          <span className="material-symbols-rounded" aria-hidden="true">
+            {icon}
+          </span>
         )}
-      </div>
+        {title}
+      </h1>
+      {subtitle && (
+        <p className="hios-pivot-description is-changing">{subtitle}</p>
+      )}
     </Card>
   );
 };
@@ -594,5 +613,320 @@ export const ProfileHeader = ({ name, email, photoURL, onPfpClick, isUploading, 
         {children && <div className="mt-4">{children}</div>}
       </div>
     </Card>
+  );
+};
+
+/**
+ * JoinedList - gives each child the right joinTop / joinMiddle / joinBottom class
+ */
+export const JoinedList = ({ children }) => {
+  const items = Children.toArray(children);
+  return items.map((child, index) => {
+    const join =
+      items.length === 1
+        ? "full"
+        : index === 0
+        ? "joinTop"
+        : index === items.length - 1
+        ? "joinBottom"
+        : "joinMiddle";
+
+    return cloneElement(child, {
+      className: `${child.props.className || ""} ${join} m-0`.trim(),
+    });
+  });
+};
+
+/**
+ * ActionButton - full width button. variant: "primary" or "secondary"
+ */
+export const ActionButton = ({
+  children,
+  variant = "primary",
+  className = "",
+  onClick,
+}) => {
+  const tone = variant === "primary" ? "primary" : "secondaryContainer";
+  const text =
+    variant === "primary" ? "onPrimary" : "onSecondaryContainer";
+
+  return (
+    <RippleButton
+      type="button"
+      className={`metro-list-btn w-100 m-0 full justify-content-center ${className}`.trim()}
+      style={{ backgroundColor: `var(--${tone})`, color: `var(--${text})` }}
+      onClick={onClick}
+    >
+      <span className="button-text">{children}</span>
+    </RippleButton>
+  );
+};
+
+/**
+ * RangeSlider
+ */
+export const RangeSlider = ({
+  label,
+  value,
+  onChange,
+  min = 0,
+  max = 100,
+  step = 1,
+  unit = "",
+  className = "",
+}) => (
+  <label className={`d-block ${className}`.trim()}>
+    <span className="d-block mb-1">
+      {label}: {value}
+      {unit}
+    </span>
+    <input
+      type="range"
+      className="w-100"
+      min={min}
+      max={max}
+      step={step}
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+    />
+  </label>
+);
+
+/**
+ * WidgetCard - card with a small heading, for classic dashboard widgets
+ */
+export const WidgetCard = ({ title, badge, children, className = "" }) => (
+  <Card className={`${className} h-100 border-0`} bodyClass="p-3 border-0 text-start">
+    <div className="d-flex justify-content-between align-items-center mb-3">
+      <span
+        style={{
+          fontSize: "1.2rem",
+          fontWeight: 300,
+          textTransform: "lowercase",
+          color: "var(--onBackground)",
+        }}
+      >
+        {title}
+      </span>
+      {badge && (
+        <span
+          style={{ fontSize: "12px", fontWeight: 600, color: "var(--primary)" }}
+        >
+          {badge}
+        </span>
+      )}
+    </div>
+    {children}
+  </Card>
+);
+
+/**
+ * TileFace - one face of a live tile
+ */
+export const TileFace = ({
+  icon,
+  metric,
+  unit,
+  sub,
+  title,
+  count,
+  centred = false,
+  className = "hios-tile-static",
+  children,
+}) => (
+  <div className={`${className} ${centred ? "is-centred" : ""}`.trim()}>
+    {metric !== undefined && (
+      <div>
+        <div className="hios-tile-metric">
+          {metric}
+          {unit && <span className="hios-tile-unit">{unit}</span>}
+        </div>
+        {sub && <div className="hios-tile-sub">{sub}</div>}
+      </div>
+    )}
+    {icon && (
+      <span
+        className="material-symbols-rounded hios-tile-icon"
+        aria-hidden="true"
+      >
+        {icon}
+      </span>
+    )}
+    {children}
+    {(title || count !== undefined) && (
+      <div className="hios-tile-footer">
+        <p className="hios-tile-title">{title}</p>
+        {count !== undefined && (
+          <span className="hios-tile-count">{count}</span>
+        )}
+      </div>
+    )}
+  </div>
+);
+
+/**
+ * TileCube - turns like a cube between two TileFaces
+ */
+export const TileCube = ({ turned, front, back, frontBold, backBold }) => {
+  const face = (side, bold) =>
+    `hios-tile-static hios-cube-face is-${side}${bold ? " is-bold" : ""}`;
+
+  return (
+    <div className="hios-cube">
+      <div className={`hios-cube-inner ${turned ? "is-turned" : ""}`}>
+        {cloneElement(front, { className: face("front", frontBold) })}
+        {cloneElement(back, { className: face("back", backBold) })}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Pivot - Windows Phone style section headers on a glass card.
+ * Tap a word, use the arrow keys, or swipe the content sideways.
+ *
+ * <Pivot tabs={[{ id, label, description }]} value={id} onChange={setId}>
+ *   {content for the current tab}
+ * </Pivot>
+ */
+
+// Swipes that start on these belong to the control, not the pivot
+const ownsHorizontalSwipe = (node, stopAt) => {
+  for (let el = node; el && el !== stopAt; el = el.parentElement) {
+    if (el.matches("input, textarea, select, .hios-no-swipe")) return true;
+    const scrolls = /auto|scroll/.test(getComputedStyle(el).overflowX);
+    if (scrolls && el.scrollWidth > el.clientWidth + 1) return true;
+  }
+  return false;
+};
+
+export const Pivot = ({
+  tabs,
+  value,
+  onChange,
+  className = "",
+  swipe = true, // turn off where a swipe could lose embedded form entries
+  children,
+}) => {
+  const startRef = useRef(null);
+  const typedRef = useRef(false);
+  const tabRefs = useRef([]);
+  const index = Math.max(0, tabs.findIndex((tab) => tab.id === value));
+  const current = tabs[index];
+
+  // Which way to slide, however the tab was changed
+  const [seen, setSeen] = useState({ index, direction: null });
+  if (seen.index !== index) {
+    setSeen({ index, direction: index > seen.index ? "next" : "prev" });
+  }
+  const { direction } = seen;
+
+  useEffect(() => {
+    typedRef.current = false;
+    // On narrow screens, keep the current word in view
+    const header = tabRefs.current[index];
+    const row = header?.parentElement;
+    if (!row) return;
+    const left = header.offsetLeft - row.offsetLeft;
+    const overflowsRight = left + header.offsetWidth > row.scrollLeft + row.clientWidth;
+    if (left < row.scrollLeft || overflowsRight) {
+      row.scrollTo({ left, behavior: "smooth" });
+    }
+  }, [index]);
+
+  // Once something has been filled in, a stray swipe mustn't throw it away
+  const markTyped = () => {
+    typedRef.current = true;
+  };
+
+  const goTo = (next) => {
+    if (next < 0 || next >= tabs.length || next === index) return;
+    onChange(tabs[next].id);
+  };
+
+  const handleKeyDown = (e) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const next = (index + step + tabs.length) % tabs.length;
+    goTo(next);
+    tabRefs.current[next]?.focus();
+  };
+
+  const handlePointerDown = (e) => {
+    startRef.current =
+      !swipe ||
+      e.pointerType === "mouse" ||
+      typedRef.current ||
+      // Popups drawn outside the page still report their events here
+      !e.currentTarget.contains(e.target) ||
+      ownsHorizontalSwipe(e.target, e.currentTarget)
+        ? null
+        : { x: e.clientX, y: e.clientY };
+  };
+
+  const handlePointerUp = (e) => {
+    const start = startRef.current;
+    startRef.current = null;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    // Mostly sideways, and far enough to be deliberate
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    goTo(index + (dx < 0 ? 1 : -1));
+  };
+
+  return (
+    <div className="hios-pivot">
+      <Card className={className} bodyClass="py-3">
+        <div className="hios-pivot-headers" role="tablist">
+          {tabs.map((tab, i) => (
+            <button
+              key={tab.id}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              tabIndex={i === index ? 0 : -1}
+              className={`hios-pivot-header ${i === index ? "is-active" : ""}`}
+              onClick={() => goTo(i)}
+              onKeyDown={handleKeyDown}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        {current?.description && (
+          // Keyed by tab, so the new text animates in on each change
+          <p
+            key={value}
+            className={`hios-pivot-description ${direction ? "is-changing" : ""}`}
+          >
+            {current.description}
+          </p>
+        )}
+      </Card>
+
+      <div
+        className="hios-pivot-body"
+        role="tabpanel"
+        aria-label={current?.label}
+        onChangeCapture={markTyped}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => {
+          startRef.current = null;
+        }}
+      >
+        <div
+          key={value}
+          className={direction ? `hios-pivot-slide-${direction}` : undefined}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
   );
 };

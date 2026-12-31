@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
   Card,
-  PageHeader,
+  Pivot,
   Row,
   Col,
   MenuActionBtn
@@ -51,9 +51,22 @@ export default function HiCafe() {
   const subtotal = cart.reduce((sum, line) => sum + line.unitPrice * line.qty, 0);
 
   const mainTabs = [
-    { id: "book", label: "Book" },
-    { id: "menu", label: "Browse" },
-    { id: "order", label: totalItems > 0 ? `Basket (${totalItems})` : "Basket" }
+    {
+      id: "book",
+      label: "Book",
+      description:
+        "Fill in the below form to book a table, and we'll reply within an hour by email.",
+    },
+    {
+      id: "menu",
+      label: "Browse",
+      description: "Browse our menus below and tap items to add them to your order.",
+    },
+    {
+      id: "order",
+      label: totalItems > 0 ? `Basket (${totalItems})` : "Basket",
+      description: "Review your basket and send your order to the kitchen.",
+    },
   ];
 
   const handleAddItem = (item, menuId, variant, choices, addons) => {
@@ -123,30 +136,15 @@ export default function HiCafe() {
   return (
     <main className="container mt-4 mb-5">
       {/* Top Tab Bar */}
-      <Card className="mt-1 joinTop metro-anim-list-item delay-1" bodyClass="p-2">
-        <div className="sub-nav-pills-header">
-          {mainTabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={`sub-header-tab ripple-button ${activeMainTab === tab.id ? "active" : ""}`}
-              onClick={() => setActiveMainTab(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </Card>
-
-      <div className="tab-content">
+      <Pivot
+        tabs={mainTabs}
+        value={activeMainTab}
+        onChange={setActiveMainTab}
+        className="mt-1 joinTop metro-anim-list-item delay-1"
+      >
         {/* --- 1. BOOK TAB --- */}
         {activeMainTab === "book" && (
           <div className="fade show active">
-            <PageHeader
-              title="Book"
-              subtitle="Fill in the below form to book a table, and we'll reply within an hour by email."
-              className="joinMiddle pb-3 metro-anim-list-item delay-2"
-            />
             <Row className="g-1">
               <Col size={12} md={6}>
                 <Card className="joinBottomLeft metro-anim-list-item delay-3" title="New booking">
@@ -164,11 +162,6 @@ export default function HiCafe() {
         {/* --- 2. MENU TAB --- */}
         {activeMainTab === "menu" && (
           <div className="fade show active">
-            <PageHeader
-              title="Browse"
-              subtitle="Browse our menus below and tap items to add them to your order."
-              className="joinMiddle pb-3 metro-anim-list-item delay-2"
-            />
 
             <MenuBrowser
               cart={cart}
@@ -201,11 +194,6 @@ export default function HiCafe() {
         {/* --- 3. ORDER TAB --- */}
         {activeMainTab === "order" && (
           <div className="fade show active">
-            <PageHeader
-              title="Basket"
-              subtitle="Review your basket and send your order to the kitchen."
-              className="joinMiddle pb-3 metro-anim-list-item delay-2"
-            />
 
             <Row className="g-1">
               <Col size={12} md={6}>
@@ -233,7 +221,7 @@ export default function HiCafe() {
             </Row>
           </div>
         )}
-      </div>
+      </Pivot>
     </main>
   );
 }

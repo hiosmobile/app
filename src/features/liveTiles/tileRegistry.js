@@ -1,49 +1,102 @@
 // src/features/liveTiles/tileRegistry.js
+// Windows 10 Mobile style sizes: small, medium, wide
 export const TILE_SIZE_PRESETS = [
-  { w: 1, h: 1, label: "1×1" },
-  { w: 2, h: 1, label: "2×1" },
-  { w: 2, h: 2, label: "2×2" },
-  { w: 4, h: 2, label: "4×2" },
+  { w: 1, h: 1, label: "small" },
+  { w: 2, h: 2, label: "medium" },
+  { w: 4, h: 2, label: "wide" },
 ];
 
 export const BREAKPOINT_COLS = {
-  mobile: 2,
-  tablet: 4,
-  desktop: 8,
+  mobile: 4,
+  tablet: 8,
+  desktop: 12,
 };
 
+export function getSizeIndex(w, h) {
+  if (w >= 3) return 2;
+  if (w >= 2 || h >= 2) return 1;
+  return 0;
+}
+
+export function snapSize(w, h) {
+  const preset = TILE_SIZE_PRESETS[getSizeIndex(w, h)];
+  return { w: preset.w, h: preset.h };
+}
+
+// The greeting's wide size is a one row banner across the whole grid
+export function sizeForTile(id, size, cols) {
+  if (id === "greeting" && size.w >= 3) return { w: cols, h: 1 };
+  return { w: Math.min(size.w, cols), h: size.h };
+}
+
 export function getBreakpointForWidth(width) {
-  if (width >= 920) return "desktop";
+  // Wide screens use the tablet arrangement, just bigger. A 12 column grid
+  // left holes, as there aren't enough tiles to fill it.
   if (width >= 480) return "tablet";
   return "mobile";
 }
 
 export const DEFAULT_LAYOUTS_BY_BREAKPOINT = {
   desktop: [
-    { id: "weather", x: 0, y: 0, w: 2, h: 2 },
-    { id: "pointsBalance", x: 2, y: 0, w: 2, h: 1 },
-    { id: "rewardsCode", x: 2, y: 1, w: 1, h: 1 },
-    { id: "quickActions", x: 3, y: 1, w: 1, h: 1 },
-    { id: "calendar", x: 4, y: 0, w: 4, h: 2 },
+    { id: "weather", x: 0, y: 0, w: 4, h: 2 },
+    { id: "pointsBalance", x: 4, y: 0, w: 2, h: 2 },
+    { id: "rewardsCode", x: 6, y: 0, w: 2, h: 2 },
+    { id: "calendar", x: 8, y: 0, w: 4, h: 2 },
+    { id: "pinVisit", x: 0, y: 2, w: 1, h: 1 },
+    { id: "pinBarista", x: 1, y: 2, w: 1, h: 1 },
+    { id: "pinProfile", x: 0, y: 3, w: 1, h: 1 },
+    { id: "pinEat", x: 2, y: 2, w: 1, h: 1 },
+    { id: "pinStay", x: 3, y: 2, w: 1, h: 1 },
+    { id: "pinRewards", x: 4, y: 2, w: 1, h: 1 },
+    { id: "pinHelp", x: 5, y: 2, w: 1, h: 1 },
+    { id: "offers", x: 6, y: 2, w: 2, h: 2 },
+    { id: "myUsual", x: 8, y: 2, w: 2, h: 2 },
   ],
   tablet: [
-    { id: "weather", x: 0, y: 0, w: 2, h: 2 },
-    { id: "pointsBalance", x: 2, y: 0, w: 2, h: 1 },
-    { id: "rewardsCode", x: 2, y: 1, w: 1, h: 1 },
-    { id: "quickActions", x: 3, y: 1, w: 1, h: 1 },
+    { id: "weather", x: 0, y: 0, w: 4, h: 2 },
+    { id: "pointsBalance", x: 4, y: 0, w: 2, h: 2 },
+    { id: "rewardsCode", x: 6, y: 0, w: 2, h: 2 },
     { id: "calendar", x: 0, y: 2, w: 4, h: 2 },
+    { id: "pinVisit", x: 4, y: 2, w: 1, h: 1 },
+    { id: "pinBarista", x: 5, y: 2, w: 1, h: 1 },
+    { id: "pinProfile", x: 4, y: 3, w: 1, h: 1 },
+    { id: "pinEat", x: 6, y: 2, w: 1, h: 1 },
+    { id: "pinStay", x: 7, y: 2, w: 1, h: 1 },
+    { id: "pinRewards", x: 6, y: 3, w: 1, h: 1 },
+    { id: "pinHelp", x: 7, y: 3, w: 1, h: 1 },
+    { id: "offers", x: 0, y: 4, w: 2, h: 2 },
+    { id: "myUsual", x: 2, y: 4, w: 2, h: 2 },
   ],
   mobile: [
-    { id: "weather", x: 0, y: 0, w: 2, h: 1 },
-    { id: "pointsBalance", x: 0, y: 1, w: 1, h: 1 },
-    { id: "rewardsCode", x: 1, y: 1, w: 1, h: 1 },
-    { id: "quickActions", x: 0, y: 2, w: 2, h: 1 },
-    { id: "calendar", x: 0, y: 3, w: 2, h: 2 },
+    { id: "weather", x: 0, y: 0, w: 4, h: 2 },
+    { id: "pointsBalance", x: 0, y: 2, w: 2, h: 2 },
+    { id: "rewardsCode", x: 2, y: 2, w: 2, h: 2 },
+    { id: "pinEat", x: 0, y: 4, w: 1, h: 1 },
+    { id: "pinStay", x: 1, y: 4, w: 1, h: 1 },
+    { id: "pinRewards", x: 0, y: 5, w: 1, h: 1 },
+    { id: "pinHelp", x: 1, y: 5, w: 1, h: 1 },
+    { id: "pinVisit", x: 2, y: 4, w: 1, h: 1 },
+    { id: "pinBarista", x: 3, y: 4, w: 1, h: 1 },
+    { id: "pinProfile", x: 2, y: 5, w: 1, h: 1 },
+    { id: "calendar", x: 0, y: 6, w: 4, h: 2 },
+    { id: "offers", x: 0, y: 8, w: 2, h: 2 },
+    { id: "myUsual", x: 2, y: 8, w: 2, h: 2 },
   ],
 };
 
-export const STORAGE_KEY = "hios.liveTiles.layouts.v9";
+export const STORAGE_KEY = "hios.liveTiles.layouts.v10";
 export const MODE_STORAGE_KEY = "hios.dashboard.mode.v1";
+export const OPACITY_STORAGE_KEY = "hios.liveTiles.opacity";
+
+// Removes rows that no tile occupies
+export function compactRows(tiles) {
+  const used = new Set();
+  tiles.forEach((t) => {
+    for (let r = t.y; r < t.y + t.h; r += 1) used.add(r);
+  });
+  const rows = [...used].sort((a, b) => a - b);
+  return tiles.map((t) => ({ ...t, y: rows.indexOf(t.y) }));
+}
 
 export function rectsOverlap(a, b) {
   return (
@@ -69,7 +122,7 @@ export function findFirstOpenSlot(tiles, w, h, cols) {
   return { x: 0, y: tiles.reduce((m, t) => Math.max(m, t.y + t.h), 0) };
 }
 
-export function resolveCollisions(tiles, anchorId, cols) {
+export function resolveCollisions(tiles, anchorId, cols, movingDown = false) {
   const sanitized = tiles.map((t) => {
     const w = Math.min(Math.max(1, Number(t.w) || 1), cols);
     const h = Math.min(Math.max(1, Number(t.h) || 1), 2);
@@ -81,18 +134,22 @@ export function resolveCollisions(tiles, anchorId, cols) {
   const anchor = sanitized.find((t) => t.id === anchorId);
   if (!anchor) return sanitized;
 
-  const placed = [anchor];
+  // Tiles above the drop point stay put, everything else makes room.
+  // When dragging down, tiles level with the drop point count as above it.
+  const isAbove = (t) => (movingDown ? t.y <= anchor.y : t.y < anchor.y);
   const others = sanitized
     .filter((t) => t.id !== anchorId)
     .sort((a, b) => a.y - b.y || a.x - b.x);
+  const queue = [
+    ...others.filter(isAbove),
+    anchor,
+    ...others.filter((t) => !isAbove(t)),
+  ];
+  const placed = [];
 
-  for (const tile of others) {
+  for (const tile of queue) {
     const next = { ...tile };
-    let guard = 0;
-    while (placed.some((p) => rectsOverlap(next, p)) && guard < 100) {
-      next.y += 1;
-      guard += 1;
-    }
+    while (placed.some((p) => rectsOverlap(next, p))) next.y += 1;
     placed.push(next);
   }
 

@@ -3,19 +3,20 @@ import { TextInput, Dropdown, MenuActionBtn, InfoBubble, Card } from "../../../c
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../../../src/firebase";
 import { useAuth } from "../../../src/AuthContext";
+import { useDraft } from "../../../src/hooks/useDraft";
 
 export default function BookRoom() {
   const { currentUser } = useAuth();
-  const [status, setStatus] = useState("idle");
+  const [status, setStatus] = useDraft("bookRoom.status", "idle");
   const [errorMessage, setErrorMessage] = useState("");
   const isSubmitting = useRef(false);
 
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useDraft("bookRoom.currentPage", 1);
 
   const defaultFirstName = currentUser?.displayName?.split(" ")[0] || "";
   const defaultLastName = currentUser?.displayName?.split(" ").slice(1).join(" ") || "";
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useDraft("bookRoom.formData", {
     location: "", checkIn: "", checkOut: "", adults: "", children: "",
     roomType: "", accessible: "", firstName: defaultFirstName,
     lastName: defaultLastName, email: currentUser?.email || "", phone: "",

@@ -4,7 +4,7 @@ import {
   InfoBubble,
   PageHeader,
   RippleButton,
-  SubNavPills,
+  Pivot,
 } from "../../components/HiMaterial";
 import { useAuth } from "../AuthContext";
 import {
@@ -123,16 +123,15 @@ export default function HiRota() {
 
   return (
     <main className="container mt-4 mb-5">
-      <PageHeader
-        title="hirota"
-        subtitle={`${role} · shifts, punches, and team access`}
-        className="pb-3 joinTop"
-      />
-
-      <Card className="joinMiddle" bodyClass="p-2">
-        <SubNavPills tabs={tabs} activeTab={tab} setActiveTab={setTab} />
-      </Card>
-
+      <Pivot
+        tabs={tabs.map((item) => ({
+          ...item,
+          description: `${role} · shifts, punches, and team access`,
+        }))}
+        value={tab}
+        onChange={setTab}
+        className="joinTop"
+      >
       {toast && (
         <InfoBubble icon="check_circle" title="updated" className="full mb-3">
           {toast}
@@ -178,6 +177,7 @@ export default function HiRota() {
           onToast={showToast}
         />
       )}
+      </Pivot>
     </main>
   );
 }

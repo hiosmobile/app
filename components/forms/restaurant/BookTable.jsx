@@ -3,16 +3,17 @@ import { TextInput, Dropdown, MenuActionBtn, InfoBubble } from "../../../compone
 import { collection, addDoc, serverTimestamp, updateDoc, increment, doc } from "firebase/firestore";
 import { db } from "../../../src/firebase";
 import { useAuth } from "../../../src/AuthContext";
+import { useDraft } from "../../../src/hooks/useDraft";
 
 export default function BookTable() {
   const { currentUser } = useAuth();
-  const [status, setStatus] = useState("idle");
+  const [status, setStatus] = useDraft("bookTable.status", "idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const [step, setStep] = useState(1);
-  const [earnedPoints, setEarnedPoints] = useState(0);
+  const [step, setStep] = useDraft("bookTable.step", 1);
+  const [earnedPoints, setEarnedPoints] = useDraft("bookTable.earnedPoints", 0);
   const isSubmitting = useRef(false);
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useDraft("bookTable.formData", {
     branch: "",
     name: currentUser?.displayName || "",
     partySize: "",

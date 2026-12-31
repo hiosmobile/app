@@ -1,128 +1,22 @@
 /* src/features/liveTiles/liveTiles.css */
 :root {
   --hios-tile-gap: 4px;
-
-  /* Tile surface defaults (overridden by glass-on / glass-off + tint modes) */
-  --tile-bg: color-mix(in srgb, var(--surface) 84%, var(--primaryContainer) 16%);
-  --tile-fg: var(--onSurface);
-  --tile-accent: var(--primary);
-  --tile-border: color-mix(in srgb, var(--outline) 28%, transparent);
-  --tile-blur: 0px;
-  --tile-back-bg: color-mix(in srgb, var(--tile-bg) 88%, #000000 12%);
 }
 
-/* Windows 10-style subtle palette glass (default when acrylic-on is active) */
-body.acrylic-on .hios-live-grid {
-  --tile-blur: 20px;
-  --tile-bg: color-mix(in srgb, var(--surface) 72%, transparent);
-  --tile-fg: var(--onSurface);
-  --tile-accent: var(--primary);
-  --tile-border: color-mix(in srgb, var(--onSurface) 14%, transparent);
-}
-
-body.acrylic-on .hios-tile-weather {
-  --tile-bg: color-mix(in srgb, var(--primaryContainer) 42%, var(--surface) 38%);
-  --tile-fg: var(--onSurface);
-  --tile-accent: var(--primary);
-}
-
-body.acrylic-on .hios-tile-pointsBalance {
-  --tile-bg: color-mix(in srgb, var(--secondaryContainer) 45%, var(--surface) 35%);
-  --tile-fg: var(--onSurface);
-  --tile-accent: var(--primary);
-}
-
-body.acrylic-on .hios-tile-rewardsCode {
-  --tile-bg: color-mix(in srgb, var(--primary) 52%, var(--surface) 28%);
-  --tile-fg: var(--onSurface);
-  --tile-accent: var(--primary);
-}
-
-body.acrylic-on .hios-tile-quickActions {
+/* One flat accent for every tile, like Windows 10 Mobile */
+.hios-live-grid {
   --tile-bg: color-mix(
     in srgb,
-    var(--tertiaryContainer, var(--secondaryContainer)) 44%,
-    var(--surface) 36%
-  );
-  --tile-fg: var(--onSurface);
-  --tile-accent: var(--primary);
-}
-
-body.acrylic-on .hios-tile-calendar {
-  --tile-bg: color-mix(in srgb, var(--surface) 64%, var(--primaryContainer) 12%);
-  --tile-fg: var(--onSurface);
-  --tile-accent: var(--primary);
-}
-
-/* Optional bolder glass tint when user picks data-glass-tint="bold" */
-body.acrylic-on[data-glass-tint="bold"] .hios-tile-weather {
-  --tile-bg: color-mix(in srgb, var(--primaryContainer) 56%, transparent);
-  --tile-fg: var(--onPrimaryContainer, var(--onSurface));
-}
-
-body.acrylic-on[data-glass-tint="bold"] .hios-tile-pointsBalance {
-  --tile-bg: color-mix(in srgb, var(--secondaryContainer) 58%, transparent);
-  --tile-fg: var(--onSecondaryContainer, var(--onSurface));
-}
-
-body.acrylic-on[data-glass-tint="bold"] .hios-tile-rewardsCode {
-  --tile-bg: color-mix(in srgb, var(--primary) 68%, transparent);
-  --tile-fg: var(--onPrimary);
-  --tile-accent: var(--onPrimary);
-}
-
-body.acrylic-on[data-glass-tint="bold"] .hios-tile-quickActions {
-  --tile-bg: color-mix(
-    in srgb,
-    var(--tertiaryContainer, var(--secondaryContainer)) 58%,
+    color-mix(in srgb, var(--primary) 55%, #000000)
+      var(--hios-tile-opacity, 70%),
     transparent
   );
-  --tile-fg: var(--onTertiaryContainer, var(--onSurface));
-}
-
-/* Glass OFF: solid, bolder flat Metro blocks using the app palette */
-body:not(.acrylic-on) .hios-live-grid,
-.background-off .hios-live-grid {
-  --tile-blur: 0px;
-  --tile-border: color-mix(in srgb, var(--outline) 32%, transparent);
-}
-
-body:not(.acrylic-on) .hios-tile-weather,
-.background-off .hios-tile-weather {
-  --tile-bg: var(--primaryContainer);
-  --tile-fg: var(--onPrimaryContainer);
-  --tile-accent: var(--primary);
-}
-
-body:not(.acrylic-on) .hios-tile-pointsBalance,
-.background-off .hios-tile-pointsBalance {
-  --tile-bg: var(--secondaryContainer);
-  --tile-fg: var(--onSecondaryContainer);
-  --tile-accent: var(--secondary);
-}
-
-body:not(.acrylic-on) .hios-tile-rewardsCode,
-.background-off .hios-tile-rewardsCode {
-  --tile-bg: var(--primary);
-  --tile-fg: var(--onPrimary);
-  --tile-accent: var(--onPrimary);
-}
-
-body:not(.acrylic-on) .hios-tile-quickActions,
-.background-off .hios-tile-quickActions {
-  --tile-bg: var(--tertiaryContainer, var(--secondaryContainer));
-  --tile-fg: var(--onTertiaryContainer, var(--onSecondaryContainer));
-  --tile-accent: var(--tertiary, var(--primary));
-}
-
-body:not(.acrylic-on) .hios-tile-calendar,
-.background-off .hios-tile-calendar {
-  --tile-bg: color-mix(in srgb, var(--surface) 76%, var(--primaryContainer) 24%);
-  --tile-fg: var(--onSurface);
-  --tile-accent: var(--primary);
+  --tile-fg: #ffffff;
+  --tile-accent: #ffffff;
 }
 
 .hios-live-grid {
+  text-transform: lowercase;
   position: relative;
   display: grid;
   gap: var(--hios-tile-gap);
@@ -133,97 +27,85 @@ body:not(.acrylic-on) .hios-tile-calendar,
   text-align: left;
 }
 
-/* Visible drop-target cells shown only during edit mode */
-.hios-grid-slot {
-  border: 1px dashed color-mix(in srgb, var(--onSurface) 18%, transparent);
-  background: color-mix(in srgb, var(--surface) 18%, transparent);
-  pointer-events: none;
-  z-index: 0;
-  box-sizing: border-box;
+/* Glass on: tiles use the same frosted glass as the header and nav */
+body.acrylic-on .hios-live-grid {
+  /* Same colour, strength and blur as the rest of the app's glass */
+  --tile-bg: rgb(from var(--glass-tint) r g b / var(--glass-alpha, 0.65));
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
 }
 
-/* Live drop / resize footprint preview */
+body.acrylic-on .hios-live-grid .hios-live-tile {
+  backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+  border: 0.5px solid var(--glass-border);
+}
+
+body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+
+/* Drop footprint while dragging */
 .hios-drop-preview {
   z-index: 2;
   border: 2px solid var(--primary);
   background: color-mix(in srgb, var(--primary) 20%, transparent);
   pointer-events: none;
   box-sizing: border-box;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  padding: 6px 8px;
-}
-
-.hios-drop-preview-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--onSurface);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  padding: 2px 6px;
 }
 
 .hios-live-tile {
   position: relative;
   z-index: 3;
-  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
   border-radius: 0;
-  border: 1px solid var(--tile-border);
-  box-shadow: none;
   background: var(--tile-bg);
-  backdrop-filter: blur(var(--tile-blur)) saturate(135%);
-  -webkit-backdrop-filter: blur(var(--tile-blur)) saturate(135%);
   color: var(--tile-fg);
-  --tile-back-bg: color-mix(in srgb, var(--tile-bg) 86%, #000000 14%);
   text-align: left !important;
   cursor: pointer;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   box-sizing: border-box;
   transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
-.hios-live-tile:active:not(.is-editing) {
-  transform: scale(0.97);
+/* Same press as .metro-tile-btn across the app */
+.hios-live-tile:not(.is-editing):active {
+  transform: perspective(400px) scale(0.96) rotateX(4deg);
 }
 
+.hios-live-tile:focus-visible,
+.hios-tile-btn:focus-visible,
+.hios-tile-pin-slot:focus-visible {
+  outline: 3px solid var(--onSurface);
+  outline-offset: 2px;
+}
+
+/* Edit mode: the others dim, the selected one gets buttons */
 .hios-live-tile.is-editing {
+  opacity: 0.8;
+  transform: scale(0.95);
+}
+
+.hios-live-tile.is-editing.is-selected {
+  z-index: 20;
+  opacity: 1;
+  transform: none;
   cursor: grab;
   touch-action: none;
-  outline: 1px solid color-mix(in srgb, var(--primary) 75%, transparent);
-  outline-offset: -1px;
+  box-shadow: 0 0 0 2px var(--onSurface), 0 10px 28px rgba(0, 0, 0, 0.35);
 }
 
 .hios-live-tile.is-dragging {
   cursor: grabbing;
   z-index: 30;
-  opacity: 0.92;
   transition: none;
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
 }
 
-/* Flat vertical peek engine */
-.hios-peek-viewport {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.hios-peek-track {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 200%;
-  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
-}
-
-.hios-peek-track.is-peeking {
-  transform: translateY(-50%);
-}
-
-.hios-peek-face,
 .hios-tile-static {
   position: relative;
   width: 100%;
@@ -235,57 +117,51 @@ body:not(.acrylic-on) .hios-tile-calendar,
   align-items: flex-start;
   text-align: left !important;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
-.hios-peek-face {
-  height: 50%;
-  flex-shrink: 0;
-}
-
-/* Flat 3D flip (member pass) */
-.hios-flip-container {
-  perspective: 1000px;
+/* Cube turn: the next face rolls up from underneath */
+.hios-cube {
   width: 100%;
   height: 100%;
+  container-type: size;
+  perspective: 900px;
+  /* keeps the turning cube inside its own tile */
+  overflow: hidden;
 }
 
-.hios-flip-inner {
+.hios-cube-inner {
   position: relative;
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  transform: translateZ(-50cqh) rotateX(0deg);
+  transition: transform 0.7s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
-.hios-flip-inner.is-flipped {
-  transform: rotateX(180deg);
+.hios-cube-inner.is-turned {
+  transform: translateZ(-50cqh) rotateX(90deg);
 }
 
-.hios-flip-front,
-.hios-flip-back {
+.hios-cube-face.hios-tile-static {
   position: absolute;
   inset: 0;
-  padding: 12px 14px;
-  box-sizing: border-box;
+  background: var(--tile-bg);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  text-align: left !important;
-  overflow: hidden;
 }
 
-.hios-flip-back {
-  transform: rotateX(180deg);
-  background: var(--tile-back-bg);
+.hios-cube-face.is-front {
+  transform: rotateX(0deg) translateZ(50cqh);
+}
+
+.hios-cube-face.is-back {
+  transform: rotateX(-90deg) translateZ(50cqh);
 }
 
 /* Icons */
 .hios-live-tile .material-symbols-rounded.hios-tile-icon {
-  font-size: 46px !important;
+  font-size: 56px !important;
   align-self: center;
   margin: auto 0;
   color: var(--tile-accent);
@@ -299,10 +175,6 @@ body:not(.acrylic-on) .hios-tile-calendar,
   font-size: 38px !important;
   color: var(--tile-accent);
   line-height: 1;
-}
-
-.hios-live-tile.is-row-1 .material-symbols-rounded.hios-tile-weather-icon {
-  font-size: 28px !important;
 }
 
 /* Typography */
@@ -320,10 +192,6 @@ body:not(.acrylic-on) .hios-tile-calendar,
   line-height: 0.95;
   letter-spacing: -0.04em;
   color: inherit;
-}
-
-.hios-live-tile.is-row-1 .hios-tile-metric {
-  font-size: 2.05rem;
 }
 
 .hios-live-tile.is-size-wide-tall .hios-tile-metric {
@@ -357,9 +225,7 @@ body:not(.acrylic-on) .hios-tile-calendar,
   font-size: 0.8rem;
   font-weight: 600;
   margin: 0;
-  text-transform: lowercase;
   color: inherit;
-  opacity: 0.94;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -370,7 +236,7 @@ body:not(.acrylic-on) .hios-tile-calendar,
   font-weight: 600;
   color: var(--tile-accent);
   flex-shrink: 0;
-  text-transform: lowercase;
+  margin-left: auto;
 }
 
 /* Flat Calendar 7-day strip */
@@ -379,7 +245,7 @@ body:not(.acrylic-on) .hios-tile-calendar,
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
   width: 100%;
-  margin-top: 14px;
+  margin-top: 6px;
 }
 
 .hios-cal-day {
@@ -387,7 +253,7 @@ body:not(.acrylic-on) .hios-tile-calendar,
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 6px 2px;
+  padding: 4px 2px;
   background: color-mix(in srgb, currentColor 10%, transparent);
   font-size: 0.7rem;
   line-height: 1.2;
@@ -401,130 +267,391 @@ body:not(.acrylic-on) .hios-tile-calendar,
 }
 
 .hios-cal-day.is-today {
-  background: var(--primary);
-  color: var(--onPrimary);
+  background: #ffffff;
+  color: #000000;
 }
 
-/* Flat Shortcuts Icon Grid */
-.hios-hub-grid {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  flex: 1;
-  min-height: 0;
-  margin-bottom: 8px;
+/* A short bar under days with a booking, and the next booking on the medium tile */
+.hios-cal-mark {
+  display: block;
+  width: 14px;
+  height: 3px;
+  margin-top: 2px;
+  background: currentColor;
 }
 
-.hios-live-tile.is-row-1 .hios-hub-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.hios-cal-next {
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.hios-hub-cell {
-  display: flex;
+/* Centred content for small tiles */
+.hios-tile-static.is-centred {
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, currentColor 10%, transparent);
-  transition: background-color 0.4s ease;
+  padding: 4px;
 }
 
-.hios-hub-cell.is-lit {
-  background: color-mix(in srgb, var(--primary) 34%, transparent);
+.hios-tile-static.is-centred .hios-tile-icon {
+  margin: 0;
 }
 
-.hios-live-tile .material-symbols-rounded.hios-hub-icon {
-  font-size: 20px !important;
-  color: inherit;
-  opacity: 0.92;
+.hios-live-tile.is-size-small .hios-tile-static {
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
 }
 
-/* Edit Mode Controls */
+/* Labelled small tiles: icon in the middle, name underneath */
+.hios-live-tile.is-size-small .hios-tile-static:has(.hios-tile-footer) {
+  justify-content: flex-end;
+}
+
+.hios-live-tile.is-size-small .hios-tile-footer {
+  justify-content: center;
+}
+
+/* Edit mode controls */
+.hios-tile-btn {
+  position: absolute;
+  right: -8px;
+  z-index: 12;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--onSurface);
+  color: var(--surface);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  animation: hios-tile-btn-in 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+@keyframes hios-tile-btn-in {
+  from {
+    scale: 0;
+  }
+}
+
+.hios-tile-btn .material-symbols-rounded {
+  font-size: 20px;
+}
+
 .hios-tile-unpin-btn {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  z-index: 12;
-  width: 24px;
-  height: 24px;
-  border-radius: 0;
-  border: none;
-  background: var(--errorContainer, #ffffff);
-  color: var(--onErrorContainer, #000000);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+  top: -8px;
 }
 
-.hios-tile-drag-badge {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  z-index: 12;
-  height: 24px;
-  padding: 0 6px;
-  background: rgba(8, 12, 20, 0.72);
-  color: #ffffff;
-  font-size: 0.7rem;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  pointer-events: none;
+.hios-tile-resize-btn {
+  bottom: -8px;
 }
 
-.hios-tile-resize-grip {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: 14;
-  width: 28px;
-  height: 28px;
-  border: none;
-  background: var(--primary);
-  color: var(--onPrimary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: nwse-resize;
-  touch-action: none;
-}
-
-.hios-size-popover {
-  position: absolute;
-  right: 6px;
-  bottom: 32px;
-  z-index: 16;
+/* Edit mode app bar */
+.hios-edit-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(90px + var(--nav-pad-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 1001;
   display: flex;
-  gap: 2px;
-  padding: 3px;
-  background: rgba(8, 12, 20, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  width: min(420px, calc(100vw - 24px));
+  border: 0.5px solid var(--glass-border);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+  color: var(--onSurface);
+  animation: hios-edit-bar-in 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
-.hios-size-preset-btn {
-  border: none;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 4px 6px;
+body:not(.acrylic-on) .hios-edit-bar {
+  background: var(--surface);
+}
+
+@media (min-width: 600px) {
+  .hios-edit-bar {
+    bottom: calc(16px + var(--nav-pad-bottom, 0px));
+  }
+}
+
+@keyframes hios-edit-bar-in {
+  from {
+    translate: 0 24px;
+  }
+}
+
+.hios-edit-action {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.8rem;
+  text-transform: lowercase;
   cursor: pointer;
 }
 
-.hios-size-preset-btn.is-active {
+.hios-edit-action:hover {
+  background: color-mix(in srgb, var(--onSurface) 8%, transparent);
+}
+
+.hios-edit-action:active {
   background: var(--primary);
   color: var(--onPrimary);
+}
+
+/* Room to scroll the last tiles clear of the bar */
+.hios-live-grid:has(.hios-live-tile.is-editing) {
+  margin-bottom: 110px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hios-tile-btn,
+  .hios-edit-bar {
+    animation: none;
+  }
 }
 
 .hios-tile-pin-slot {
   z-index: 3;
+  padding: 0;
   border: 2px dashed color-mix(in srgb, var(--onSurface) 40%, transparent);
+  border-radius: 0;
   background: color-mix(in srgb, var(--surface) 35%, transparent);
+  color: var(--onSurface);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
   cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hios-live-tile,
+  .hios-cube-inner {
+    transition: none;
+  }
+
+}
+
+.hios-tile-headline {
+  font-size: 1.05rem;
+  line-height: 1.25;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* The same tumble-in as .metro-anim-list-item on the rest of the app */
+.hios-live-grid .hios-live-tile {
+  animation: metro-tumble-in 0.45s cubic-bezier(0.1, 0.9, 0.2, 1)
+    var(--enter-delay, 0s) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hios-live-grid .hios-live-tile {
+    animation: none;
+  }
+
+  .hios-live-tile:not(.is-editing):active {
+    transform: none;
+  }
+}
+
+/* A turning tile carries its colour on the cube faces, not on itself */
+.hios-live-grid .hios-live-tile:has(.hios-cube),
+body.acrylic-on .hios-live-grid .hios-live-tile:has(.hios-cube) {
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body.acrylic-on .hios-live-grid .hios-cube-face {
+  backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+  border: 0.5px solid var(--glass-border);
+}
+
+/* The occasional bold face */
+.hios-live-grid .hios-cube-face.is-bold,
+body.acrylic-on .hios-live-grid .hios-cube-face.is-bold {
+  --tile-accent: #ffffff;
+  background: color-mix(in srgb, var(--primary) 55%, #000000);
+  color: #ffffff;
+}
+
+body.acrylic-on .hios-live-grid .is-bold .hios-cal-day.is-today {
+  background: #ffffff;
+  color: #000000;
+}
+
+.hios-cube-face .hios-tile-icon,
+.hios-cube-face .hios-tile-weather-icon {
+  color: var(--tile-accent);
+}
+
+.hios-tile-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.hios-tile-list li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hios-tile-code {
+  font-family: monospace;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* One steady border around a turning tile, so no edge gets clipped */
+.hios-cube {
+  box-sizing: border-box;
+}
+
+body.acrylic-on .hios-live-grid .hios-cube {
+  border: 0.5px solid var(--glass-border);
+}
+
+body.acrylic-on .hios-live-grid .hios-cube-face {
+  border: 0;
+}
+
+.hios-live-grid .hios-tile-static > * {
+  zoom: var(--tile-scale, 1);
+}
+
+/* Greeting tile */
+/* Styled like the big pivot titles, sized to fit whatever the tile is */
+.hios-greeting-tile {
+  container-type: size;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  padding: 0 6px; /* with the tile's own 14px, lines up with card text */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+}
+
+/* The one-row greeting is sized like a page title box */
+.hios-tile-static:has(.hios-greeting-tile.is-wide) {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.hios-greeting-tile h2 {
+  margin: 0;
+  font-family: var(--fontPrimary);
+  font-size: clamp(1.5rem, 16cqi, 2.75rem);
+  font-weight: 200;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
+  overflow-wrap: anywhere;
+}
+
+.hios-greeting-tile.is-wide h2 {
+  /* Same size as the page titles, shrinking only if a long name needs it */
+  font-size: min(clamp(2rem, 8vw, 2.75rem), 9cqi);
+}
+
+.hios-greeting-tile p {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1.3;
+}
+
+.hios-greeting-tile.is-wide p {
+  margin-bottom: 2px;
+  opacity: 1;
+}
+
+.hios-greeting-tile:not(.is-wide) p {
+  font-size: 0.85rem;
+}
+
+/*
+ * Glass can't blur through a parent that is fading, so the outer tile only
+ * moves. The fade goes on whichever element actually has the blur.
+ */
+@keyframes hios-tile-move {
+  from {
+    transform: perspective(800px) rotateX(-40deg) translateY(40px);
+  }
+  to {
+    transform: perspective(800px) rotateX(0deg) translateY(0);
+  }
+}
+
+@keyframes hios-tile-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hios-tile-border-fade {
+  from {
+    border-color: transparent;
+  }
+}
+
+.hios-live-grid .hios-live-tile {
+  --enter: 0.45s cubic-bezier(0.1, 0.9, 0.2, 1) var(--enter-delay, 0s) backwards;
+  animation:
+    hios-tile-move var(--enter),
+    hios-tile-fade var(--enter);
+}
+
+.hios-live-grid .hios-live-tile:has(.hios-cube) {
+  animation: hios-tile-move var(--enter);
+}
+
+.hios-live-grid .hios-cube {
+  animation: hios-tile-border-fade var(--enter);
+}
+
+.hios-live-grid .hios-cube-face {
+  animation: hios-tile-fade var(--enter);
+}
+
+/* Same idea for the dimmed tiles in edit mode */
+.hios-live-tile.is-editing:has(.hios-cube) {
+  opacity: 1;
+}
+
+.hios-live-tile.is-editing:not(.is-selected) .hios-cube-face {
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hios-live-grid .hios-live-tile,
+  .hios-live-grid .hios-live-tile:has(.hios-cube),
+  .hios-live-grid .hios-cube,
+  .hios-live-grid .hios-cube-face {
+    animation: none;
+  }
 }

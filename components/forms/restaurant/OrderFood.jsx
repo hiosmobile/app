@@ -17,6 +17,7 @@ import {
 } from "firebase/firestore";
 import { db } from "../../../src/firebase";
 import { useAuth } from "../../../src/AuthContext";
+import { useDraft } from "../../../src/hooks/useDraft";
 
 const BRANCH_STORAGE_KEY = "hicafe_last_branch";
 const REDEEM_COST_PTS = 100;
@@ -30,15 +31,15 @@ export default function OrderFood({
   onOrderSubmitted
 }) {
   const { currentUser } = useAuth();
-  const [status, setStatus] = useState("idle");
+  const [status, setStatus] = useDraft("orderFood.status", "idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const [earnedPoints, setEarnedPoints] = useState(0);
-  const [submittedTable, setSubmittedTable] = useState("");
+  const [earnedPoints, setEarnedPoints] = useDraft("orderFood.earnedPoints", 0);
+  const [submittedTable, setSubmittedTable] = useDraft("orderFood.submittedTable", "");
   const [availablePoints, setAvailablePoints] = useState(0);
-  const [redeemPoints, setRedeemPoints] = useState(false);
+  const [redeemPoints, setRedeemPoints] = useDraft("orderFood.redeemPoints", false);
   const isSubmitting = useRef(false);
 
-  const [formData, setFormData] = useState(() => ({
+  const [formData, setFormData] = useDraft("orderFood.formData", () => ({
     branch: localStorage.getItem(BRANCH_STORAGE_KEY) || "",
     orderName: currentUser?.displayName || "",
     tableNumber: "",

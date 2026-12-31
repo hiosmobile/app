@@ -1,7 +1,17 @@
 // src/components/Widgets.jsx
 import React, { useState, useEffect } from "react";
+import QRCode from "qrcode";
 import { useNavigate } from "react-router-dom";
-import { Card, RippleButton, Modal, Switch, InfoBubble } from "./HiMaterial";
+import {
+  Card,
+  RippleButton,
+  InfoBubble,
+  WidgetCard,
+  JoinedList,
+  ActionButton,
+} from "./HiMaterial";
+import { useOffers } from "../src/hooks/useOffers";
+import { useUsualOrder } from "../src/hooks/useUsualOrder";
 import { useAuth } from "../src/AuthContext";
 import { db } from "../src/firebase";
 import { doc, getDoc, setDoc, onSnapshot } from "firebase/firestore";
@@ -316,7 +326,7 @@ export function PointsBalanceWidget({
             className="joinLeft"
             style={{
               backgroundColor:
-                "color-mix(in srgb, var(--surface) 35%, transparent)",
+                "color-mix(in srgb, var(--onSurface) 7%, transparent)",
               padding: "14px 16px",
               display: "flex",
               flexDirection: "column",
@@ -371,7 +381,7 @@ export function PointsBalanceWidget({
             className="joinRight"
             style={{
               backgroundColor:
-                "color-mix(in srgb, var(--surface) 35%, transparent)",
+                "color-mix(in srgb, var(--onSurface) 7%, transparent)",
               padding: "14px 16px",
               display: "flex",
               flexDirection: "column",
@@ -447,7 +457,7 @@ export function PointsBalanceWidget({
             style={{
               height: "6px",
               width: "100%",
-              backgroundColor: "color-mix(in srgb, var(--surface) 45%, transparent)",
+              backgroundColor: "color-mix(in srgb, var(--onSurface) 7%, transparent)",
               borderRadius: "0px",
               overflow: "hidden",
             }}
@@ -498,7 +508,7 @@ export function ProgressWidget({ className = "" }) {
           rewards progress
         </span>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px", flexGrow: 1 }}>
-          <div className="joinLeft" style={{ backgroundColor: "color-mix(in srgb, var(--surface) 35%, transparent)", padding: "12px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <div className="joinLeft" style={{ backgroundColor: "color-mix(in srgb, var(--onSurface) 7%, transparent)", padding: "12px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
             <i className="material-symbols-rounded" style={{ fontSize: "28px", color: "var(--onBackground)", alignSelf: "flex-end", fontWeight: "200" }}>local_cafe</i>
             <div className="text-start mt-3">
               <span style={{ fontSize: "2.5rem", fontWeight: "200", color: "var(--onBackground)", display: "block", lineHeight: "1" }}>
@@ -507,7 +517,7 @@ export function ProgressWidget({ className = "" }) {
               <span style={{ fontSize: "13px", fontWeight: "600", textTransform: "lowercase", color: "var(--onBackground)", marginTop: "4px", display: "block" }}>hicafe™</span>
             </div>
           </div>
-          <div className="joinRight" style={{ backgroundColor: "color-mix(in srgb, var(--surface) 35%, transparent)", padding: "12px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <div className="joinRight" style={{ backgroundColor: "color-mix(in srgb, var(--onSurface) 7%, transparent)", padding: "12px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
             <i className="material-symbols-rounded" style={{ fontSize: "28px", color: "var(--onBackground)", alignSelf: "flex-end", fontWeight: "200" }}>hotel</i>
             <div className="text-start mt-3">
               <span style={{ fontSize: "2.5rem", fontWeight: "200", color: "var(--onBackground)", display: "block", lineHeight: "1" }}>
@@ -677,7 +687,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                 margin: 0,
                 padding: "10px 20px",
                 height: "48px",
-                background: "color-mix(in srgb, var(--surface) 50%, transparent)",
+                background: "color-mix(in srgb, var(--onSurface) 7%, transparent)",
                 border: "1px solid var(--primary)",
                 color: "var(--onBackground)",
               }}
@@ -689,7 +699,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
               onClick={() => setIsEditing(false)}
               style={{
                 color: "var(--onBackground)",
-                backgroundColor: "color-mix(in srgb, var(--surface) 45%, transparent)",
+                backgroundColor: "color-mix(in srgb, var(--onSurface) 7%, transparent)",
                 width: "48px",
                 height: "48px",
               }}
@@ -743,7 +753,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                     }
                     style={{
                       backgroundColor:
-                        "color-mix(in srgb, var(--surface) 45%, transparent)",
+                        "color-mix(in srgb, var(--onSurface) 7%, transparent)",
                       padding: "14px 18px",
                       color: "var(--onBackground)",
                       textAlign: "left",
@@ -1187,7 +1197,7 @@ export function DateWidget({ className = "", isExpanded = false }) {
                 justifyContent: "flex-end",
                 alignItems: "flex-end",
                 padding: "8px",
-                backgroundColor: isToday ? "var(--primary)" : day ? "color-mix(in srgb, var(--surface) 35%, transparent)" : "transparent",
+                backgroundColor: isToday ? "var(--primary)" : day ? "color-mix(in srgb, var(--onSurface) 7%, transparent)" : "transparent",
                 color: isToday ? "var(--onPrimary)" : "var(--onBackground)",
                 fontWeight: isToday ? "600" : "300",
                 fontSize: isExpanded ? "24px" : "16px",
@@ -1203,153 +1213,95 @@ export function DateWidget({ className = "", isExpanded = false }) {
 }
 
 // =========================================
-// 5. QUICK ACTIONS WIDGET
+// 5. OFFERS WIDGET
 // =========================================
-const APP_PAGES = [
-  { id: "hicafe", label: "Your HiCafe™ Visit", icon: "dining", path: "/restaurant/hicafe" },
-  { id: "cafefiesta", label: "Barista", icon: "coffee", path: "/restaurant/cafefiesta" },
-  { id: "hotel", label: "Stay", icon: "hotel", path: "/hotelactivities" },
-  { id: "rewards", label: "Rewards", icon: "award_star", path: "/hirewards" },
-  { id: "settings", label: "Profile", icon: "account_circle", path: "/profile" },
-  { id: "help", label: "Help", icon: "help", path: "/help" },
-];
-
-const DEFAULT_QUICK_ACTIONS = ["hicafe", "hotel"];
-
-export function QuickActionsWidget({ isEditing, className = "" }) {
+export function OffersWidget({ className = "" }) {
   const navigate = useNavigate();
-  const { currentUser } = useAuth();
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [activeActions, setActiveActions] = useState(() => {
-    const cached = localStorage.getItem("hiosQuickActions");
-    return cached ? JSON.parse(cached) : DEFAULT_QUICK_ACTIONS;
-  });
-
-  useEffect(() => {
-    const fetchActions = async () => {
-      if (currentUser) {
-        try {
-          const docRef = doc(db, "users", currentUser.uid);
-          const snap = await getDoc(docRef);
-          if (snap.exists() && snap.data().quickActions) {
-            const cloudActions = snap.data().quickActions;
-            setActiveActions(cloudActions);
-            localStorage.setItem("hiosQuickActions", JSON.stringify(cloudActions));
-          }
-        } catch (error) {
-          console.error("Failed to load quick actions:", error);
-        }
-      }
-    };
-    fetchActions();
-  }, [currentUser]);
-
-  const toggleAction = (id) => {
-    let newActions;
-    if (activeActions.includes(id)) newActions = activeActions.filter((a) => a !== id);
-    else newActions = [...activeActions, id];
-
-    setActiveActions(newActions);
-    localStorage.setItem("hiosQuickActions", JSON.stringify(newActions));
-
-    if (currentUser) {
-      const docRef = doc(db, "users", currentUser.uid);
-      setDoc(docRef, { quickActions: newActions }, { merge: true });
-    }
-  };
-
-  const visiblePages = APP_PAGES.filter((page) => activeActions.includes(page.id));
+  const { offers, loading, error } = useOffers();
 
   return (
-    <>
-      <Card className={`${className} h-100 border-0`} bodyClass="p-0 h-100 border-0 d-flex flex-column">
-        <div style={{ padding: "16px", position: "relative", zIndex: 2, display: "flex", flexDirection: "column", height: "100%" }}>
-          <span style={{ fontSize: "1.2rem", fontWeight: "300", color: "var(--onBackground)", letterSpacing: "-0.5px", textTransform: "lowercase", marginBottom: "16px", textAlign: "left" }}>
-            quick actions
-          </span>
+    <WidgetCard
+      title="offers"
+      badge={offers.length > 0 ? `${offers.length} available` : null}
+      className={className}
+    >
+      {offers.length === 0 ? (
+        <InfoBubble icon="local_activity" className="full m-0 mb-2">
+          {loading
+            ? "loading offers..."
+            : error
+            ? "offers couldn't be loaded."
+            : "no offers to redeem right now."}
+        </InfoBubble>
+      ) : (
+        <div className="mb-2">
+          <JoinedList>
+            {offers.slice(0, 3).map((offer) => (
+              <InfoBubble key={offer.id} icon="local_activity" title={offer.title}>
+                {offer.points !== null && `${offer.points} points · `}
+                expires: {offer.expiryInfo}
+              </InfoBubble>
+            ))}
+          </JoinedList>
+        </div>
+      )}
+      <ActionButton onClick={() => navigate("/hirewards")}>
+        view and redeem
+      </ActionButton>
+    </WidgetCard>
+  );
+}
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px", flexGrow: 1 }}>
-            {visiblePages.length === 0 && !isEditing ? (
-              <p className="small mb-0" style={{ gridColumn: "span 2", color: "var(--onBackground)", opacity: 0.6 }}>no shortcuts selected.</p>
-            ) : (
-              visiblePages.map((page) => (
-                <button
-                  key={page.id}
-                  className={`metro-tile-btn ${isEditing ? "opacity-50" : ""}`}
-                  onClick={() => !isEditing && navigate(page.path)}
-                  style={{
-                    backgroundColor: "color-mix(in srgb, var(--surface) 35%, transparent)",
-                    border: "none",
-                    color: "var(--onBackground)",
-                    padding: "20px 8px",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "8px",
-                    cursor: isEditing ? "default" : "pointer"
-                  }}
+// =========================================
+// 6. MY USUAL WIDGET
+// =========================================
+export function UsualWidget({ className = "" }) {
+  const navigate = useNavigate();
+  const { usual, loading, error } = useUsualOrder();
+
+  // Fills the basket only; the order is still checked and sent by the user
+  const addToBasket = () => {
+    localStorage.setItem("hicafe_cart", JSON.stringify(usual.items));
+    navigate("/restaurant/hicafe", { state: { initialTab: "order" } });
+  };
+
+  return (
+    <WidgetCard
+      title="my usual"
+      badge={usual ? `ordered ${usual.times}×` : null}
+      className={className}
+    >
+      {!usual ? (
+        <InfoBubble icon="local_cafe" className="full m-0 mb-2">
+          {loading
+            ? "finding your usual..."
+            : error
+            ? "your orders couldn't be loaded."
+            : "your most frequent hicafe™ order will appear here."}
+        </InfoBubble>
+      ) : (
+        <>
+          <div className="mb-2">
+            <JoinedList>
+              {usual.items.map((line) => (
+                <InfoBubble
+                  key={line.lineKey}
+                  icon={line.isDrink ? "local_cafe" : "restaurant"}
+                  title={`${line.qty}× ${line.name}`}
                 >
-                  <i className="material-symbols-rounded" style={{ fontSize: "32px", fontWeight: "200" }}>{page.icon}</i>
-                  <span style={{ fontSize: "13px", fontWeight: "600", textTransform: "lowercase" }}>{page.label}</span>
-                </button>
-              ))
-            )}
-
-            {isEditing && (
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="metro-tile-btn"
-                style={{
-                  gridColumn: "span 2",
-                  backgroundColor: "transparent",
-                  border: "1px dashed var(--onBackground)",
-                  color: "var(--onBackground)",
-                  padding: "12px",
-                  marginTop: "8px",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px"
-                }}
-              >
-                <i className="material-symbols-rounded" style={{ fontSize: "20px", fontWeight: "300" }}>edit</i>
-                <span style={{ fontSize: "14px", fontWeight: "400", textTransform: "lowercase" }}>edit shortcuts</span>
-              </button>
-            )}
+                  {line.variantLabel}
+                </InfoBubble>
+              ))}
+            </JoinedList>
           </div>
-        </div>
-      </Card>
-
-      <Modal isOpen={isModalOpen} title="select shortcuts" appName="quick actions">
-        <p className="text-start mb-3" style={{ textTransform: "lowercase" }}>
-          choose which pages appear in your quick actions widget.
-        </p>
-        <div className="d-flex flex-column" style={{ maxHeight: "300px", overflowY: "auto", border: "1px solid var(--outline)" }}>
-          {APP_PAGES.map((page) => (
-            <Switch
-              key={page.id}
-              label={page.label}
-              checked={activeActions.includes(page.id)}
-              onChange={() => toggleAction(page.id)}
-              className="joinMiddle"
-              style={{ borderRadius: "0" }}
-            />
-          ))}
-        </div>
-        <div className="mt-4">
-          <button
-            type="button"
-            className="button"
-            style={{ width: "100%", margin: 0, backgroundColor: "var(--primary)", color: "var(--onPrimary)", border: "none", borderRadius: "0" }}
-            onClick={() => setIsModalOpen(false)}
-          >
-            done
-          </button>
-        </div>
-      </Modal>
-    </>
+          <p className="small opacity-75 mb-2">this replaces your current basket.</p>
+        </>
+      )}
+      <ActionButton
+        onClick={usual ? addToBasket : () => navigate("/restaurant/hicafe")}
+      >
+        {usual ? "add to basket" : "browse the menu"}
+      </ActionButton>
+    </WidgetCard>
   );
 }

@@ -3,15 +3,16 @@ import { TextInput, Dropdown, MenuActionBtn, InfoBubble } from "../../../compone
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../../../src/firebase";
 import { useAuth } from "../../../src/AuthContext";
+import { useDraft } from "../../../src/hooks/useDraft";
 
 export default function BaristaOrder() {
   const { currentUser } = useAuth();
-  const [status, setStatus] = useState("idle");
+  const [status, setStatus] = useDraft("cafefiesta.status", "idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useDraft("cafefiesta.step", 1);
   const isSubmitting = useRef(false);
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useDraft("cafefiesta.formData", {
     branch: "", orderName: currentUser?.displayName || "", tableNumber: "",
     hotDrink: "", coldDrink: "", foodItem: "", sizePrefs: "",
     hasAllergens: "", allergenDetails: "", notes: "",

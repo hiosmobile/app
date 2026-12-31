@@ -1,6 +1,6 @@
 import React, { useContext, useState } from "react";
 import {
-  PageHeader,
+  Pivot,
   InfoBubble,
   Card,
   Switch,
@@ -8,6 +8,7 @@ import {
   Row,
   Col,
   MenuActionBtn,
+  RangeSlider
 } from "../../../components/HiMaterial";
 import ThemeCarousel from "../../../components/ThemeCarousel";
 import { ThemeContext } from "../../../components/ThemeContext";
@@ -41,6 +42,12 @@ export default function Appearance() {
     setAcrylicEnabled,
     glassTint,
     setGlassTint,
+    glassTransparency,
+    setGlassTransparency,
+    glassBlur,
+    setGlassBlur,
+    glassGrain,
+    setGlassGrain,
     autoColor,
     setAutoColor,
     wallpaperTheme,
@@ -54,8 +61,17 @@ export default function Appearance() {
   const [activeMainTab, setActiveMainTab] = useState("themes");
 
   const mainTabs = [
-    { id: "themes", label: "themes" },
-    { id: "advanced", label: "advanced" },
+    {
+      id: "themes",
+      label: "themes",
+      description: "pick a theme for hiosmobile from our collections below.",
+    },
+    {
+      id: "advanced",
+      label: "advanced",
+      description:
+        "further customise the look and feel of hiosmobile to your taste below.",
+    },
   ];
 
   const effectiveAuto = backgroundEnabled ? autoColor : false;
@@ -120,30 +136,14 @@ export default function Appearance() {
 
   return (
     <main className="container mt-4 mb-5">
-      <Card className="mt-1 joinTop metro-anim-list-item delay-1" bodyClass="p-2">
-        <div className="sub-nav-pills-header">
-          {mainTabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={`sub-header-tab ripple-button ${activeMainTab === tab.id ? "active" : ""}`}
-              onClick={() => setActiveMainTab(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </Card>
-
-      <div className="tab-content">
+      <Pivot
+        tabs={mainTabs}
+        value={activeMainTab}
+        onChange={setActiveMainTab}
+        className="mt-1 joinTop metro-anim-list-item delay-1"
+      >
         {activeMainTab === "themes" && (
           <div className="fade show active">
-            <PageHeader
-              title="themes"
-              subtitle="pick a theme for hiosmobile from our collections below."
-              className="joinMiddle pb-3 metro-anim-list-item delay-2"
-            />
-
             <Row className="mb-1 g-1">
               <Col size={12} md={6}>
                 <ThemeCarousel
@@ -207,12 +207,6 @@ export default function Appearance() {
 
         {activeMainTab === "advanced" && (
           <div className="fade show active">
-            <PageHeader
-              title="advanced"
-              subtitle="further customise the look and feel of hiosmobile to your taste below."
-              className="joinMiddle pb-3 metro-anim-list-item delay-2"
-            />
-
             <Row className="g-1">
               <Col size={12} md={6}>
                 <Card className="joinMiddle metro-anim-list-item delay-3" title="wallpaper time-of-day">
@@ -250,6 +244,36 @@ export default function Appearance() {
                       disabled={!backgroundEnabled || !acrylicEnabled}
                       className="joinMiddle"
                     />
+                    {backgroundEnabled && acrylicEnabled && (
+                      <>
+                        <div className="joinMiddle p-3">
+                          <RangeSlider
+                            label="transparency"
+                            unit="%"
+                            min={10}
+                            max={80}
+                            step={5}
+                            value={glassTransparency}
+                            onChange={setGlassTransparency}
+                          />
+                          <RangeSlider
+                            label="blur"
+                            unit="px"
+                            min={0}
+                            max={50}
+                            step={2}
+                            value={glassBlur}
+                            onChange={setGlassBlur}
+                          />
+                        </div>
+                        <Switch
+                          label="frosted grain"
+                          checked={glassGrain}
+                          onChange={setGlassGrain}
+                          className="joinMiddle"
+                        />
+                      </>
+                    )}
                     <InfoBubble
                       icon="blur_on"
                       title="turn glass on or off, or tint it with your palette."
@@ -307,7 +331,7 @@ export default function Appearance() {
             </Row>
           </div>
         )}
-      </div>
+      </Pivot>
     </main>
   );
 }

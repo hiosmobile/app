@@ -1,11 +1,14 @@
 // src/components/forms/restaurant/MyActivity.jsx
+import { showMessage } from "../../MessageDialog";
 import React, { useState, useEffect } from "react";
+import "./myActivity.css";
 import { createPortal } from "react-dom";
 import { collection, query, where, getDocs, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "../../../src/firebase";
 import { useAuth } from "../../../src/AuthContext";
 import {
   Card,
+  ProgressDots,
   Row,
   Col,
   RippleButton,
@@ -15,13 +18,132 @@ import {
   Dropdown
 } from "../../../components/HiMaterial";
 
-export default function MyActivity({ targetCollection }) {
+const PAST_PAGE = 3;
+
+// Table bookings are saved as branch, partySize and notes; older records and
+// other forms use the second set of names, so both are read
+const branchOf = (item) => item.branch || item.restaurant || item.location || "";
+const guestsOf = (item) => item.peopleCount ?? item.partySize;
+const notesOf = (item) =>
+  item.additionalNotes || (item.notes !== "None" ? item.notes : "") || "";
+
+const localDay = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
+    date.getDate()
+  ).padStart(2, "0")}`;
+
+// The day a record belongs to. Orders have no date of their own.
+const dayOf = (item) =>
+  item.endDate ||
+  item.dateBooked ||
+  item.date ||
+  (item.createdAt?.toDate ? localDay(item.createdAt.toDate()) : "");
+
+const niceDay = (value) => {
+  const [y, m, d] = String(value || "").split("-").map(Number);
+  if (!y || !m || !d) return value || "";
+  return new Date(y, m - 1, d)
+    .toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+    .toLowerCase();
+};
+
+const NOUNS = {
+  restaurant_bookings: "bookings",
+  restaurant_orders: "orders",
+  breakfast_checkin: "breakfast check-ins",
+  hotel_bookings: "stays",
+  hotel_checkin: "hotel check-ins",
+  hotel_checkout: "hotel check-outs",
+};
+
+// The title, one line summary and full details for a record
+function describe(item, type) {
+  const time = item.timeBooked || item.time;
+  const when = [niceDay(item.dateBooked || item.date || dayOf(item)), time]
+    .filter(Boolean)
+    .join(", ");
+  const branch = branchOf(item);
+  const notes = ["notes", notesOf(item)];
+
+  if (type === "restaurant_bookings") {
+    const guests = guestsOf(item);
+    return {
+      icon: "table_restaurant",
+      title: `table at ${branch || "the highland cafe"}`,
+      summary: [when, guests && `${guests} ${Number(guests) === 1 ? "person" : "people"}`],
+      details: [notes],
+    };
+  }
+  if (type === "restaurant_orders") {
+    return {
+      icon: "room_service",
+      title: `order${branch ? ` at ${branch}` : ""}`,
+      summary: [
+        niceDay(dayOf(item)),
+        typeof item.totalPrice === "number" && `£${item.totalPrice.toFixed(2)}`,
+      ],
+      details: [
+        ["table", item.tableNumber],
+        ["menu", item.menu],
+        ["food", item.foodItems !== "None" && item.foodItems],
+        ["drinks", item.drinkItems !== "None" && item.drinkItems],
+        notes,
+      ],
+    };
+  }
+  if (type === "breakfast_checkin") {
+    return {
+      icon: "free_breakfast",
+      title: "breakfast",
+      summary: [when, item.roomNumber && `room ${item.roomNumber}`],
+      details: [
+        [
+          "choices",
+          Array.isArray(item.breakfastType)
+            ? item.breakfastType.join(", ")
+            : item.breakfastType,
+        ],
+        notes,
+      ],
+    };
+  }
+  if (type === "hotel_bookings") {
+    return {
+      icon: "bed",
+      title: `web&b ${branch}`,
+      summary: [
+        `${niceDay(item.startDate)} to ${niceDay(item.endDate)}`,
+        item.nights && `${item.nights} nights`,
+      ],
+      details: [
+        ["room", item.roomType],
+        ["guests", `${item.adults ?? 0} adults, ${item.children ?? 0} children`],
+        notes,
+      ],
+    };
+  }
+  const checkin = type === "hotel_checkin";
+  return {
+    icon: checkin ? "how_to_reg" : "logout",
+    title: `web&b ${branch}`,
+    summary: [checkin ? "check-in" : "check-out", when],
+    details: [
+      checkin ? ["guest", item.lastName] : ["room", item.roomNumber],
+      notes,
+    ],
+  };
+}
+
+export default function MyActivity({ targetCollection, onReorder }) {
   const { currentUser } = useAuth();
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [editingItem, setEditingItem] = useState(null);
   const [cancelingItem, setCancelingItem] = useState(null);
+  const [openId, setOpenId] = useState(null);
+  const [showPast, setShowPast] = useState(false);
+  const [pastShown, setPastShown] = useState(PAST_PAGE);
 
   const [editForm, setEditForm] = useState({
     dateBooked: "",
@@ -117,7 +239,7 @@ export default function MyActivity({ targetCollection }) {
       setActivities((prev) => prev.filter((a) => a.id !== cancelingItem.id));
       setCancelingItem(null);
     } catch {
-      alert("Could not cancel item. Please check your connection.");
+      showMessage("Could not cancel item. Please check your connection.");
       setCancelingItem(null);
     }
   };
@@ -139,9 +261,13 @@ export default function MyActivity({ targetCollection }) {
       let payload = {};
 
       if (targetCollection === "restaurant_bookings") {
+        // Both sets of names, so every screen shows the change
         payload = {
+          date: editForm.dateBooked,
           dateBooked: editForm.dateBooked,
+          time: editForm.timeBooked,
           timeBooked: editForm.timeBooked,
+          partySize: Number(editForm.peopleCount),
           peopleCount: Number(editForm.peopleCount)
         };
       } else if (targetCollection === "restaurant_orders") {
@@ -195,7 +321,7 @@ export default function MyActivity({ targetCollection }) {
       setEditingItem(null);
       fetchMyActivity();
     } catch {
-      alert("Could not update details.");
+      showMessage("Could not update details.");
     }
   };
 
@@ -203,7 +329,7 @@ export default function MyActivity({ targetCollection }) {
     setEditForm({
       dateBooked: item.dateBooked || item.date || "",
       timeBooked: item.timeBooked || item.time || "",
-      peopleCount: item.peopleCount || "",
+      peopleCount: guestsOf(item) || "",
       menu: item.menu || "",
       foodItems: item.foodItems || "",
       drinkItems: item.drinkItems || "",
@@ -228,17 +354,11 @@ export default function MyActivity({ targetCollection }) {
   };
 
   if (loading) {
-    return <p className="opacity-75 text-center mt-3">Loading your activity...</p>;
+    return <ProgressDots label="Loading your activity" />;
   }
 
   if (activities.length === 0) {
-    let emptyNoun = "records";
-    if (targetCollection === "restaurant_bookings") emptyNoun = "bookings";
-    if (targetCollection === "restaurant_orders") emptyNoun = "orders";
-    if (targetCollection === "breakfast_checkin") emptyNoun = "breakfast check-ins";
-    if (targetCollection === "hotel_bookings") emptyNoun = "stays";
-    if (targetCollection === "hotel_checkin") emptyNoun = "hotel check-ins";
-    if (targetCollection === "hotel_checkout") emptyNoun = "hotel check-outs";
+    const emptyNoun = NOUNS[targetCollection] || "records";
 
     return (
       <Card
@@ -251,240 +371,148 @@ export default function MyActivity({ targetCollection }) {
     );
   }
 
+  const todayKey = localDay(new Date());
+  const isOver = (item) =>
+    item.status === "completed" ||
+    item.status === "denied" ||
+    (dayOf(item) !== "" && dayOf(item) < todayKey);
+
+  // Soonest first for what's coming, newest first for what's been
+  const byDay = (a, b) => dayOf(a).localeCompare(dayOf(b));
+  const current = activities.filter((item) => !isOver(item)).sort(byDay);
+  const past = activities.filter(isOver).sort((a, b) => byDay(b, a));
+  const noun = NOUNS[targetCollection] || "records";
+
+  const renderRecord = (item) => {
+    const { icon, title, summary, details } = describe(item, targetCollection);
+    const open = openId === item.id;
+    const status = item.status || "pending";
+    const canChange =
+      !isOver(item) &&
+      status === "pending" &&
+      (targetCollection === "hotel_bookings" ||
+        !isPastBooking(item.dateBooked || item.date, item.timeBooked || item.time));
+    const canReorder =
+      onReorder && Array.isArray(item.items) && item.items.length > 0;
+    const rows = details.filter(([, value]) => value);
+
+    return (
+      <li key={item.id}>
+        <button
+          type="button"
+          className="hios-history-row"
+          aria-expanded={open}
+          onClick={() => setOpenId(open ? null : item.id)}
+        >
+          <span className="material-symbols-rounded" aria-hidden="true">
+            {icon}
+          </span>
+          <span className="hios-history-main">
+            <strong>{title}</strong>
+            <span>{summary.filter(Boolean).join(" · ")}</span>
+          </span>
+          <span className={`hios-history-status is-${status}`}>{status}</span>
+        </button>
+
+        {open && (
+          <div className="hios-history-details">
+            <dl>
+              {rows.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {canChange && (
+              <div className="hios-history-actions">
+                <RippleButton
+                  type="button"
+                  className="metro-list-btn"
+                  onClick={() => setCancelingItem(item)}
+                >
+                  <span className="button-text">cancel</span>
+                </RippleButton>
+                <RippleButton
+                  type="button"
+                  className="metro-list-btn"
+                  onClick={() => openEditModal(item)}
+                >
+                  <span className="button-text">edit</span>
+                </RippleButton>
+              </div>
+            )}
+
+            {canReorder && (
+              <div className="hios-history-actions mt-1">
+                <RippleButton
+                  type="button"
+                  className="metro-list-btn"
+                  onClick={() => onReorder(item.items)}
+                >
+                  <span className="button-text">order again</span>
+                </RippleButton>
+              </div>
+            )}
+
+            {!canChange && !canReorder && rows.length === 0 && (
+              <p className="mb-0 small opacity-75">Nothing more to show.</p>
+            )}
+          </div>
+        )}
+      </li>
+    );
+  };
+
   return (
     <div className="d-flex flex-column m-0 p-0">
-      {activities.map((item, index) => {
-        const isBooking = targetCollection === "restaurant_bookings";
-        const isOrder = targetCollection === "restaurant_orders";
-        const isBreakfast = targetCollection === "breakfast_checkin";
-        const isHotel = targetCollection === "hotel_bookings";
-        const isCheckin = targetCollection === "hotel_checkin";
-        const isCheckout = targetCollection === "hotel_checkout";
+      <Card
+        title={`your ${noun}`}
+        className="rightColJoinTop joinBottomRight-mobile text-start m-0 metro-anim-list-item delay-2"
+        bodyClass="p-3"
+      >
+        {current.length > 0 ? (
+          <ul className="hios-history">{current.map(renderRecord)}</ul>
+        ) : (
+          <p className="mb-0 opacity-75">Nothing coming up.</p>
+        )}
 
-        const isPast = isHotel
-          ? new Date(item.endDate) < new Date()
-          : isBooking || isBreakfast || isCheckin || isCheckout
-          ? isPastBooking(item.dateBooked || item.date, item.timeBooked || item.time)
-          : false;
-
-        const isFirst = index === 0;
-        const isLast = index === activities.length - 1;
-
-        let joinClass = "joinMiddle";
-        if (isFirst && isLast) {
-          joinClass = "rightColJoinTop joinBottomRight-mobile";
-        } else if (isFirst) {
-          joinClass = "rightColJoinTop";
-        } else if (isLast) {
-          joinClass = "joinBottomRight";
-        }
-
-        const delayNum = Math.min(index + 2, 10);
-        const cardClass = `${joinClass} metro-anim-list-item delay-${delayNum}`;
-
-        let icon = "room_service";
-        let title = "kitchen order";
-        let subtitle = item.restaurant || "the highland cafe";
-        if (isBooking) {
-          icon = "table_restaurant";
-          title = `table at ${item.restaurant || "the highland cafe"}`;
-          subtitle = "reservation";
-        } else if (isBreakfast) {
-          icon = "free_breakfast";
-          title = "breakfast check-in";
-          subtitle = `room ${item.roomNumber || "unknown"}`;
-        } else if (isHotel) {
-          icon = "bed";
-          title = `web&b ${item.location || ""}`;
-          subtitle = "hotel reservation";
-        } else if (isCheckin) {
-          icon = "how_to_reg";
-          title = `web&b ${item.location || ""}`;
-          subtitle = "check-in";
-        } else if (isCheckout) {
-          icon = "logout";
-          title = `web&b ${item.location || ""}`;
-          subtitle = "check-out";
-        }
-
-        const isPending = item.status === "pending" || !item.status;
-
-        return (
-          <Card key={item.id} className={cardClass} bodyClass="p-3 text-start">
-            <div className="d-flex justify-content-between align-items-start mb-2">
-              <div>
-                <h2 className="blue-h3 m-0" style={{ fontSize: "1.35rem" }}>
-                  {title}
-                </h2>
-                <p className="mb-0 opacity-75 small">{subtitle}</p>
-              </div>
-              <span
-                className="badge px-3 py-2 rounded-pill fw-semibold"
-                style={{
-                  backgroundColor: isPending
-                    ? "var(--secondaryContainer)"
-                    : "var(--tertiaryContainer)",
-                  color: isPending
-                    ? "var(--onSecondaryContainer)"
-                    : "var(--onTertiaryContainer)",
-                  fontSize: "0.82rem",
-                  textTransform: "lowercase"
-                }}
-              >
-                {item.status || "pending"}
-                {isOrder && typeof item.totalPrice === "number"
-                  ? ` · £${item.totalPrice.toFixed(2)}`
-                  : ""}
+        {past.length > 0 && (
+          <>
+            <button
+              type="button"
+              className="hios-history-toggle"
+              aria-expanded={showPast}
+              onClick={() => {
+                setShowPast(!showPast);
+                setPastShown(PAST_PAGE);
+              }}
+            >
+              <span>past {noun} ({past.length})</span>
+              <span className="material-symbols-rounded" aria-hidden="true">
+                {showPast ? "expand_less" : "expand_more"}
               </span>
-            </div>
-
-            <div className="mt-2">
-              {(isBooking || isBreakfast) && (
-                <Row className="g-1 mb-1">
-                  <Col size={6}>
-                    <InfoBubble icon="schedule" title="timing" className="joinLeft h-100 m-0">
-                      {item.dateBooked || item.date} at {item.timeBooked || item.time}
-                    </InfoBubble>
-                  </Col>
-                  <Col size={6}>
-                    <InfoBubble
-                      icon={icon}
-                      title={isBooking ? "guests" : "details"}
-                      className="joinRight h-100 m-0"
-                    >
-                      {isBooking
-                        ? `${item.peopleCount} ${item.peopleCount === 1 ? "person" : "people"}`
-                        : Array.isArray(item.breakfastType)
-                        ? item.breakfastType.join(", ")
-                        : item.breakfastType}
-                    </InfoBubble>
-                  </Col>
-                </Row>
-              )}
-
-              {isHotel && (
-                <Row className="g-1 mb-1">
-                  <Col size={6}>
-                    <InfoBubble icon="calendar_today" title="stay" className="joinLeft h-100 m-0">
-                      {item.startDate} to {item.endDate} ({item.nights} nights)
-                    </InfoBubble>
-                  </Col>
-                  <Col size={6}>
-                    <InfoBubble icon="group" title="room & guests" className="joinRight h-100 m-0">
-                      {item.adults} adults, {item.children} children · {item.roomType}
-                    </InfoBubble>
-                  </Col>
-                </Row>
-              )}
-
-              {(isCheckin || isCheckout) && (
-                <Row className="g-1 mb-1">
-                  <Col size={6}>
-                    <InfoBubble
-                      icon="schedule"
-                      title={isCheckin ? "arrival" : "departure"}
-                      className="joinLeft h-100 m-0"
-                    >
-                      {item.date} at {item.time}
-                    </InfoBubble>
-                  </Col>
-                  <Col size={6}>
-                    <InfoBubble
-                      icon={isCheckin ? "badge" : "meeting_room"}
-                      title={isCheckin ? "guest" : "room"}
-                      className="joinRight h-100 m-0"
-                    >
-                      {isCheckin ? item.lastName : `room ${item.roomNumber}`}
-                    </InfoBubble>
-                  </Col>
-                </Row>
-              )}
-
-              {isOrder && (
-                <>
-                  <Row className="g-1 mb-1">
-                    <Col size={6}>
-                      <InfoBubble icon="table_restaurant" title="table" className="joinLeft h-100 m-0">
-                        table {item.tableNumber}
-                      </InfoBubble>
-                    </Col>
-                    <Col size={6}>
-                      <InfoBubble icon="restaurant_menu" title="menu" className="joinRight h-100 m-0">
-                        {item.menu}
-                      </InfoBubble>
-                    </Col>
-                  </Row>
-                  {(item.foodItems || item.drinkItems) && (
-                    <InfoBubble icon="room_service" title="order items" className="full m-0 mb-1 text-start">
-                      {item.foodItems && item.foodItems !== "None" && (
-                        <div className="mb-1" style={{ fontSize: "0.88rem" }}>
-                          <strong>food:</strong> {item.foodItems}
-                        </div>
-                      )}
-                      {item.drinkItems && item.drinkItems !== "None" && (
-                        <div style={{ fontSize: "0.88rem" }}>
-                          <strong>drinks:</strong> {item.drinkItems}
-                        </div>
-                      )}
-                    </InfoBubble>
-                  )}
-                </>
-              )}
-
-              {item.additionalNotes && (
-                <InfoBubble icon="info" title="notes & details" className="full m-0 mb-1 text-start">
-                  <div style={{ fontSize: "0.88rem" }}>{item.additionalNotes}</div>
-                </InfoBubble>
-              )}
-
-              {!isPast && isPending ? (
-                <Row className="g-1 mt-1">
-                  <Col size={6}>
-                    <RippleButton
-                      type="button"
-                      className="metro-list-btn m-0 joinLeft justify-content-center"
-                      style={{
-                        height: "44px",
-                        backgroundColor: "color-mix(in srgb, var(--errorContainer) 70%, transparent)",
-                        color: "var(--onErrorContainer)"
-                      }}
-                      onClick={() => setCancelingItem(item)}
-                    >
-                      <span className="material-symbols-rounded" style={{ fontSize: "20px" }}>
-                        cancel
-                      </span>
-                      <span className="button-text" style={{ fontSize: "0.95rem" }}>
-                        cancel
-                      </span>
-                    </RippleButton>
-                  </Col>
-                  <Col size={6}>
-                    <RippleButton
-                      type="button"
-                      className="metro-list-btn m-0 joinRight justify-content-center"
-                      style={{ height: "44px" }}
-                      onClick={() => openEditModal(item)}
-                    >
-                      <span className="material-symbols-rounded" style={{ fontSize: "20px" }}>
-                        edit
-                      </span>
-                      <span className="button-text" style={{ fontSize: "0.95rem" }}>
-                        edit details
-                      </span>
-                    </RippleButton>
-                  </Col>
-                </Row>
-              ) : (
-                <p className="text-end mb-0 mt-2 opacity-50 small">
-                  {item.status && item.status !== "pending"
-                    ? "this item is being processed and cannot be altered."
-                    : "this record has passed."}
-                </p>
-              )}
-            </div>
-          </Card>
-        );
-      })}
+            </button>
+            {showPast && (
+              <>
+                <ul className="hios-history">
+                  {past.slice(0, pastShown).map(renderRecord)}
+                </ul>
+                {past.length > pastShown && (
+                  <button
+                    type="button"
+                    className="hios-history-toggle"
+                    onClick={() => setPastShown(pastShown + 5)}
+                  >
+                    show more
+                  </button>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </Card>
 
       {typeof document !== "undefined" &&
         createPortal(

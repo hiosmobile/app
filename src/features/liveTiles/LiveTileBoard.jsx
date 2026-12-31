@@ -1,21 +1,57 @@
 // src/features/liveTiles/LiveTileBoard.jsx
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   BREAKPOINT_COLS,
   TILE_SIZE_PRESETS,
+  compactRows,
   findFirstOpenSlot,
   getBreakpointForWidth,
+  getSizeIndex,
   projectTilesForCols,
   resolveCollisions,
+  sizeForTile,
 } from "./tileRegistry";
 import MetroLiveTile from "./MetroLiveTiles";
 import "./liveTiles.css";
 
 const GAP = 4;
+const LONG_PRESS_MS = 450;
+
+// Height of the page title boxes (PageHeader), so the full width greeting
+// matches them: padding and description, plus the title's line
+function headerHeight() {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const title = Math.min(2.75 * rem, Math.max(2 * rem, window.innerWidth * 0.08));
+  return Math.round(4.25 * rem + 1.15 * title);
+}
+
+const TILE_NAMES = {
+  greeting: "Greeting",
+  weather: "Weather",
+  calendar: "Calendar",
+  pointsBalance: "Points balance",
+  rewardsCode: "Member pass",
+  pinVisit: "HiCafe visit",
+  pinBarista: "Barista",
+  pinProfile: "Profile",
+  pinEat: "Eat",
+  pinStay: "Stay",
+  pinRewards: "Rewards",
+  pinHelp: "Help",
+  offers: "Offers",
+  myUsual: "My usual",
+};
 
 export default function LiveTileBoard({
   layouts,
   editMode,
+  tileOpacity = 70,
   currentUser,
   userProfile,
   canAddMore,
@@ -23,13 +59,20 @@ export default function LiveTileBoard({
   onUpdateTiles,
   onRemoveTile,
   onOpenAddModal,
+  onStartEdit,
+  onEndEdit,
 }) {
   const gridRef = useRef(null);
+  const pressRef = useRef(null);
+  const suppressClickRef = useRef(false);
+  const downOnGridRef = useRef(false);
+  const positionsRef = useRef({ cellSize: 0, tiles: new Map() });
+  const dropRef = useRef(null);
   const [gridWidth, setGridWidth] = useState(
     typeof window !== "undefined" ? window.innerWidth : 960
   );
-  const [activeInteraction, setActiveInteraction] = useState(null);
-  const [openSizeMenuId, setOpenSizeMenuId] = useState(null);
+  const [drag, setDrag] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
 
   useEffect(() => {
     const el = gridRef.current;
@@ -48,188 +91,214 @@ export default function LiveTileBoard({
 
   useEffect(() => {
     if (!editMode) {
-      setOpenSizeMenuId(null);
-      setActiveInteraction(null);
+      setSelectedId(null);
+      setDrag(null);
+      return;
     }
-  }, [editMode]);
+    const onKey = (e) => {
+      if (e.key === "Escape") onEndEdit?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editMode, onEndEdit]);
+
+  useEffect(() => () => clearTimeout(pressRef.current?.timer), []);
 
   const breakpoint = getBreakpointForWidth(gridWidth);
   const cols = BREAKPOINT_COLS[breakpoint];
-  const rawCell = (gridWidth - GAP * (cols - 1)) / cols;
-  const cellSize = Math.round(Math.max(108, Math.min(156, rawCell)));
-
-  const activeTiles = layouts?.[breakpoint] || [];
+  const cellSize = (gridWidth - GAP * (cols - 1)) / cols;
+  const activeTiles = layouts?.[breakpoint];
 
   const displayTiles = useMemo(
-    () => projectTilesForCols(activeTiles, cols),
+    () => compactRows(projectTilesForCols(activeTiles || [], cols)),
     [activeTiles, cols]
   );
 
-  const maxRow = useMemo(() => {
-    const fromTiles = displayTiles.reduce((m, t) => Math.max(m, t.y + t.h), 0);
-    const fromPreview = activeInteraction
-      ? activeInteraction.y + activeInteraction.h
-      : 0;
-    return Math.max(fromTiles, fromPreview);
-  }, [displayTiles, activeInteraction]);
+  const rows = displayTiles.reduce((m, t) => Math.max(m, t.y + t.h), 0);
+  const visibleRows = Math.max(
+    1,
+    editMode ? rows + 2 : rows,
+    drag ? drag.y + drag.h : 0
+  );
 
-  const visibleRows = editMode ? Math.max(4, maxRow + 2) : Math.max(1, maxRow);
+  // Every row is a square cell, apart from the one holding the wide greeting
+  const greeting = displayTiles.find(
+    (t) => t.id === "greeting" && t.w >= 3 && t.h === 1
+  );
+  const greetingHeight = greeting ? headerHeight() : 0;
+  const rowHeight = (row) => (row === greeting?.y ? greetingHeight : cellSize);
+  const rowTop = (row) => {
+    let top = 0;
+    for (let i = 0; i < row; i += 1) top += rowHeight(i) + GAP;
+    return top;
+  };
 
-  const pinSlot = useMemo(() => {
-    if (!editMode || !canAddMore) return null;
-    return findFirstOpenSlot(displayTiles, 1, 1, cols);
-  }, [editMode, canAddMore, displayTiles, cols]);
+  // Glide tiles to their new places instead of letting them jump
+  useLayoutEffect(() => {
+    if (drag || !gridRef.current) return;
+    const last = positionsRef.current;
+    const sameGrid = last.cellSize === cellSize;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const tiles = new Map();
+
+    gridRef.current.querySelectorAll("[data-tile-id]").forEach((el) => {
+      const id = el.dataset.tileId;
+      // offsetLeft/Top ignore transforms, so they give the true grid slot
+      const next = { x: el.offsetLeft, y: el.offsetTop };
+      tiles.set(id, next);
+
+      const prev = last.tiles.get(id);
+      if (!prev || !sameGrid || reduced || !el.animate) return;
+      // A dropped tile starts from where it was let go
+      const drop = dropRef.current?.id === id ? dropRef.current : null;
+      const dx = prev.x - next.x + (drop?.dx || 0);
+      const dy = prev.y - next.y + (drop?.dy || 0);
+      if (!dx && !dy) return;
+      el.animate(
+        [{ translate: `${dx}px ${dy}px` }, { translate: "0px 0px" }],
+        { duration: 280, easing: "cubic-bezier(0.1, 0.9, 0.2, 1)" }
+      );
+    });
+
+    dropRef.current = null;
+    positionsRef.current = { cellSize, tiles };
+  });
+
+  const pinSlot =
+    editMode && canAddMore
+      ? findFirstOpenSlot(displayTiles, 1, 1, cols)
+      : null;
 
   const commitChange = (tileId, nextRect) => {
+    const current = displayTiles.find((t) => t.id === tileId);
+    const movingDown = nextRect.y > current.y;
     const nextList = displayTiles.map((t) =>
       t.id === tileId ? { ...t, ...nextRect } : t
     );
-    const resolved = resolveCollisions(nextList, tileId, cols);
-    onUpdateTiles(resolved, breakpoint);
+    onUpdateTiles(
+      compactRows(resolveCollisions(nextList, tileId, cols, movingDown)),
+      breakpoint
+    );
+  };
+
+  const cycleSize = (tile) => {
+    const next =
+      TILE_SIZE_PRESETS[
+        (getSizeIndex(tile.w, tile.h) + 1) % TILE_SIZE_PRESETS.length
+      ];
+    const { w, h } = sizeForTile(tile.id, next, cols);
+    commitChange(tile.id, { w, h, x: Math.min(tile.x, cols - w) });
+  };
+
+  const endPress = () => {
+    clearTimeout(pressRef.current?.timer);
+    pressRef.current = null;
   };
 
   const startMove = (e, tile) => {
-    if (!editMode) return;
-    if (e.target.closest("button")) return;
-
-    e.preventDefault();
-    setOpenSizeMenuId(null);
-
-    const rect = gridRef.current?.getBoundingClientRect();
-    if (!rect) return;
-
-    const colPitch = (rect.width + GAP) / cols;
-    const rowPitch = cellSize + GAP;
-    const startClientX = e.clientX;
-    const startClientY = e.clientY;
+    const colPitch = cellSize + GAP;
+    const startX = e.clientX;
+    const startY = e.clientY;
     const pointerId = e.pointerId;
+    let x = tile.x;
+    let y = tile.y;
+    let moved = false;
+    let offset = null;
 
-    let currentX = tile.x;
-    let currentY = tile.y;
-    let hasMoved = false;
-
-    const onPointerMove = (moveEvt) => {
-      if (moveEvt.pointerId !== pointerId) return;
-      const dx = moveEvt.clientX - startClientX;
-      const dy = moveEvt.clientY - startClientY;
-
-      if (!hasMoved && Math.hypot(dx, dy) < 5) return;
-      hasMoved = true;
-
-      currentX = Math.max(
+    const onMove = (ev) => {
+      if (ev.pointerId !== pointerId) return;
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) < 6) return;
+      moved = true;
+      x = Math.max(
         0,
         Math.min(cols - tile.w, Math.round(tile.x + dx / colPitch))
       );
-      currentY = Math.max(0, Math.round(tile.y + dy / rowPitch));
-
-      setActiveInteraction({
-        mode: "move",
-        id: tile.id,
-        x: currentX,
-        y: currentY,
-        w: tile.w,
-        h: tile.h,
-        dx,
-        dy,
-      });
+      // The row whose top is nearest to where the tile is being held
+      const top = rowTop(tile.y) + dy;
+      y = 0;
+      while (rowTop(y) + rowHeight(y) / 2 < top) y += 1;
+      offset = { id: tile.id, dx, dy };
+      setDrag({ x, y, w: tile.w, h: tile.h, ...offset });
     };
 
-    const onPointerUp = (upEvt) => {
-      if (upEvt.pointerId !== pointerId) return;
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("pointercancel", onPointerUp);
-      setActiveInteraction(null);
-
-      if (hasMoved && (currentX !== tile.x || currentY !== tile.y)) {
-        commitChange(tile.id, {
-          x: currentX,
-          y: currentY,
-          w: tile.w,
-          h: tile.h,
-        });
+    const onUp = (ev) => {
+      if (ev.pointerId !== pointerId) return;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      dropRef.current = offset;
+      setDrag(null);
+      if (ev.type === "pointerup" && moved && (x !== tile.x || y !== tile.y)) {
+        commitChange(tile.id, { x, y });
       }
     };
 
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("pointercancel", onPointerUp);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   };
 
-  const startResize = (e, tile) => {
-    if (!editMode) return;
-    e.preventDefault();
-    e.stopPropagation();
+  const handlePointerDown = (e, tile) => {
+    if (e.button !== 0 || e.target.closest("button")) return;
+    suppressClickRef.current = false;
 
-    const rect = gridRef.current?.getBoundingClientRect();
-    if (!rect) return;
+    if (editMode) {
+      if (selectedId === tile.id) startMove(e, tile);
+      return;
+    }
 
-    const colPitch = (rect.width + GAP) / cols;
-    const rowPitch = cellSize + GAP;
-    const startClientX = e.clientX;
-    const startClientY = e.clientY;
-    const pointerId = e.pointerId;
-    const maxW = Math.min(4, cols - tile.x);
+    pressRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      timer: setTimeout(() => {
+        suppressClickRef.current = true;
+        setSelectedId(tile.id);
+        onStartEdit?.();
+      }, LONG_PRESS_MS),
+    };
+  };
 
-    let nextW = tile.w;
-    let nextH = tile.h;
-    let hasDragged = false;
+  const handlePointerMove = (e) => {
+    const press = pressRef.current;
+    if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) {
+      endPress();
+    }
+  };
 
-    const onPointerMove = (moveEvt) => {
-      if (moveEvt.pointerId !== pointerId) return;
-      const dx = moveEvt.clientX - startClientX;
-      const dy = moveEvt.clientY - startClientY;
+  const handleClick = (tile) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    if (editMode) setSelectedId(tile.id);
+    else onOpenApp(tile.id);
+  };
 
-      if (!hasDragged && Math.hypot(dx, dy) < 6) return;
-      hasDragged = true;
-      setOpenSizeMenuId(null);
+  const handleKeyDown = (e, tile) => {
+    if (e.target !== e.currentTarget) return;
 
-      nextW = Math.max(1, Math.min(maxW, Math.round(tile.w + dx / colPitch)));
-      nextH = Math.max(1, Math.min(2, Math.round(tile.h + dy / rowPitch)));
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleClick(tile);
+      return;
+    }
 
-      setActiveInteraction({
-        mode: "resize",
-        id: tile.id,
-        x: tile.x,
-        y: tile.y,
-        w: nextW,
-        h: nextH,
-        dx: 0,
-        dy: 0,
+    const step = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    }[e.key];
+
+    if (editMode && selectedId === tile.id && step) {
+      e.preventDefault();
+      commitChange(tile.id, {
+        x: Math.max(0, Math.min(cols - tile.w, tile.x + step[0])),
+        y: Math.max(0, tile.y + step[1]),
       });
-    };
-
-    const onPointerUp = (upEvt) => {
-      if (upEvt.pointerId !== pointerId) return;
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("pointercancel", onPointerUp);
-      setActiveInteraction(null);
-
-      if (hasDragged) {
-        if (nextW !== tile.w || nextH !== tile.h) {
-          commitChange(tile.id, {
-            x: tile.x,
-            y: tile.y,
-            w: nextW,
-            h: nextH,
-          });
-        }
-      } else {
-        setOpenSizeMenuId((curr) => (curr === tile.id ? null : tile.id));
-      }
-    };
-
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("pointercancel", onPointerUp);
-  };
-
-  const applySizePreset = (tile, w, h) => {
-    const safeW = Math.min(w, cols);
-    const safeX = Math.min(tile.x, Math.max(0, cols - safeW));
-    setOpenSizeMenuId(null);
-    commitChange(tile.id, { x: safeX, y: tile.y, w: safeW, h });
+    }
   };
 
   return (
@@ -238,53 +307,49 @@ export default function LiveTileBoard({
       className="hios-live-grid"
       style={{
         gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-        gridTemplateRows: `repeat(${visibleRows}, ${cellSize}px)`,
+        gridTemplateRows: Array.from(
+          { length: visibleRows },
+          (_, row) => `${rowHeight(row)}px`
+        ).join(" "),
+        // Text and icons grow with the tiles on wide screens
+        "--tile-scale": Math.max(1, Math.min(1.45, cellSize / 100)),
+        "--hios-tile-opacity": `${tileOpacity}%`,
+        "--hios-tile-blur": `${Math.round(tileOpacity * 0.3)}px`,
+      }}
+      onPointerDown={(e) => {
+        downOnGridRef.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        // Releasing a long-press can land on the grid as the header grows,
+        // so only a press that also started on empty space ends editing.
+        if (editMode && downOnGridRef.current && e.target === e.currentTarget) {
+          onEndEdit?.();
+        }
       }}
     >
-      {editMode &&
-        Array.from({ length: visibleRows * cols }, (_, idx) => {
-          const r = Math.floor(idx / cols);
-          const c = idx % cols;
-          return (
-            <div
-              key={`slot-${r}-${c}`}
-              className="hios-grid-slot"
-              style={{
-                gridColumn: `${c + 1} / span 1`,
-                gridRow: `${r + 1} / span 1`,
-              }}
-            />
-          );
-        })}
-
-      {activeInteraction && (
+      {drag && (
         <div
           className="hios-drop-preview"
           style={{
-            gridColumn: `${activeInteraction.x + 1} / span ${activeInteraction.w}`,
-            gridRow: `${activeInteraction.y + 1} / span ${activeInteraction.h}`,
+            gridColumn: `${drag.x + 1} / span ${drag.w}`,
+            gridRow: `${drag.y + 1} / span ${drag.h}`,
           }}
-        >
-          <span className="hios-drop-preview-label">
-            {activeInteraction.w}×{activeInteraction.h}
-          </span>
-        </div>
+        />
       )}
 
-      {displayTiles.map((tile) => {
-        const isDragging =
-          activeInteraction?.mode === "move" &&
-          activeInteraction.id === tile.id;
-        const isResizing =
-          activeInteraction?.mode === "resize" &&
-          activeInteraction.id === tile.id;
-        const shownW = isResizing ? activeInteraction.w : tile.w;
-        const shownH = isResizing ? activeInteraction.h : tile.h;
+      {displayTiles.map((tile, index) => {
+        const isDragging = drag?.id === tile.id;
+        const isSelected = editMode && selectedId === tile.id;
+        const isSmall = tile.w === 1 && tile.h === 1;
 
-        const sizeClasses = [
-          shownW === 1 && shownH === 1 ? "is-size-small" : "",
-          shownH === 1 ? "is-row-1" : "",
-          shownW >= 3 && shownH >= 2 ? "is-size-wide-tall" : "",
+        const classes = [
+          "hios-live-tile",
+          `hios-tile-${tile.id}`,
+          isSmall && "is-size-small",
+          tile.w >= 3 && "is-size-wide-tall",
+          editMode && "is-editing",
+          isSelected && "is-selected",
+          isDragging && "is-dragging",
         ]
           .filter(Boolean)
           .join(" ");
@@ -292,95 +357,63 @@ export default function LiveTileBoard({
         return (
           <div
             key={tile.id}
-            className={`hios-live-tile hios-tile-${tile.id} ${sizeClasses} ${
-              editMode ? "is-editing" : ""
-            } ${isDragging ? "is-dragging" : ""}`}
+            data-tile-id={tile.id}
+            role="button"
+            tabIndex={0}
+            aria-label={isSmall ? TILE_NAMES[tile.id] : undefined}
+            aria-pressed={editMode ? isSelected : undefined}
+            className={classes}
             style={{
-              gridColumn: `${tile.x + 1} / span ${shownW}`,
-              gridRow: `${tile.y + 1} / span ${shownH}`,
-              transform: isDragging
-                ? `translate3d(${activeInteraction.dx}px, ${activeInteraction.dy}px, 0)`
-                : undefined,
+              gridColumn: `${tile.x + 1} / span ${tile.w}`,
+              gridRow: `${tile.y + 1} / span ${tile.h}`,
+              translate: isDragging ? `${drag.dx}px ${drag.dy}px` : undefined,
+              // Same stagger as .delay-1, .delay-2... elsewhere in the app
+              "--enter-delay": `${Math.min(0.5, 0.05 * (index + 2))}s`,
             }}
-            onPointerDown={(e) => startMove(e, tile)}
-            onClick={() => {
-              if (!editMode) onOpenApp(tile.id);
-            }}
+            onPointerDown={(e) => handlePointerDown(e, tile)}
+            onPointerMove={handlePointerMove}
+            onPointerUp={endPress}
+            onPointerCancel={endPress}
+            onPointerLeave={endPress}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={() => handleClick(tile)}
+            onKeyDown={(e) => handleKeyDown(e, tile)}
           >
             <MetroLiveTile
-              tile={{ ...tile, w: shownW, h: shownH }}
+              tile={tile}
               currentUser={currentUser}
               userProfile={userProfile}
               editMode={editMode}
+              showSmallLabel={breakpoint !== "mobile"}
             />
 
-            {editMode && (
+            {isSelected && !isDragging && (
               <>
-                <span className="hios-tile-drag-badge">
-                  <span
-                    className="material-symbols-rounded"
-                    style={{ fontSize: "14px" }}
+                {tile.id !== "greeting" && (
+                  <button
+                    type="button"
+                    aria-label={`Unpin ${TILE_NAMES[tile.id]}`}
+                    className="hios-tile-btn hios-tile-unpin-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemoveTile(tile.id);
+                    }}
                   >
-                    drag_indicator
-                  </span>
-                  {shownW}×{shownH}
-                </span>
-
+                    <span className="material-symbols-rounded" aria-hidden="true">
+                      keep_off
+                    </span>
+                  </button>
+                )}
                 <button
                   type="button"
-                  title="unpin tile"
-                  className="hios-tile-unpin-btn"
-                  onPointerDown={(e) => e.stopPropagation()}
+                  aria-label={`Resize ${TILE_NAMES[tile.id]}`}
+                  className="hios-tile-btn hios-tile-resize-btn"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onRemoveTile(tile.id);
+                    cycleSize(tile);
                   }}
                 >
-                  <span
-                    className="material-symbols-rounded"
-                    style={{ fontSize: "15px" }}
-                  >
-                    close
-                  </span>
-                </button>
-
-                {openSizeMenuId === tile.id && (
-                  <div
-                    className="hios-size-popover"
-                    onPointerDown={(e) => e.stopPropagation()}
-                  >
-                    {TILE_SIZE_PRESETS.filter((p) => p.w <= cols).map(
-                      (preset) => (
-                        <button
-                          key={preset.label}
-                          type="button"
-                          className={`hios-size-preset-btn ${
-                            tile.w === preset.w && tile.h === preset.h
-                              ? "is-active"
-                              : ""
-                          }`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            applySizePreset(tile, preset.w, preset.h);
-                          }}
-                        >
-                          {preset.label}
-                        </button>
-                      )
-                    )}
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  title="drag to resize or tap for sizes"
-                  className="hios-tile-resize-grip"
-                  onPointerDown={(e) => startResize(e, tile)}
-                >
-                  <span
-                    className="material-symbols-rounded"
-                    style={{ fontSize: "16px" }}
-                  >
+                  <span className="material-symbols-rounded" aria-hidden="true">
                     south_east
                   </span>
                 </button>
@@ -390,8 +423,9 @@ export default function LiveTileBoard({
         );
       })}
 
-      {editMode && canAddMore && pinSlot && (
-        <div
+      {pinSlot && (
+        <button
+          type="button"
           className="hios-tile-pin-slot"
           style={{
             gridColumn: `${pinSlot.x + 1} / span 1`,
@@ -399,14 +433,11 @@ export default function LiveTileBoard({
           }}
           onClick={onOpenAddModal}
         >
-          <span
-            className="material-symbols-rounded"
-            style={{ fontSize: "28px", opacity: 0.78 }}
-          >
+          <span className="material-symbols-rounded" aria-hidden="true">
             add
           </span>
-          <span className="hios-tile-title">pin</span>
-        </div>
+          <span className="hios-tile-title">Pin</span>
+        </button>
       )}
     </div>
   );

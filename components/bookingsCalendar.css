@@ -1,0 +1,123 @@
+/* components/bookingsCalendar.css */
+.hios-bookings {
+  color: var(--onSurface);
+  text-align: left;
+}
+
+.hios-bookings button {
+  border: 0;
+  background: color-mix(in srgb, var(--onSurface) 8%, transparent);
+  color: inherit;
+  cursor: pointer;
+}
+
+.hios-bookings button:focus-visible {
+  outline: 3px solid var(--onSurface);
+  outline-offset: -3px;
+}
+
+.hios-bookings-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.hios-bookings-bar h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 200;
+}
+
+.hios-bookings-bar button {
+  display: flex;
+  padding: 8px;
+}
+
+.hios-bookings-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.hios-bookings-weekday {
+  font-size: 0.8rem;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.hios-bookings .hios-bookings-day {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+}
+
+.hios-bookings .hios-bookings-day.is-today {
+  background: var(--primary);
+  color: var(--onPrimary);
+  font-weight: 700;
+}
+
+.hios-bookings .hios-bookings-day[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--onSurface);
+}
+
+.hios-bookings-mark {
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: 5px;
+  height: 3px;
+  background: currentColor;
+}
+
+.hios-bookings h4 {
+  margin: 20px 0 8px;
+  font-size: 1.2rem;
+  font-weight: 300;
+}
+
+.hios-bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hios-bookings-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+}
+
+.hios-bookings-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hios-bookings-info strong {
+  font-weight: 600;
+  text-transform: lowercase;
+}
+
+.hios-bookings-info span {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.hios-bookings-status {
+  font-size: 0.8rem;
+}
+
+.hios-bookings-status.is-approved {
+  color: var(--primary);
+  font-weight: 700;
+}
