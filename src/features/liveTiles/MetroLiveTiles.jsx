@@ -68,6 +68,7 @@ export default function MetroLiveTile({
   userProfile,
   editMode = false,
   showSmallLabel = false,
+  hint = false, // greeting only: say how to edit, until they have
 }) {
   const [weather, setWeather] = useState(null);
   const [locationName, setLocationName] = useState("Montrose");
@@ -230,7 +231,7 @@ export default function MetroLiveTile({
             good {time}
             {name ? `, ${name}` : ""}!
           </h2>
-          <p>{message}</p>
+          <p>{hint && !editMode ? "hold a tile to rearrange." : message}</p>
         </div>
       </TileFace>
     );

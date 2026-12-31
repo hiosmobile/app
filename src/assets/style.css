@@ -3455,6 +3455,7 @@ body.theme-light:not(.acrylic-on) .metro-list-btn:hover:not(:active) {
     margin: 4px 0 2px;
     text-align: left;
     font-weight: 300;
+    text-transform: lowercase;
 }
 
 /* The new description rises into place as the old one is replaced */

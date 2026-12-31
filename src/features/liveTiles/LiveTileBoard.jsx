@@ -1,5 +1,6 @@
 // src/features/liveTiles/LiveTileBoard.jsx
 import React, {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -18,17 +19,45 @@ import {
   sizeForTile,
 } from "./tileRegistry";
 import MetroLiveTile from "./MetroLiveTiles";
+import TileMenu from "./TileMenu";
 import "./liveTiles.css";
 
 const GAP = 4;
 const LONG_PRESS_MS = 450;
+const EDIT_HOLD_MS = 200; // picking up another tile once already editing
+const HINT_KEY = "hios.liveTiles.editHint";
+const HINT_MAX_VIEWS = 5;
+let hintCounted = false; // once per launch, not every return to home
+
+// How many times the "hold a tile" hint has been shown
+function hintViews() {
+  try {
+    return Number(localStorage.getItem(HINT_KEY)) || 0;
+  } catch {
+    return HINT_MAX_VIEWS;
+  }
+}
+
+function saveHintViews(count) {
+  try {
+    localStorage.setItem(HINT_KEY, String(count));
+  } catch {
+    // Private browsing: the hint just shows again next time
+  }
+}
+
+const SIZE_ICONS = {
+  small: "crop_square",
+  medium: "grid_view",
+  wide: "crop_16_9",
+};
 
 // Height of the page title boxes (PageHeader), so the full width greeting
 // matches them: padding and description, plus the title's line
 function headerHeight() {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const title = Math.min(2.75 * rem, Math.max(2 * rem, window.innerWidth * 0.08));
-  return Math.round(4.25 * rem + 1.15 * title);
+  return 4.125 * rem + 1.15 * title + 1; // 1px for the two hairline borders
 }
 
 const TILE_NAMES = {
@@ -73,6 +102,37 @@ export default function LiveTileBoard({
   );
   const [drag, setDrag] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
+  const [menu, setMenu] = useState(null);
+  const [showHint, setShowHint] = useState(() => hintViews() < HINT_MAX_VIEWS);
+  const movingRef = useRef(false);
+  const pointerTypeRef = useRef("");
+  const closeMenu = useCallback(() => setMenu(null), []);
+
+  // Count this launch, so the hint gives up after a few even if it's ignored
+  useEffect(() => {
+    if (hintCounted) return;
+    hintCounted = true;
+    const views = hintViews();
+    if (views < HINT_MAX_VIEWS) saveHintViews(views + 1);
+  }, []);
+
+  // A tile picked up by holding began as a normal touch, so the page would
+  // scroll under it. Only a non-passive listener can stop that.
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
+    const holdPage = (e) => {
+      if (movingRef.current && e.cancelable) e.preventDefault();
+    };
+    el.addEventListener("touchmove", holdPage, { passive: false });
+    return () => el.removeEventListener("touchmove", holdPage);
+  }, []);
+
+  const startEdit = () => {
+    setShowHint(false);
+    saveHintViews(HINT_MAX_VIEWS);
+    onStartEdit?.();
+  };
 
   useEffect(() => {
     const el = gridRef.current;
@@ -107,7 +167,10 @@ export default function LiveTileBoard({
   const breakpoint = getBreakpointForWidth(gridWidth);
   const cols = BREAKPOINT_COLS[breakpoint];
   const cellSize = (gridWidth - GAP * (cols - 1)) / cols;
-  const activeTiles = layouts?.[breakpoint];
+  // The small grid reflows the tablet arrangement until it's edited itself
+  const activeTiles =
+    layouts?.[breakpoint] ??
+    (breakpoint === "small" ? layouts?.tablet : undefined);
 
   const displayTiles = useMemo(
     () => compactRows(projectTilesForCols(activeTiles || [], cols)),
@@ -181,13 +244,56 @@ export default function LiveTileBoard({
     );
   };
 
-  const cycleSize = (tile) => {
-    const next =
+  const setSize = (tile, preset) => {
+    const { w, h } = sizeForTile(tile.id, preset, cols);
+    commitChange(tile.id, { w, h, x: Math.min(tile.x, cols - w) });
+  };
+
+  const cycleSize = (tile) =>
+    setSize(
+      tile,
       TILE_SIZE_PRESETS[
         (getSizeIndex(tile.w, tile.h) + 1) % TILE_SIZE_PRESETS.length
-      ];
-    const { w, h } = sizeForTile(tile.id, next, cols);
-    commitChange(tile.id, { w, h, x: Math.min(tile.x, cols - w) });
+      ]
+    );
+
+  const menuItems = (tile) =>
+    [
+      ...TILE_SIZE_PRESETS.map((preset, i) => ({
+        icon: SIZE_ICONS[preset.label],
+        label: preset.label,
+        checked: getSizeIndex(tile.w, tile.h) === i,
+        onClick: () => {
+          if (getSizeIndex(tile.w, tile.h) !== i) setSize(tile, preset);
+        },
+      })),
+      tile.id !== "greeting" && {
+        icon: "keep_off",
+        label: "unpin",
+        onClick: () => onRemoveTile(tile.id),
+      },
+      !editMode && {
+        icon: "tune",
+        label: "customise dashboard",
+        onClick: () => {
+          setSelectedId(tile.id);
+          startEdit();
+        },
+      },
+    ].filter(Boolean);
+
+  const handleContextMenu = (e, tile) => {
+    e.preventDefault();
+    // Holding a finger down also lands here, but that picks the tile up
+    if ((e.nativeEvent.pointerType || pointerTypeRef.current) === "touch") return;
+    endPress();
+    const box = e.currentTarget.getBoundingClientRect();
+    const fromKeyboard = e.clientX === 0 && e.clientY === 0;
+    setMenu({
+      id: tile.id,
+      x: fromKeyboard ? box.left + 16 : e.clientX,
+      y: fromKeyboard ? box.top + 16 : e.clientY,
+    });
   };
 
   const endPress = () => {
@@ -200,6 +306,7 @@ export default function LiveTileBoard({
     const startX = e.clientX;
     const startY = e.clientY;
     const pointerId = e.pointerId;
+    movingRef.current = true;
     let x = tile.x;
     let y = tile.y;
     let moved = false;
@@ -228,6 +335,7 @@ export default function LiveTileBoard({
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
+      movingRef.current = false;
       dropRef.current = offset;
       setDrag(null);
       if (ev.type === "pointerup" && moved && (x !== tile.x || y !== tile.y)) {
@@ -241,22 +349,31 @@ export default function LiveTileBoard({
   };
 
   const handlePointerDown = (e, tile) => {
-    if (e.button !== 0 || e.target.closest("button")) return;
+    pointerTypeRef.current = e.pointerType;
+    // Ctrl-click is a right click on a Mac
+    if (e.button !== 0 || e.ctrlKey || e.target.closest("button")) return;
     suppressClickRef.current = false;
 
-    if (editMode) {
-      if (selectedId === tile.id) startMove(e, tile);
+    // A finger on an unselected tile might be scrolling, so that has to hold
+    if (editMode && (selectedId === tile.id || e.pointerType === "mouse")) {
+      setSelectedId(tile.id);
+      startMove(e, tile);
       return;
     }
+
+    const { clientX, clientY, pointerId } = e;
 
     pressRef.current = {
       x: e.clientX,
       y: e.clientY,
       timer: setTimeout(() => {
         suppressClickRef.current = true;
+        navigator.vibrate?.(15);
         setSelectedId(tile.id);
-        onStartEdit?.();
-      }, LONG_PRESS_MS),
+        if (!editMode) startEdit();
+        // Still held down, so it can be dragged without letting go first
+        startMove({ clientX, clientY, pointerId }, tile);
+      }, editMode ? EDIT_HOLD_MS : LONG_PRESS_MS),
     };
   };
 
@@ -273,6 +390,8 @@ export default function LiveTileBoard({
       return;
     }
     if (editMode) setSelectedId(tile.id);
+    // Too small for its customise button, so the whole tile is the button
+    else if (tile.id === "greeting" && tile.w === 1) startEdit();
     else onOpenApp(tile.id);
   };
 
@@ -281,6 +400,7 @@ export default function LiveTileBoard({
 
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
+      suppressClickRef.current = false;
       handleClick(tile);
       return;
     }
@@ -300,6 +420,8 @@ export default function LiveTileBoard({
       });
     }
   };
+
+  const menuTile = menu && displayTiles.find((t) => t.id === menu.id);
 
   return (
     <div
@@ -360,7 +482,13 @@ export default function LiveTileBoard({
             data-tile-id={tile.id}
             role="button"
             tabIndex={0}
-            aria-label={isSmall ? TILE_NAMES[tile.id] : undefined}
+            aria-label={
+              !isSmall
+                ? undefined
+                : tile.id === "greeting"
+                ? "Customise dashboard"
+                : TILE_NAMES[tile.id]
+            }
             aria-pressed={editMode ? isSelected : undefined}
             className={classes}
             style={{
@@ -375,7 +503,7 @@ export default function LiveTileBoard({
             onPointerUp={endPress}
             onPointerCancel={endPress}
             onPointerLeave={endPress}
-            onContextMenu={(e) => e.preventDefault()}
+            onContextMenu={(e) => handleContextMenu(e, tile)}
             onClick={() => handleClick(tile)}
             onKeyDown={(e) => handleKeyDown(e, tile)}
           >
@@ -385,7 +513,25 @@ export default function LiveTileBoard({
               userProfile={userProfile}
               editMode={editMode}
               showSmallLabel={breakpoint !== "mobile"}
+              hint={showHint}
             />
+
+            {tile.id === "greeting" && !isSmall && !editMode && (
+              <button
+                type="button"
+                className={`hios-customise-btn ${tile.w >= 3 ? "is-wide" : ""}`}
+                aria-label="Customise dashboard"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  startEdit();
+                }}
+              >
+                <span className="material-symbols-rounded" aria-hidden="true">
+                  tune
+                </span>
+                {tile.w >= 3 && breakpoint !== "mobile" && "customise"}
+              </button>
+            )}
 
             {isSelected && !isDragging && (
               <>
@@ -438,6 +584,16 @@ export default function LiveTileBoard({
           </span>
           <span className="hios-tile-title">Pin</span>
         </button>
+      )}
+
+      {menuTile && (
+        <TileMenu
+          x={menu.x}
+          y={menu.y}
+          label={`${TILE_NAMES[menuTile.id]} tile`}
+          items={menuItems(menuTile)}
+          onClose={closeMenu}
+        />
       )}
     </div>
   );

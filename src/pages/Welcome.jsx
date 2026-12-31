@@ -186,7 +186,7 @@ function normalizeWidgets(raw) {
 
 function normalizeBreakpointTiles(raw, activeWidgetIds, breakpoint) {
   const cols = BREAKPOINT_COLS[breakpoint];
-  const presets = DEFAULT_LAYOUTS_BY_BREAKPOINT[breakpoint];
+  const presets = DEFAULT_LAYOUTS_BY_BREAKPOINT[breakpoint] || [];
   const validIds = new Set(
     (Array.isArray(activeWidgetIds) ? activeWidgetIds : DEFAULT_WIDGETS).filter(
       (id) => Boolean(WIDGET_REGISTRY[id])
@@ -262,6 +262,8 @@ function normalizeAllLayouts(raw, activeWidgetIds) {
     desktop: build("desktop"),
     tablet: build("tablet"),
     mobile: build("mobile"),
+    // Only there once edited; until then the board reflows the tablet layout
+    ...(source.small && { small: build("small") }),
   };
 }
 
@@ -988,7 +990,8 @@ export default function Home() {
         )}
       </main>
 
-      {isTileMode && isEditing ? (
+      {/* Live tiles are edited from the tiles and the greeting, so no FAB */}
+      {isTileMode && isEditing && (
         <EditBar
           canAdd={availableToAdd.length > 0}
           onMode={() => setIsModeModalOpen(true)}
@@ -996,7 +999,9 @@ export default function Home() {
           onReset={resetLayout}
           onDone={() => setIsEditing(false)}
         />
-      ) : (
+      )}
+
+      {!isTileMode && (
         <RippleButton
           className="fab shadow-lg"
           onClick={() => {

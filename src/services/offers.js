@@ -3,22 +3,23 @@
 const BLOG_ID = "8654667946288784337";
 const API_KEY = import.meta.env.VITE_BLOGGER_API_KEY || "";
 
+// Offers are written as "31/12/2026" or "31/12/2026 23:59". The browser would
+// read those as American dates, so the UK ones are taken apart here.
+// An offer with no time lasts until the end of that day.
 export function parseOfferExpiryMs(expiryStr) {
   if (!expiryStr || typeof expiryStr !== "string") return null;
   const trimmed = expiryStr.trim();
 
-  const ukMatch = trimmed.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
-  if (ukMatch) {
-    const [, day, month, year] = ukMatch;
-    const d = new Date(Number(year), Number(month) - 1, Number(day), 23, 59, 59, 999);
-    return isNaN(d.getTime()) ? null : d.getTime();
-  }
+  const uk = trimmed.match(
+    /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[\s,]+(\d{1,2}):(\d{2}))?$/
+  );
+  const iso = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 
-  const isoDateOnly = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (isoDateOnly) {
-    const [, year, month, day] = isoDateOnly;
-    const d = new Date(Number(year), Number(month) - 1, Number(day), 23, 59, 59, 999);
-    return isNaN(d.getTime()) ? null : d.getTime();
+  if (uk || iso) {
+    const [day, month, year] = uk ? uk.slice(1, 4) : iso.slice(1, 4).reverse();
+    const hours = uk?.[4] ?? 23;
+    const mins = uk?.[5] ?? 59;
+    return new Date(+year, +month - 1, +day, +hours, +mins, 59, 999).getTime();
   }
 
   const parsed = Date.parse(trimmed);
@@ -31,6 +32,35 @@ export function parseOfferExpiryMs(expiryStr) {
   }
 
   return null;
+}
+
+export function hasOfferEnded(offer, nowMs = Date.now()) {
+  const endsAt = parseOfferExpiryMs(offer.expiryInfo);
+  return endsAt !== null && endsAt <= nowMs;
+}
+
+// "ends today", "ends in 3 days", "ends 14 february"
+export function describeOfferEnd(offer, nowMs = Date.now()) {
+  const endsAt = parseOfferExpiryMs(offer.expiryInfo);
+  if (endsAt === null) return "no end date";
+
+  const midnight = (ms) => new Date(ms).setHours(0, 0, 0, 0);
+  const days = Math.round((midnight(endsAt) - midnight(nowMs)) / 86400000);
+  if (days <= 0) return "ends today";
+  if (days === 1) return "ends tomorrow";
+  if (days < 7) return `ends in ${days} days`;
+
+  const end = new Date(endsAt);
+  return `ends ${end
+    .toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year:
+        end.getFullYear() === new Date(nowMs).getFullYear()
+          ? undefined
+          : "numeric",
+    })
+    .toLowerCase()}`;
 }
 
 function parseBloggerPost(post) {

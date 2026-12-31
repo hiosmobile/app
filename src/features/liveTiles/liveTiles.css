@@ -352,6 +352,100 @@ body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
   bottom: -8px;
 }
 
+/* Customise button on the greeting */
+.hios-customise-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-transform: lowercase;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+@media (min-width: 600px) {
+  .hios-customise-btn.is-wide {
+    right: 12px;
+    bottom: calc(50% - 20px);
+    padding: 0 12px;
+  }
+}
+
+.hios-customise-btn:hover,
+.hios-customise-btn:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  opacity: 1;
+}
+
+.hios-customise-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.hios-customise-btn .material-symbols-rounded {
+  font-size: 22px;
+}
+
+/* Right-click menu */
+.hios-tile-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+}
+
+.hios-tile-menu {
+  position: fixed;
+  min-width: 210px;
+  padding: 4px 0;
+  border: 0.5px solid var(--glass-border);
+  background: var(--surface);
+  color: var(--onSurface);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+body.acrylic-on .hios-tile-menu {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+}
+
+.hios-tile-menu button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  text-transform: lowercase;
+  cursor: pointer;
+}
+
+.hios-tile-menu button:hover,
+.hios-tile-menu button:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--onSurface) 12%, transparent);
+}
+
+.hios-tile-menu .material-symbols-rounded {
+  font-size: 20px;
+}
+
 /* Edit mode app bar */
 .hios-edit-bar {
   position: fixed;
@@ -562,6 +656,11 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
   padding-bottom: 4px;
 }
 
+/* Page titles don't grow on wide screens, so this mustn't either */
+.hios-live-grid .hios-tile-static > .hios-greeting-tile.is-wide {
+  zoom: 1;
+}
+
 .hios-greeting-tile h2 {
   margin: 0;
   font-family: var(--fontPrimary);
@@ -576,6 +675,7 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 .hios-greeting-tile.is-wide h2 {
   /* Same size as the page titles, shrinking only if a long name needs it */
   font-size: min(clamp(2rem, 8vw, 2.75rem), 9cqi);
+  padding: 2px 0;
 }
 
 .hios-greeting-tile p {
@@ -587,6 +687,7 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 
 .hios-greeting-tile.is-wide p {
   margin-bottom: 2px;
+  line-height: 1.5;
   opacity: 1;
 }
 

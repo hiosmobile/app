@@ -1,0 +1,111 @@
+/* src/pages/help/help.css */
+/* Built from the app's usual cards and buttons; this is only what they lack */
+.hios-help-search {
+  position: relative;
+}
+
+.hios-help-search input {
+  padding-left: 54px;
+  padding-right: 54px;
+  appearance: none;
+}
+
+.hios-help-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.hios-help-search > .material-symbols-rounded,
+.hios-help-search button {
+  position: absolute;
+  top: 50%;
+  z-index: 6; /* above the field, which rises when focused */
+  translate: 0 -50%;
+}
+
+.hios-help-search > .material-symbols-rounded {
+  left: 18px;
+  pointer-events: none;
+}
+
+.hios-help-search button {
+  right: 8px;
+  display: inline-flex;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Article text */
+.hios-article-steps {
+  display: grid;
+  gap: 22px;
+  max-width: 640px;
+  margin: 4px 0 28px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.hios-article-steps li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  counter-increment: step;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: left;
+}
+
+/* Thin numbers like the live tiles, level with the step's first line */
+.hios-article-steps li::before {
+  content: counter(step);
+  color: var(--primary);
+  font-size: 2.5rem;
+  font-weight: 200;
+  line-height: 1.8rem;
+}
+
+.hios-article-steps strong {
+  font-weight: 650;
+}
+
+.hios-article-facts {
+  margin: 0 0 28px;
+  text-align: left;
+}
+
+.hios-article-facts div + div {
+  margin-top: 18px;
+}
+
+.hios-article-facts dt {
+  font-weight: 400;
+  text-transform: lowercase;
+  opacity: 0.8;
+}
+
+.hios-article-facts dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1.35;
+}
+
+/* Bubbles are usually a short aside; here they're part of the article */
+.hios-article-note p {
+  max-width: 640px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.hios-article-note p + p {
+  margin-top: 12px;
+}
+
+.hios-article-note > div {
+  opacity: 1 !important;
+}

@@ -8,6 +8,7 @@ export const TILE_SIZE_PRESETS = [
 
 export const BREAKPOINT_COLS = {
   mobile: 4,
+  small: 6,
   tablet: 8,
   desktop: 12,
 };
@@ -32,7 +33,10 @@ export function sizeForTile(id, size, cols) {
 export function getBreakpointForWidth(width) {
   // Wide screens use the tablet arrangement, just bigger. A 12 column grid
   // left holes, as there aren't enough tiles to fill it.
-  if (width >= 480) return "tablet";
+  // Each step waits until its cells are about 94px, as tile contents get cut
+  // off in anything smaller.
+  if (width >= 780) return "tablet";
+  if (width >= 584) return "small";
   return "mobile";
 }
 

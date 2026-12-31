@@ -40,4 +40,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The small buzz when a live tile is picked up -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

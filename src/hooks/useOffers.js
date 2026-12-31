@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase";
 import { useAuth } from "../AuthContext";
-import { fetchOffersByLabel, parseOfferExpiryMs } from "../services/offers";
+import { fetchOffersByLabel, hasOfferEnded } from "../services/offers";
 
 let cache = null; // { at, promise }
 
@@ -40,10 +40,9 @@ export function useOffers(enabled = true) {
           data.redeemedOfferIds ||
             (data.redeemedOffers || []).map((o) => o.id)
         );
-        const offers = all.filter((offer) => {
-          const expiry = parseOfferExpiryMs(offer.expiryInfo);
-          return !redeemed.has(offer.id) && (!expiry || expiry > Date.now());
-        });
+        const offers = all.filter(
+          (offer) => !redeemed.has(offer.id) && !hasOfferEnded(offer)
+        );
         if (active) setState({ offers, loading: false, error: false });
       } catch (err) {
         console.error("Failed to load offers:", err);

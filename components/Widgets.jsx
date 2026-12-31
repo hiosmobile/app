@@ -139,9 +139,8 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
               color: "var(--primary)",
             }}
           >
-            {activeCardOffers.length === 1
-              ? "1 active offer"
-              : `${activeCardOffers.length} active offers`}
+            {activeCardOffers.length > 0 &&
+              `${activeCardOffers.length} on your card`}
           </span>
         </div>
 
@@ -182,13 +181,9 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
         {/* Visual InfoBubble stack showing offers currently added to the card */}
         <div className="mt-3 text-start">
           {activeCardOffers.length === 0 ? (
-            <InfoBubble
-              icon="local_activity"
-              title="active on your card"
-              className="full m-0 text-start"
-            >
-              no active offers on your card right now — redeem an offer to add it here for 24 hours.
-            </InfoBubble>
+            <p className="m-0" style={{ fontSize: "0.95rem", opacity: 0.8 }}>
+              scan this when you visit. offers you add show up here.
+            </p>
           ) : (
             activeCardOffers.map((offer, idx) => {
               const joinCls =
@@ -207,7 +202,7 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
                   title={offer.title.toLowerCase()}
                   className={`${joinCls} m-0 text-start`}
                 >
-                  <span className="fw-semibold" style={{ color: "var(--primary)" }}>
+                  <span className="fw-semibold">
                     {formatTimeRemaining(offer)}
                   </span>
                   {" · "}show member pass to claim
@@ -224,10 +219,10 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
 // =========================================
 // 1b. POINTS BALANCE WIDGET
 // =========================================
+// `points` can be null while it loads. `nextOffer` is the next one to save for.
 export function PointsBalanceWidget({
   points,
-  goal,
-  unlockedCount,
+  nextOffer = null,
   className = "",
   onClick,
 }) {
@@ -255,11 +250,17 @@ export function PointsBalanceWidget({
     return () => unsub();
   }, [points, currentUser]);
 
-  const currentPoints = points !== undefined ? points : (internalPoints ?? 0);
-  const targetGoal = goal && goal > 0 ? goal : 100;
-  const progressPercentage = Math.min((currentPoints / targetGoal) * 100, 100);
-  const pointsNeeded = Math.max(targetGoal - currentPoints, 0);
-  const gbpValue = ((currentPoints / 100) * 5).toFixed(2);
+  const loadedPoints = points !== undefined ? points : internalPoints;
+  const isLoaded = loadedPoints !== null;
+  const currentPoints = loadedPoints ?? 0;
+
+  // Checkout takes £5 off for 100 points, once per order
+  const canSpend = currentPoints >= 100;
+  const targetGoal =
+    nextOffer?.points > currentPoints ? nextOffer.points : canSpend ? null : 100;
+  const progressPercentage = targetGoal
+    ? Math.min((currentPoints / targetGoal) * 100, 100)
+    : 0;
 
   const handleWidgetClick = () => {
     if (onClick) {
@@ -298,17 +299,6 @@ export function PointsBalanceWidget({
             }}
           >
             hirewards balance
-          </span>
-          <span
-            style={{
-              fontSize: "12px",
-              fontWeight: "600",
-              textTransform: "lowercase",
-              color: "var(--primary)",
-              letterSpacing: "0.3px",
-            }}
-          >
-            ≈ £{gbpValue} cafe value
           </span>
         </div>
 
@@ -355,7 +345,7 @@ export function PointsBalanceWidget({
                   letterSpacing: "-1px",
                 }}
               >
-                {currentPoints}
+                {isLoaded ? currentPoints : "–"}
                 <span style={{ fontSize: "1rem", opacity: 0.55, fontWeight: "300" }}>
                   {" "}pts
                 </span>
@@ -376,7 +366,7 @@ export function PointsBalanceWidget({
             </div>
           </div>
 
-          {/* Right Tile: Next Milestone or Unlocked Count */}
+          {/* Right Tile: what the points are good for */}
           <div
             className="joinRight"
             style={{
@@ -397,7 +387,7 @@ export function PointsBalanceWidget({
                 fontWeight: "200",
               }}
             >
-              {pointsNeeded > 0 ? "trending_up" : "redeem"}
+              {canSpend ? "redeem" : "trending_up"}
             </i>
             <div className="text-start mt-2">
               <span
@@ -410,24 +400,15 @@ export function PointsBalanceWidget({
                   letterSpacing: "-1px",
                 }}
               >
-                {pointsNeeded > 0 ? (
+                {canSpend ? (
+                  "£5"
+                ) : (
                   <>
-                    {pointsNeeded}
+                    {isLoaded ? 100 - currentPoints : "–"}
                     <span style={{ fontSize: "1rem", opacity: 0.55, fontWeight: "300" }}>
                       {" "}pts
                     </span>
                   </>
-                ) : unlockedCount !== undefined ? (
-                  <>
-                    {unlockedCount}
-                    <span style={{ fontSize: "1rem", opacity: 0.55, fontWeight: "300" }}>
-                      {" "}ready
-                    </span>
-                  </>
-                ) : (
-                  <span style={{ color: "var(--primary)", fontSize: "1.75rem" }}>
-                    ready!
-                  </span>
                 )}
               </span>
               <span
@@ -441,39 +422,37 @@ export function PointsBalanceWidget({
                   display: "block",
                 }}
               >
-                {pointsNeeded > 0
-                  ? "until next reward"
-                  : unlockedCount !== undefined
-                  ? "offers unlocked"
-                  : "reward unlocked"}
+                {canSpend ? "off your next order" : "until £5 off"}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Progress Bar */}
+        {/* Progress Bar, only when there's something to save for */}
         <div>
-          <div
-            style={{
-              height: "6px",
-              width: "100%",
-              backgroundColor: "color-mix(in srgb, var(--onSurface) 7%, transparent)",
-              borderRadius: "0px",
-              overflow: "hidden",
-            }}
-          >
+          {targetGoal && (
             <div
               style={{
-                width: `${progressPercentage}%`,
-                height: "100%",
-                backgroundColor: "var(--primary)",
+                height: "6px",
+                width: "100%",
+                backgroundColor: "color-mix(in srgb, var(--onSurface) 7%, transparent)",
                 borderRadius: "0px",
-                transition: "width 0.4s ease",
+                overflow: "hidden",
               }}
-            />
-          </div>
+            >
+              <div
+                style={{
+                  width: `${progressPercentage}%`,
+                  height: "100%",
+                  backgroundColor: "var(--primary)",
+                  borderRadius: "0px",
+                  transition: "width 0.4s ease",
+                }}
+              />
+            </div>
+          )}
           <div
-            className="d-flex justify-content-between align-items-center mt-2"
+            className="d-flex justify-content-between align-items-center gap-3 mt-2"
             style={{
               fontSize: "12px",
               color: "var(--onBackground)",
@@ -482,14 +461,20 @@ export function PointsBalanceWidget({
               textTransform: "lowercase",
             }}
           >
-            <span>
-              {currentPoints} / {targetGoal} pts
-            </span>
-            <span>
-              {pointsNeeded > 0
-                ? "earn 2 pts per £1 at hicafe™"
-                : "tap an offer or redeem £5 at checkout"}
-            </span>
+            {targetGoal ? (
+              <>
+                <span>
+                  {isLoaded ? currentPoints : "–"} / {targetGoal} pts
+                </span>
+                <span className="text-end">
+                  {targetGoal === nextOffer?.points
+                    ? `next: ${nextOffer.title}`
+                    : "earn 2 pts per £1 at hicafe™"}
+                </span>
+              </>
+            ) : (
+              <span>tick “use” in your basket to spend 100 pts</span>
+            )}
           </div>
         </div>
       </div>
