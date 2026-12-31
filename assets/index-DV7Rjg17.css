@@ -18,28 +18,50 @@
         opacity: 0;
     }
 }
-.material-symbols-rounded {
-    font-family: "Material Symbols Sharp";
-    font-weight: normal;
-    font-style: normal;
-    font-size: 24px;
-    line-height: 1;
-    letter-spacing: normal;
-    text-transform: none;
-    display: inline-block;
-    white-space: nowrap;
-    word-wrap: normal;
-    direction: ltr;
-    -webkit-font-feature-settings: "liga";
-    font-feature-settings: "liga";
-    -webkit-font-smoothing: antialiased;
-    font-variation-settings:
-        "FILL" 1,
-        "wght" 400,
-        "GRAD" 0,
-        "opsz" 20;
+/* components/progressDots.css */
+.hios-progress {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  margin: 12px 0;
+  overflow: hidden;
 }
 
+/* Five squares that rush in, drift across the middle and rush out */
+.hios-progress span {
+  position: absolute;
+  left: -6px;
+  width: 6px;
+  height: 6px;
+  background: var(--primary);
+  animation: hios-progress 3s infinite backwards;
+}
+
+.hios-progress span:nth-child(2) { animation-delay: 0.14s; }
+.hios-progress span:nth-child(3) { animation-delay: 0.28s; }
+.hios-progress span:nth-child(4) { animation-delay: 0.42s; }
+.hios-progress span:nth-child(5) { animation-delay: 0.56s; }
+
+@keyframes hios-progress {
+  0% { left: -6px; animation-timing-function: cubic-bezier(0.1, 0.8, 0.4, 1); }
+  30% { left: 40%; animation-timing-function: linear; }
+  50% { left: 60%; animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.2); }
+  80%, 100% { left: 100%; }
+}
+
+/* Still, evenly spaced squares when motion is turned down */
+@media (prefers-reduced-motion: reduce) {
+  .hios-progress {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .hios-progress span {
+    position: static;
+    animation: none;
+  }
+}
 /* Color Variables */
 :root {
     --bg-color: #fdfcff;
@@ -245,7 +267,7 @@ body.theme-dark.background-off .app-container {
 
 .bottom-sheet-header h2 {
     margin: 0;
-    font-size: 24px;
+    font-size: var(--text-control);
     font-weight: 500;
 }
 
@@ -277,7 +299,7 @@ body.theme-dark.background-off .app-container {
     margin-bottom: 8px;
     display: flex;
     align-items: center;
-    font-size: 18px;
+    font-size: var(--text-title);
     cursor: pointer;
     transition: background-color 0.2s;
 }
@@ -360,7 +382,7 @@ body.theme-dark.background-off .app-container {
 .back-button:hover {
     background-color: var(--secondary);
 
-    .material-symbols-rounded {
+    .material-symbols-sharp {
         color: var(--onSecondary);
     }
 }
@@ -369,13 +391,12 @@ body.theme-dark.background-off .app-container {
     transform: scale(0.9);
 }
 
-.back-button .material-symbols-rounded {
-    font-size: 20px;
+.back-button .material-symbols-sharp {
     margin-left: 10px; /* Optically centers the back arrow */
 }
 
 .top-bar-title {
-    font-size: 1.25rem;
+    font-size: var(--text-title);
     font-weight: 400; /* Bolder, premium look */
     color: var(--primary); /* Ties into your app's theme */
     margin: 0;
@@ -566,6 +587,358 @@ body.high-contrast .hios-reveal-layer {
     display: none;
   }
 }
+/* components/messageDialog.css */
+/* A full width band across the top of the screen, as on Windows 10 Mobile */
+.hios-message {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  border: 0;
+  border-bottom: 3px solid var(--primary);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+  color: var(--onSurface);
+}
+
+body:not(.acrylic-on) .hios-message {
+  background: var(--surface);
+}
+
+.hios-message[open] {
+  animation: hios-message-in 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.hios-message::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.hios-message-inner {
+  display: flex;
+  flex-direction: column;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  text-align: left;
+}
+
+.hios-message h2 {
+  margin: 0 0 8px;
+  font-family: var(--fontPrimary);
+  font-size: var(--text-heading);
+  font-weight: 200;
+  text-transform: lowercase;
+}
+
+.hios-message p {
+  margin: 0 0 20px;
+  font-size: var(--text-body);
+  font-weight: 300;
+}
+
+.hios-message .hios-message-ok {
+  align-self: flex-end;
+  justify-content: center;
+  width: auto;
+  min-width: 140px;
+  margin: 0;
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+
+@keyframes hios-message-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hios-message[open] {
+    animation: none;
+  }
+}
+/* components/forms/formKit.css */
+.hios-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  min-width: 0;
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
+}
+
+.hios-fields > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.hios-fields > .is-half {
+  grid-column: auto;
+}
+
+.hios-fields legend {
+  float: none;
+  margin: 0 0 8px;
+  padding: 0;
+  color: var(--onBackground);
+  font-size: var(--text-title);
+  font-weight: 300;
+  letter-spacing: -0.5px;
+  text-align: left;
+  text-transform: lowercase;
+}
+
+/* Field: the box is the label, the control inside it is bare */
+.hios-field.form-control {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 16px 8px;
+  text-align: left;
+  cursor: text;
+}
+
+.hios-field-label {
+  font-size: var(--text-note);
+  line-height: 1.3;
+  text-transform: lowercase;
+  opacity: 0.8;
+}
+
+.hios-field input,
+.hios-field select {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  appearance: none;
+}
+
+.hios-field select {
+  padding-right: 28px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* Smaller, so the whole year fits in half a phone's width */
+.hios-field :is([type="date"], [type="time"]) {
+  font-size: var(--text-title);
+  letter-spacing: -0.3px;
+}
+
+.hios-field.is-half.form-control:has([type="date"], [type="time"]) {
+  padding-right: 8px;
+}
+
+.hios-field input::-webkit-calendar-picker-indicator {
+  margin-left: 0;
+  padding: 0;
+}
+
+.hios-field input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.hios-field > .material-symbols-sharp {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  pointer-events: none;
+}
+
+.hios-field.has-button input {
+  padding-right: 48px;
+}
+
+.hios-field-btn {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.hios-field-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -6px;
+}
+
+/* Keeps the browser's yellow out of saved emails and passwords */
+.hios-field input:autofill {
+  transition: background-color 99999s;
+  -webkit-text-fill-color: var(--onSurface);
+}
+
+.hios-field.form-control:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* So date pickers, lists and tick boxes match the app, not the device */
+.hios-field,
+.hios-check {
+  color-scheme: light;
+}
+
+body.theme-dark :is(.hios-field, .hios-check) {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  body:not(.theme-light) :is(.hios-field, .hios-check) {
+    color-scheme: dark;
+  }
+}
+
+/* Tick boxes */
+.hios-check {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  margin: 0;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--onSurface) 7%, transparent);
+  color: var(--onSurface);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hios-check:has(input:checked) {
+  background: color-mix(in srgb, var(--primary) 26%, transparent);
+}
+
+.hios-check:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.hios-check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.hios-check-text {
+  flex: 1;
+  min-width: 0;
+  text-transform: lowercase;
+}
+
+.hios-check-text small {
+  display: block;
+  opacity: 0.8;
+}
+
+.hios-check-extra {
+  color: var(--primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Sending */
+.hios-form-error {
+  margin: 0 0 12px;
+  text-align: left;
+}
+
+.hios-submit.hios-submit.hios-submit {
+  background-color: var(--primary) !important;
+  color: var(--onPrimary) !important;
+}
+
+.hios-submit.hios-submit.hios-submit:hover:not(:active) {
+  background-color: color-mix(in srgb, var(--primary) 88%, var(--onPrimary)) !important;
+  color: var(--onPrimary) !important;
+}
+
+.hios-form-done .infoBubble > div {
+  margin: 0 !important;
+  opacity: 1 !important;
+}
+
+.hios-form-done .material-symbols-sharp {
+  font-size: var(--icon-large);
+}
+
+.hios-form-done .metro-list-btn .material-symbols-sharp {
+  font-size: var(--icon);
+}
+
+.hios-form-done h3 {
+  margin: 8px 0 4px;
+  font-size: var(--text-control);
+  font-weight: 300;
+  text-transform: lowercase;
+}
+
+.hios-form-done p {
+  margin: 0 0 4px;
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+/* src/pages/auth.css */
+.hios-auth {
+  padding-top: var(--statusbar-pad);
+  padding-bottom: var(--nav-pad-bottom);
+}
+
+.hios-auth .infoBubble:not(.hios-form-error) {
+  margin: 0;
+}
+
+.hios-auth .infoBubble + .infoBubble {
+  margin-top: 4px;
+}
+
+.hios-google .gsi-material-button-contents {
+  font-family: var(--fontPrimary);
+  font-size: var(--text-control);
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+.hios-text-btn {
+  display: block;
+  min-height: 48px;
+  margin: 4px 0 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-size: var(--text-body);
+  text-align: left;
+  text-transform: lowercase;
+}
+
+.hios-text-btn:focus-visible {
+  outline: 2px solid var(--primary);
+}
 /* src/features/liveTiles/liveTiles.css */
 :root {
   --hios-tile-gap: 4px;
@@ -728,19 +1101,19 @@ body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
 }
 
 /* Icons */
-.hios-live-tile .material-symbols-rounded.hios-tile-icon {
-  font-size: 56px !important;
+.hios-live-tile .material-symbols-sharp.hios-tile-icon {
+  font-size: var(--icon-tile);
   align-self: center;
   margin: auto 0;
   color: var(--tile-accent);
 }
 
-.hios-live-tile.is-size-small .material-symbols-rounded.hios-tile-icon {
-  font-size: 34px !important;
+.hios-live-tile.is-size-small .material-symbols-sharp.hios-tile-icon {
+  font-size: var(--icon-tile-small);
 }
 
-.hios-live-tile .material-symbols-rounded.hios-tile-weather-icon {
-  font-size: 38px !important;
+.hios-live-tile .material-symbols-sharp.hios-tile-weather-icon {
+  font-size: var(--icon-tile-small);
   color: var(--tile-accent);
   line-height: 1;
 }
@@ -755,7 +1128,7 @@ body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
 }
 
 .hios-tile-metric {
-  font-size: 2.85rem;
+  font-size: var(--text-number);
   font-weight: 200;
   line-height: 0.95;
   letter-spacing: -0.04em;
@@ -763,18 +1136,18 @@ body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
 }
 
 .hios-live-tile.is-size-wide-tall .hios-tile-metric {
-  font-size: 3.35rem;
+  font-size: var(--text-number);
 }
 
 .hios-tile-unit {
-  font-size: 0.9rem;
+  font-size: var(--text-note);
   font-weight: 400;
   opacity: 0.78;
   margin-left: 4px;
 }
 
 .hios-tile-sub {
-  font-size: 0.82rem;
+  font-size: var(--text-small);
   font-weight: 400;
   opacity: 0.82;
   margin-top: 4px;
@@ -790,7 +1163,7 @@ body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
 }
 
 .hios-tile-title {
-  font-size: 0.8rem;
+  font-size: var(--text-small);
   font-weight: 600;
   margin: 0;
   color: inherit;
@@ -800,7 +1173,7 @@ body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
 }
 
 .hios-tile-count {
-  font-size: 0.8rem;
+  font-size: var(--text-small);
   font-weight: 600;
   color: var(--tile-accent);
   flex-shrink: 0;
@@ -823,13 +1196,13 @@ body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
   justify-content: center;
   padding: 4px 2px;
   background: color-mix(in srgb, currentColor 10%, transparent);
-  font-size: 0.7rem;
+  font-size: var(--text-small);
   line-height: 1.2;
   text-transform: lowercase;
 }
 
 .hios-cal-day strong {
-  font-size: 0.9rem;
+  font-size: var(--text-note);
   font-weight: 600;
   margin-top: 2px;
 }
@@ -837,6 +1210,23 @@ body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
 .hios-cal-day.is-today {
   background: #ffffff;
   color: #000000;
+}
+
+/* A short bar under days with a booking, and the next booking on the medium tile */
+.hios-cal-mark {
+  display: block;
+  width: 14px;
+  height: 3px;
+  margin-top: 2px;
+  background: currentColor;
+}
+
+.hios-cal-next {
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: var(--text-note);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Centred content for small tiles */
@@ -891,8 +1281,7 @@ body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
   }
 }
 
-.hios-tile-btn .material-symbols-rounded {
-  font-size: 20px;
+.hios-tile-btn .material-symbols-sharp {
 }
 
 .hios-tile-unpin-btn {
@@ -901,6 +1290,99 @@ body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
 
 .hios-tile-resize-btn {
   bottom: -8px;
+}
+
+/* Customise button on the greeting */
+.hios-customise-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--text-note);
+  text-transform: lowercase;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+@media (min-width: 600px) {
+  .hios-customise-btn.is-wide {
+    right: 12px;
+    bottom: calc(50% - 20px);
+    padding: 0 12px;
+  }
+}
+
+.hios-customise-btn:hover,
+.hios-customise-btn:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  opacity: 1;
+}
+
+.hios-customise-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.hios-customise-btn .material-symbols-sharp {
+}
+
+/* Right-click menu */
+.hios-tile-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+}
+
+.hios-tile-menu {
+  position: fixed;
+  min-width: 210px;
+  padding: 4px 0;
+  border: 0.5px solid var(--glass-border);
+  background: var(--surface);
+  color: var(--onSurface);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+body.acrylic-on .hios-tile-menu {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+}
+
+.hios-tile-menu button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--text-note);
+  text-align: left;
+  text-transform: lowercase;
+  cursor: pointer;
+}
+
+.hios-tile-menu button:hover,
+.hios-tile-menu button:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--onSurface) 12%, transparent);
+}
+
+.hios-tile-menu .material-symbols-sharp {
+  font-size: var(--icon-small);
 }
 
 /* Edit mode app bar */
@@ -947,7 +1429,7 @@ body:not(.acrylic-on) .hios-edit-bar {
   border: 0;
   background: none;
   color: inherit;
-  font-size: 0.8rem;
+  font-size: var(--text-small);
   text-transform: lowercase;
   cursor: pointer;
 }
@@ -996,7 +1478,7 @@ body:not(.acrylic-on) .hios-edit-bar {
 }
 
 .hios-tile-headline {
-  font-size: 1.05rem;
+  font-size: var(--text-body);
   line-height: 1.25;
   overflow: hidden;
   display: -webkit-box;
@@ -1058,7 +1540,7 @@ body.acrylic-on .hios-live-grid .is-bold .hios-cal-day.is-today {
   margin: 0;
   padding: 0;
   width: 100%;
-  font-size: 0.9rem;
+  font-size: var(--text-note);
   line-height: 1.5;
 }
 
@@ -1070,7 +1552,7 @@ body.acrylic-on .hios-live-grid .is-bold .hios-cal-day.is-today {
 
 .hios-tile-code {
   font-family: monospace;
-  font-size: 1.05rem;
+  font-size: var(--text-body);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1113,6 +1595,11 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
   padding-bottom: 4px;
 }
 
+/* Page titles don't grow on wide screens, so this mustn't either */
+.hios-live-grid .hios-tile-static > .hios-greeting-tile.is-wide {
+  zoom: 1;
+}
+
 .hios-greeting-tile h2 {
   margin: 0;
   font-family: var(--fontPrimary);
@@ -1126,23 +1613,25 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 
 .hios-greeting-tile.is-wide h2 {
   /* Same size as the page titles, shrinking only if a long name needs it */
-  font-size: min(clamp(2rem, 8vw, 2.75rem), 9cqi);
+  font-size: min(var(--text-page), 9cqi);
+  padding: 2px 0;
 }
 
 .hios-greeting-tile p {
   margin: 4px 0 0;
-  font-size: 1rem;
+  font-size: var(--text-body);
   font-weight: 300;
   line-height: 1.3;
 }
 
 .hios-greeting-tile.is-wide p {
   margin-bottom: 2px;
+  line-height: 1.5;
   opacity: 1;
 }
 
 .hios-greeting-tile:not(.is-wide) p {
-  font-size: 0.85rem;
+  font-size: var(--text-note);
 }
 
 /*
@@ -1206,29 +1695,609 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
     animation: none;
   }
 }
-/* src/pages/restaurant/HiCafe.css */
-
-.hicafe-pill-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+/* src/features/liveTiles/openTile.css */
+/* The member pass uses the same colour, so its tile grows straight into it */
+.hios-splash,
+.hios-pass {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--primary) 55%, #000000);
+  color: #ffffff;
 }
-/* src/pages/adminDashboard.css */
-.hios-admin,
-.hios-admin-list {
+
+.hios-splash {
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hios-splash .material-symbols-sharp {
+  font-size: var(--text-display);
+}
+
+/* Coming back to Home: everything is already in place */
+.hios-no-entrance .metro-anim-list-item,
+.hios-no-entrance .hios-live-grid :is(.hios-live-tile, .hios-cube, .hios-cube-face) {
+  animation: none !important;
+  opacity: 1;
+}
+
+body.high-contrast :is(.hios-splash, .hios-pass) {
+  background: var(--background);
+  color: var(--onBackground);
+}
+/* components/forms/restaurant/myActivity.css */
+.hios-history {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.hios-admin {
+/* One line per record until it is opened */
+.hios-history li {
+  background: color-mix(in srgb, var(--onSurface) 7%, transparent);
+}
+
+.hios-history-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  background: none;
+  color: var(--onSurface);
+  text-align: left;
+}
+
+.hios-history-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hios-history-main strong {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-transform: lowercase;
+}
+
+.hios-history-main span,
+.hios-history-status {
+  font-size: var(--text-note);
+  opacity: 0.8;
+}
+
+.hios-history-status.is-approved {
+  color: var(--primary);
+  font-weight: 700;
+  opacity: 1;
+}
+
+.hios-history-details {
+  padding: 0 12px 12px 48px;
+  color: var(--onSurface);
+}
+
+.hios-history-details dl {
+  margin: 0 0 8px;
+}
+
+.hios-history-details dt {
+  font-size: var(--text-small);
+  font-weight: 400;
+  opacity: 0.65;
+}
+
+.hios-history-details dd {
+  margin: 0 0 8px;
+  font-size: var(--text-note);
+  overflow-wrap: anywhere;
+}
+
+.hios-history-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.hios-history-actions .metro-list-btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+}
+
+.hios-history-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--onSurface);
+  text-align: left;
+}
+
+.hios-history-row:focus-visible,
+.hios-history-toggle:focus-visible {
+  outline: 3px solid var(--onSurface);
+  outline-offset: -3px;
+}
+/* src/features/ordering/ordering.css */
+/* The menu and the basket share one kind of row */
+.hios-dishes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hios-dish {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px 10px 10px 14px;
+  background: color-mix(in srgb, var(--onSurface) 7%, transparent);
+  color: var(--onSurface);
+  text-align: left;
+}
+
+.hios-dish-text {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-note);
+  font-weight: 400;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.hios-dish-text strong {
+  display: block;
+  font-size: var(--text-title);
+  font-weight: 400;
+  line-height: 1.3;
+  text-transform: lowercase;
+}
+
+.hios-dish-price {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.hios-dish-text p {
+  margin: 2px 0 0;
+  opacity: 0.8;
+}
+
+.hios-stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.hios-stepper > span {
+  min-width: 34px;
+  font-size: var(--text-title);
+  font-weight: 600;
+  text-align: center;
+}
+
+.hios-stepper button,
+.hios-dish-add {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0.5px solid var(--secondary);
+  background: color-mix(in srgb, var(--secondaryContainer) 70%, transparent);
+  color: var(--onBackground);
+  cursor: pointer;
+}
+
+.hios-stepper button:active,
+.hios-dish-add:active {
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+
+.hios-stepper button:focus-visible,
+.hios-dish-add:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.hios-basket-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 24px;
+  padding: 0 14px;
+  color: var(--onSurface);
+  font-size: var(--text-title);
+  font-weight: 300;
+  text-align: left;
+}
+
+.hios-basket-total small {
+  display: block;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.hios-basket-total strong {
+  font-size: var(--text-heading);
+  font-weight: 200;
+}
+
+.hios-menu-filters .hios-fields {
+  margin: 0;
+}
+
+/* Always in reach while browsing */
+.hios-review-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 20;
+  margin-top: 8px;
+}
+
+@media (min-width: 768px) {
+  .hios-dishes.is-menu {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hios-menu-filters .hios-fields {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .hios-menu-filters .hios-fields.is-three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* src/pages/memberPass.css */
+.hios-pass {
+  z-index: 10;
+  display: flex;
+  overflow-y: auto;
+  padding: calc(84px + var(--statusbar-pad, 0px)) 24px
+    calc(24px + var(--nav-pad-bottom, 0px));
+  text-align: left;
+  text-transform: lowercase;
+}
+
+.hios-pass-body {
+  --qr: min(100vw - 48px, 100dvh - 20rem, 480px);
+  display: grid;
+  margin: auto;
+  grid-template-columns: var(--qr);
+  gap: 24px;
+}
+
+.hios-pass h2 {
+  margin: 0;
+  color: inherit;
+  font-weight: 200;
+  font-size: var(--text-heading);
+  overflow-wrap: anywhere;
+}
+
+.hios-pass p {
+  margin: 0;
+  color: inherit;
+  font-size: var(--text-title);
+}
+
+/* Always black on white, whatever the theme, so scanners can read it */
+.hios-pass-qr {
+  aspect-ratio: 1;
+  background: #ffffff;
+}
+
+.hios-pass-qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.hios-pass .hios-pass-code p {
+  margin-top: 12px;
+  font-size: var(--text-control);
+  letter-spacing: 2px;
+  text-transform: none;
+}
+
+.hios-pass-info ul {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hios-pass-info li {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  font-size: var(--text-body);
+}
+
+/* Wider than tall: the code on one side, the details on the other */
+@media (min-aspect-ratio: 1 / 1) {
+  .hios-pass-body {
+    --qr: min(45vw, 100dvh - 11rem, 480px);
+    grid-template-columns: var(--qr) minmax(0, 360px);
+    column-gap: clamp(24px, 5vw, 64px);
+  }
+}
+/* components/bookingsCalendar.css */
+.hios-bookings {
+  color: var(--onSurface);
+  text-align: left;
+}
+
+.hios-bookings button {
+  border: 0;
+  background: color-mix(in srgb, var(--onSurface) 8%, transparent);
+  color: inherit;
+  cursor: pointer;
+}
+
+.hios-bookings button:focus-visible {
+  outline: 3px solid var(--onSurface);
+  outline-offset: -3px;
+}
+
+.hios-bookings-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.hios-bookings-bar h3 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 200;
+}
+
+.hios-bookings-bar button {
+  display: flex;
+  padding: 8px;
+}
+
+.hios-bookings-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.hios-bookings-weekday {
+  font-size: var(--text-small);
+  text-align: center;
+  opacity: 0.7;
+}
+
+.hios-bookings .hios-bookings-day {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+}
+
+.hios-bookings .hios-bookings-day.is-today {
+  background: var(--primary);
+  color: var(--onPrimary);
+  font-weight: 700;
+}
+
+.hios-bookings .hios-bookings-day[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--onSurface);
+}
+
+.hios-bookings-mark {
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: 5px;
+  height: 3px;
+  background: currentColor;
+}
+
+.hios-bookings h4 {
+  margin: 0 0 12px;
+  font-size: var(--text-title);
+  font-weight: 300;
+}
+
+.hios-bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hios-bookings-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+}
+
+.hios-bookings-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hios-bookings-info strong {
+  font-weight: 600;
+  text-transform: lowercase;
+}
+
+.hios-bookings-info span {
+  font-size: var(--text-note);
+  opacity: 0.8;
+}
+
+.hios-bookings-status {
+  font-size: var(--text-small);
+}
+
+.hios-bookings-status.is-approved {
+  color: var(--primary);
+  font-weight: 700;
+}
+/* src/pages/help/help.css */
+/* Built from the app's usual cards and buttons; this is only what they lack */
+.hios-help-search {
+  position: relative;
+}
+
+.hios-help-search input {
+  padding-left: 54px;
+  padding-right: 54px;
+  appearance: none;
+}
+
+.hios-help-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.hios-help-search > .material-symbols-sharp,
+.hios-help-search button {
+  position: absolute;
+  top: 50%;
+  z-index: 6; /* above the field, which rises when focused */
+  translate: 0 -50%;
+}
+
+.hios-help-search > .material-symbols-sharp {
+  left: 18px;
+  pointer-events: none;
+}
+
+.hios-help-search button {
+  right: 8px;
+  display: inline-flex;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Article text */
+.hios-article-steps {
+  display: grid;
+  gap: 22px;
+  max-width: 640px;
+  margin: 4px 0 28px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.hios-article-steps li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  counter-increment: step;
+  font-size: var(--text-title);
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: left;
+}
+
+/* Thin numbers like the live tiles, level with the step's first line */
+.hios-article-steps li::before {
+  content: counter(step);
+  color: var(--primary);
+  font-size: var(--text-number);
+  font-weight: 200;
+  line-height: calc(1.6 * var(--text-title));
+}
+
+.hios-article-steps strong {
+  font-weight: 650;
+}
+
+.hios-article-facts {
+  margin: 0 0 28px;
+  text-align: left;
+}
+
+.hios-article-facts div + div {
+  margin-top: 18px;
+}
+
+.hios-article-facts dt {
+  font-weight: 400;
+  text-transform: lowercase;
+  opacity: 0.8;
+}
+
+.hios-article-facts dd {
+  margin: 0;
+  font-size: var(--text-control);
+  font-weight: 300;
+  line-height: 1.35;
+}
+
+/* Bubbles are usually a short aside; here they're part of the article */
+.hios-article-note p {
+  max-width: 640px;
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.hios-article-note p + p {
   margin-top: 12px;
 }
 
-.hios-admin > .card,
-.hios-admin .hios-admin-list > .card,
-.hios-admin .row .card {
-  margin: 0;
+.hios-article-note > div {
+  opacity: 1 !important;
+}
+/* src/pages/whatsNew.css */
+.hios-new {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  text-align: left;
+}
+
+.hios-new .material-symbols-sharp {
+  font-size: var(--icon-tile-small);
+  color: var(--primary);
+}
+/* src/pages/adminDashboard.css */
+.hios-admin-controls .card-body {
+  display: grid;
+  gap: 4px;
+}
+
+.hios-admin-controls .sub-nav-pills-header {
+  min-width: 0;
 }
 
 /* Status counts, which also filter the list */
@@ -1242,9 +2311,10 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 14px 16px;
+  min-width: 0;
+  padding: 10px 14px;
   border: 0;
-  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  background: color-mix(in srgb, var(--onSurface) 7%, transparent);
   color: var(--onSurface);
   text-align: left;
 }
@@ -1255,89 +2325,90 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 }
 
 .hios-admin-count {
-  font-size: 2.4rem;
+  font-size: var(--text-number);
   font-weight: 200;
   line-height: 1.1;
 }
 
-.hios-admin-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+@media (min-width: 768px) {
+  .hios-admin-controls .hios-fields > .hios-field {
+    grid-column: auto;
+  }
+
+  .hios-admin-controls .hios-fields > .hios-field:only-child {
+    grid-column: 1 / -1;
+  }
 }
 
-.hios-admin-filters > * {
-  flex: 1 1 220px;
+/* One line per record until it is opened */
+.hios-admin-list {
+  display: grid;
+  gap: 4px;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.hios-admin-search {
-  min-height: 52px;
-  padding: 0 16px;
-  border: 1px solid var(--glass-border);
-  background: color-mix(in srgb, var(--surface) 75%, transparent);
-  color: var(--onSurface);
-}
-
-.hios-admin-search::placeholder {
-  color: color-mix(in srgb, var(--onSurface) 65%, transparent);
-}
-
-/* One record: a quiet summary that opens to show the rest */
-.hios-admin .card.hios-admin-record {
-  border-left: 4px solid var(--secondaryContainer) !important;
+.hios-admin-empty {
+  margin: 0;
   text-align: left;
 }
 
-.hios-admin .card.hios-admin-record.is-pending {
-  border-left-color: var(--primary) !important;
+.hios-admin-record {
+  min-width: 0;
+  border-left: 4px solid var(--outline);
+  background: color-mix(in srgb, var(--onSurface) 7%, transparent);
+  color: var(--onSurface);
 }
 
-.hios-admin .card.hios-admin-record.is-approved {
-  border-left-color: var(--tertiary) !important;
+.hios-admin-record.is-pending {
+  border-left-color: var(--primary);
 }
 
-.hios-admin .card.hios-admin-record.is-denied {
-  border-left-color: var(--error) !important;
+.hios-admin-record.is-approved {
+  border-left-color: var(--tertiary);
+}
+
+.hios-admin-record.is-denied {
+  border-left-color: var(--error);
 }
 
 .hios-admin-row {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 18px;
+  padding: 12px 14px;
   border: 0;
   background: none;
-  color: var(--onSurface);
+  color: inherit;
   text-align: left;
 }
 
 .hios-admin-row-main {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
+  font-size: var(--text-note);
+  overflow-wrap: anywhere;
 }
 
-.hios-admin-name {
+.hios-admin-row-main strong {
+  font-size: var(--text-title);
+  font-weight: 400;
+}
+
+.hios-admin-status {
+  align-self: flex-start;
+  font-size: var(--text-note);
+  line-height: 1.9;
+}
+
+.is-pending .hios-admin-status {
   color: var(--primary);
-  font-size: 1.4rem;
-  font-weight: 300;
-  text-transform: capitalize;
-}
-
-.hios-admin-meta {
-  font-size: 0.95rem;
-  opacity: 0.8;
-}
-
-.hios-admin-row-end {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: space-between;
-  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .hios-admin-allergy {
@@ -1348,27 +2419,26 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
   font-weight: 700;
 }
 
-.hios-admin-allergy .material-symbols-rounded {
-  font-size: 18px;
+.hios-admin-allergy .material-symbols-sharp {
+  font-size: var(--icon-small);
 }
 
 .hios-admin-details {
-  padding: 0 18px 18px;
+  padding: 4px 14px 14px;
 }
 
 .hios-admin-details dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  margin: 0 0 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--glass-border);
+  gap: 12px 16px;
+  margin: 0 0 16px;
+  text-align: left;
 }
 
 .hios-admin-details dt {
-  font-size: 0.8rem;
+  font-size: var(--text-small);
   font-weight: 400;
-  opacity: 0.65;
+  opacity: 0.8;
 }
 
 .hios-admin-details dd {
@@ -1376,48 +2446,34 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
   overflow-wrap: anywhere;
 }
 
+.hios-admin-details a {
+  color: var(--primary);
+}
+
 .hios-admin-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
 .hios-admin-actions .hios-admin-action {
-  flex: 1;
-  justify-content: center;
+  flex: 1 1 130px;
+  width: auto;
   min-height: 52px;
   margin: 0;
 }
 
-.hios-admin-actions .is-main {
-  background: var(--primary);
-  color: var(--onPrimary);
+.hios-admin-action.is-delete.is-delete {
+  color: var(--error) !important;
 }
 
-.hios-admin-actions .is-deny {
-  background: var(--errorContainer);
-  color: var(--onErrorContainer);
-}
-
-.hios-admin-delete {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 16px;
-  padding: 8px 0;
-  border: 0;
-  background: none;
-  color: var(--error);
-  font-size: 0.85rem;
-}
-
-.hios-admin-delete .material-symbols-rounded {
-  font-size: 18px;
+.hios-admin-action.is-delete-now.is-delete-now {
+  background-color: var(--error) !important;
+  color: var(--onError) !important;
 }
 
 .hios-admin-stat:focus-visible,
-.hios-admin-row:focus-visible,
-.hios-admin-search:focus-visible,
-.hios-admin-delete:focus-visible {
+.hios-admin-row:focus-visible {
   outline: 3px solid var(--onSurface);
   outline-offset: -3px;
 }
@@ -1437,7 +2493,7 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 }
 
 .rota-week-label {
-    font-size: 1.15rem;
+    font-size: var(--text-title);
     font-weight: 500;
     text-transform: lowercase;
     color: var(--onPrimaryContainer);
@@ -1463,8 +2519,7 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 
 .rota-tab-btn {
     padding: 10px 16px;
-    border-radius: 999px;
-    font-size: 0.95rem;
+    font-size: var(--text-body);
     font-weight: 500;
 }
 
@@ -1478,8 +2533,7 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 
 .rota-action-btn {
     padding: 10px 16px;
-    border-radius: 999px;
-    font-size: 0.92rem;
+    font-size: var(--text-note);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1487,8 +2541,7 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 
 .rota-mini-btn {
     padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: var(--text-small);
 }
 
 .rota-action-btn.is-danger,
@@ -1511,7 +2564,6 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
     align-items: center;
     gap: 2px;
     padding: 8px 4px;
-    border-radius: 14px;
     border: 1px solid color-mix(in srgb, var(--outline) 35%, transparent);
     background: color-mix(in srgb, var(--surface) 45%, transparent);
     color: var(--onSurface);
@@ -1526,20 +2578,19 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 }
 
 .rota-day-name {
-    font-size: 0.72rem;
+    font-size: var(--text-small);
     text-transform: lowercase;
     opacity: 0.8;
 }
 
 .rota-day-num {
-    font-size: 1rem;
+    font-size: var(--text-body);
     font-weight: 600;
 }
 
 .rota-day-dot {
     width: 6px;
     height: 6px;
-    border-radius: 999px;
     background: var(--primary);
 }
 
@@ -1563,7 +2614,6 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
     padding: 14px 16px;
     background: color-mix(in srgb, var(--surface) 55%, transparent);
     border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
-    border-radius: 12px;
 }
 
 .rota-row-card.is-draft {
@@ -1571,14 +2621,14 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 }
 
 .rota-row-title {
-    font-size: 1.05rem;
+    font-size: var(--text-body);
     font-weight: 600;
     text-transform: lowercase;
     color: var(--onPrimaryContainer);
 }
 
 .rota-row-meta {
-    font-size: 0.86rem;
+    font-size: var(--text-note);
     opacity: 0.82;
     text-transform: lowercase;
 }
@@ -1587,8 +2637,7 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
     display: inline-flex;
     align-items: center;
     padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: var(--text-small);
     font-weight: 600;
     text-transform: lowercase;
     background: var(--secondaryContainer);
@@ -1627,7 +2676,7 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 }
 
 .rota-label {
-    font-size: 0.8rem;
+    font-size: var(--text-small);
     font-weight: 600;
     text-transform: lowercase;
     opacity: 0.85;
@@ -1637,17 +2686,16 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 .rota-select {
     width: 100%;
     padding: 10px 12px;
-    border-radius: 12px;
     border: 1px solid var(--outline);
     background: var(--surface);
     color: var(--onSurface);
     font-family: var(--fontPrimary);
-    font-size: 0.95rem;
+    font-size: var(--text-body);
 }
 
 /* Clock hero */
 .rota-clock-readout {
-    font-size: 2.6rem;
+    font-size: var(--text-number);
     font-weight: 250;
     letter-spacing: -1.5px;
     line-height: 1.05;
@@ -1709,7 +2757,7 @@ body.theme-dark.background-off .rota-day-cell:not(.is-selected) {
 }
 
 .rota-matrix th {
-    font-size: 0.78rem;
+    font-size: var(--text-small);
     text-transform: lowercase;
     opacity: 0.8;
     padding: 6px;
@@ -1724,11 +2772,10 @@ body.theme-dark.background-off .rota-day-cell:not(.is-selected) {
 .rota-cell-btn {
     width: 100%;
     min-height: 44px;
-    border-radius: 10px;
     border: 1px solid color-mix(in srgb, var(--outline) 35%, transparent);
     background: color-mix(in srgb, var(--surface) 50%, transparent);
     color: var(--onSurface);
-    font-size: 0.78rem;
+    font-size: var(--text-small);
     cursor: pointer;
 }
 
@@ -1814,8 +2861,8 @@ body.theme-dark.background-off .rota-day-cell:not(.is-selected) {
 }
 
 /* Override global !important icon rules */
-.bottom-nav .activeIcon .material-symbols-rounded {
-  font-size: 26px !important;
+.bottom-nav .activeIcon .material-symbols-sharp {
+  font-size: var(--icon);
   font-variation-settings:
     "FILL" 1,
     "wght" 400,
@@ -1824,8 +2871,8 @@ body.theme-dark.background-off .rota-day-cell:not(.is-selected) {
   transition: font-variation-settings 0.2s ease;
 }
 
-.bottom-nav .inactiveIcon .material-symbols-rounded {
-  font-size: 26px !important;
+.bottom-nav .inactiveIcon .material-symbols-sharp {
+  font-size: var(--icon);
   font-variation-settings:
     "FILL" 1,
     "wght" 400,
@@ -1989,8 +3036,8 @@ body.high-contrast .activeIcon {
   padding: 2.5px;
 }
 
-.side-rail.side-rail-profile .material-symbols-rounded {
-  font-size: 24px !important;
+.side-rail.side-rail-profile .material-symbols-sharp {
+  font-size: var(--icon);
 }
 
 @media (hover: hover) {
@@ -2153,7 +3200,7 @@ body.high-contrast .activeIcon {
   .side-rail ul li a {
     padding: 6px 10px;
     gap: 6px;
-    font-size: 0.9rem;
+    font-size: var(--text-note);
   }
 }
 /* ==========================================================================
@@ -2180,6 +3227,24 @@ body.high-contrast .activeIcon {
 :root {
     --statusbar-pad: env(safe-area-inset-top, 0px);
     --nav-pad-bottom: max(env(safe-area-inset-bottom, 0px), 24px);
+
+    /* HiMaterial 9 text sizes. Use these instead of writing a new size */
+    --text-small: 0.8rem; /* tile labels, badges */
+    --text-note: 0.9rem; /* captions, secondary details */
+    --text-body: 1rem; /* anything read as a sentence */
+    --text-title: 1.2rem; /* card titles, article steps */
+    --text-control: 1.4rem; /* buttons, fields, bubble titles */
+    --text-heading: 2rem; /* headings inside a page */
+    --text-page: clamp(2rem, 8vw, 2.75rem); /* page, tab and dialog titles */
+    --text-number: 2.75rem; /* balances, counts */
+    --text-display: 4.75rem; /* the weather and the clock */
+
+    /* Icon sizes */
+    --icon-small: 20px; /* beside small or note text */
+    --icon: 28px; /* everywhere else */
+    --icon-large: 48px; /* empty and finished screens */
+    --icon-tile: 56px;
+    --icon-tile-small: 36px;
 
     --radius-card: 0px;
     --radius-button: 0px;
@@ -2223,6 +3288,39 @@ body.high-contrast .activeIcon {
 - {
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
+}
+
+/* Icons */
+.material-symbols-sharp {
+    font-family: "Material Symbols Sharp";
+    font-size: var(--icon);
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: "liga";
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 20;
+}
+
+/* Headings with no style of their own. "body" beats Bootstrap's sizes */
+body h2,
+body h3 {
+    font-size: var(--text-heading);
+}
+
+body h4 {
+    font-size: var(--text-control);
+}
+
+body small {
+    font-size: var(--text-note);
 }
 
 /* === SEC: WALLPAPER THEMES (AUTO COLOURS) === */
@@ -3483,21 +4581,12 @@ body {
 .blue-h3 {
     color: var(--primary);
     font-family: var(--fontPrimary);
-    font-size: 60px;
+    font-size: var(--text-page);
     font-weight: 250;
     text-align: left;
     text-transform: lowercase;
 }
 
-.material-symbols-rounded {
-    font-family: "Material Symbols Sharp";
-    font-size: 30px !important;
-    font-variation-settings:
-        "FILL" 1,
-        "wght" 400,
-        "GRAD" 0,
-        "opsz" 20 !important;
-}
 
 .subtitle {
     font-family: var(--fontCode) !important;
@@ -3514,12 +4603,12 @@ body {
 }
 
 .gradientHeading {
-    font-size: 40px;
+    font-size: var(--text-page);
     font-weight: 400;
 }
 
 .gradientHeadingSmall {
-    font-size: 30px;
+    font-size: var(--text-heading);
     font-weight: 350;
     text-transform: lowercase;
 }
@@ -3573,9 +4662,8 @@ body {
     line-height: 60px;
 }
 
-.button .material-symbols-rounded {
+.button .material-symbols-sharp {
     float: right;
-    font-size: 25px;
     margin-right: 10px;
     vertical-align: middle;
     line-height: 60px;
@@ -3583,7 +4671,7 @@ body {
 
 .button .button-text {
     vertical-align: middle;
-    font-size: 25px;
+    font-size: var(--text-control);
     line-height: 60px;
     margin-left: 10px;
 }
@@ -3632,7 +4720,7 @@ body {
 ::file-selector-button {
     height: 40px;
     font-family: var(--fontPrimary);
-    font-size: 14px;
+    font-size: var(--text-note);
     border-radius: 0px;
     border: none;
     margin-bottom: 5px;
@@ -3687,7 +4775,6 @@ body {
 }
 
 .helpcenterIcons {
-    font-size: 25px !important;
     line-height: inherit;
     vertical-align: middle;
 }
@@ -3702,23 +4789,23 @@ body {
 }
 
 .offerHeadings {
-    font-size: 35px;
+    font-size: var(--text-page);
     font-weight: bold;
     text-decoration: underline;
 }
 
 .offerBody {
-    font-size: 20px;
+    font-size: var(--text-title);
     margin-bottom: 10px;
 }
 
 .offerExpiry {
-    font-size: 10px;
+    font-size: var(--text-small);
     font-style: italic;
 }
 
 .offerDate {
-    font-size: 14px;
+    font-size: var(--text-note);
     text-align: left;
 }
 
@@ -3742,18 +4829,18 @@ body {
 }
 
 #homeheading {
-    font-size: 40px;
+    font-size: var(--text-page);
 }
 
 #homeheadingsmall {
-    font-size: 30px;
+    font-size: var(--text-heading);
 }
 
 #p11,
 #p12,
 #paraheadings,
 #rickroll {
-    font-size: 40px;
+    font-size: var(--text-page);
 }
 
 #p11 {
@@ -3765,12 +4852,12 @@ body {
 }
 
 #para {
-    font-size: 17px;
+    font-size: var(--text-body);
 }
 
 .paraHomeSubtitle {
     text-align: left;
-    font-size: 20px !important;
+    font-size: var(--text-title) !important;
     font-weight: 500 !important;
 }
 
@@ -3780,7 +4867,7 @@ body {
 }
 
 #smallpara {
-    font-size: 10px;
+    font-size: var(--text-small);
     text-align: center;
     color: var(--onPrimaryContainer);
 }
@@ -3803,7 +4890,7 @@ body {
     height: 50px;
     width: 150px;
     font-family: var(--fontPrimary);
-    font-size: 15px;
+    font-size: var(--text-body);
     background-color: var(--primary);
     color: var(--onPrimary);
     border-radius: 0px;
@@ -3814,7 +4901,7 @@ body {
     height: 50px;
     width: 150px;
     font-family: var(--fontPrimary);
-    font-size: 15px;
+    font-size: var(--text-body);
     background-color: #86dc3d;
     color: black;
     border-radius: 0px;
@@ -3843,7 +4930,7 @@ body {
 }
 
 .loginText {
-    font-size: 20px;
+    font-size: var(--text-title);
     font-weight: bolder;
     font-family: var(--fontPrimary);
     margin-bottom: 20px;
@@ -3874,7 +4961,7 @@ body {
     background-color: var(--primary);
     color: var(--onPrimary);
     font-family: var(--fontPrimary);
-    font-size: 14px;
+    font-size: var(--text-note);
     height: 40px;
     border: none;
     border-radius: 0px;
@@ -3883,19 +4970,19 @@ body {
 
 .form-button-icon {
     line-height: 14px;
-    font-size: 14px !important;
+    font-size: var(--icon-small);
     margin-right: 5px;
     vertical-align: middle;
     padding-bottom: 3px;
 }
 
 .imageIcon {
-    font-size: 40px !important;
+    font-size: var(--icon-large);
 }
 
 .titleIcon {
     line-height: 45px;
-    font-size: 45px;
+    font-size: var(--icon-large);
     margin-right: 10px;
 }
 
@@ -3908,7 +4995,7 @@ body {
 /* === SEC: FORM CONTROLS & INPUTS === */
 .form-control,
 .loginInput {
-    font-size: 1.3rem !important;
+    font-size: var(--text-control) !important;
     padding: 12px 18px;
     background-color: color-mix(in srgb, var(--surface) 30%, transparent);
     color: var(--onSurface) !important;
@@ -4495,7 +5582,7 @@ p {
 .card h5,
 .card-title {
     margin-bottom: 16px;
-    font-size: 1.2rem;
+    font-size: var(--text-title);
     font-weight: 300;
     color: var(--onBackground) !important;
     letter-spacing: -0.5px;
@@ -4624,7 +5711,7 @@ p {
 }
 
 .side-drawer .drawer-title {
-    font-size: 1.2rem;
+    font-size: var(--text-title);
     font-weight: 650;
     margin: 0;
     display: flex;
@@ -4841,7 +5928,7 @@ img[src$="scrolltop.bmp"] {
     color: var(--onSurface);
     padding: 6px 12px;
     font-family: var(--fontPrimary);
-    font-size: 14px;
+    font-size: var(--text-note);
     font-weight: 500;
     display: flex;
     align-items: center;
@@ -4866,8 +5953,8 @@ img[src$="scrolltop.bmp"] {
     border-radius: 0px;
 }
 
-.header-rab .material-symbols-rounded {
-    font-size: 16px !important;
+.header-rab .material-symbols-sharp {
+    font-size: var(--icon-small);
 }
 
 .sub-header-tab {
@@ -4876,7 +5963,7 @@ img[src$="scrolltop.bmp"] {
     color: var(--onPrimaryContainer);
     padding: 10px 16px;
     font-family: var(--fontPrimary);
-    font-size: 14px;
+    font-size: var(--text-note);
     font-weight: 500;
     display: flex;
     align-items: center;
@@ -4905,8 +5992,8 @@ img[src$="scrolltop.bmp"] {
     border-radius: 0px;
 }
 
-.header-tab .material-symbols-rounded {
-    font-size: 18px !important;
+.header-tab .material-symbols-sharp {
+    font-size: var(--icon-small);
 }
 
 .header-tab.active,
@@ -4948,7 +6035,7 @@ img[src$="scrolltop.bmp"] {
 }
 
 .form-select {
-    font-size: 1.3rem !important;
+    font-size: var(--text-control) !important;
     font-weight: 400;
     padding-left: 15px !important;
     border: 0.5px solid var(--secondary);
@@ -4983,7 +6070,7 @@ img[src$="scrolltop.bmp"] {
 }
 
 .form-check-label {
-    font-size: 1.3rem !important;
+    font-size: var(--text-control) !important;
     font-weight: 400;
 }
 
@@ -5237,26 +6324,6 @@ body.theme-dark {
     --subtext: rgba(255, 255, 255, 0.6);
 }
 
-.material-symbols-sharp {
-    font-family: "Material Symbols Sharp";
-    font-weight: 400;
-    font-style: normal;
-    line-height: 1;
-    letter-spacing: normal;
-    text-transform: none;
-    display: inline-block;
-    white-space: nowrap;
-    word-wrap: normal;
-    direction: ltr;
-    -webkit-font-feature-settings: "liga";
-    font-feature-settings: "liga";
-    -webkit-font-smoothing: antialiased;
-    font-variation-settings:
-        "FILL" 1,
-        "wght" 400,
-        "GRAD" 0,
-        "opsz" 20;
-}
 
 .metro-modal-overlay {
     position: fixed;
@@ -5316,7 +6383,7 @@ body:not(.acrylic-on) .metro-modal-content {
 }
 
 .wp7-app-title {
-    font-size: 14px;
+    font-size: var(--text-note);
     font-weight: 600;
     text-transform: uppercase;
     color: var(--subtext);
@@ -5326,7 +6393,7 @@ body:not(.acrylic-on) .metro-modal-content {
 
 .wp7-app-header {
     font-family: var(--fontPrimary);
-    font-size: 3rem;
+    font-size: var(--text-page);
     font-weight: 200;
     margin: 0 0 20px -3px;
     text-transform: lowercase;
@@ -5444,8 +6511,8 @@ body:not(.acrylic-on) .metro-modal-content {
     color: var(--onPrimary);
 }
 
-.metro-list-btn .material-symbols-rounded {
-    font-size: 28px !important;
+.metro-list-btn .material-symbols-sharp {
+    font-size: var(--icon);
     font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20 !important;
     margin: 0 !important;
     float: none !important;
@@ -5453,7 +6520,7 @@ body:not(.acrylic-on) .metro-modal-content {
 }
 
 .metro-list-btn .button-text {
-    font-size: 1.4rem !important;
+    font-size: var(--text-control) !important;
     font-weight: 400 !important;
     letter-spacing: -0.5px;
     text-transform: lowercase;
@@ -5586,7 +6653,7 @@ body.theme-light:not(.acrylic-on) .metro-list-btn:hover:not(:active) {
     background: none;
     color: inherit;
     font-family: var(--fontPrimary);
-    font-size: clamp(2rem, 8vw, 2.75rem);
+    font-size: var(--text-page);
     font-weight: 200;
     line-height: 1.15;
     letter-spacing: -0.03em;
@@ -5613,6 +6680,7 @@ body.theme-light:not(.acrylic-on) .metro-list-btn:hover:not(:active) {
     margin: 4px 0 2px;
     text-align: left;
     font-weight: 300;
+    text-transform: lowercase;
 }
 
 /* The new description rises into place as the old one is replaced */
@@ -5684,7 +6752,7 @@ body.high-contrast .hios-pivot-header.is-active {
     padding: 2px 0;
     color: inherit !important;
     font-family: var(--fontPrimary);
-    font-size: clamp(2rem, 8vw, 2.75rem);
+    font-size: var(--text-page);
     font-weight: 200;
     line-height: 1.15;
     letter-spacing: -0.03em;
@@ -5692,8 +6760,8 @@ body.high-contrast .hios-pivot-header.is-active {
     text-transform: lowercase;
 }
 
-.hios-page-title .material-symbols-rounded {
-    font-size: 0.8em;
+.hios-page-title .material-symbols-sharp {
+    font-size: var(--icon);
 }
 /* google-sans-flex-canadian-aboriginal-wght-normal */
 @font-face {
