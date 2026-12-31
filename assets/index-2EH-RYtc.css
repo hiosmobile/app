@@ -655,8 +655,8 @@ body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
 
 /* Edit mode: the others dim, the selected one gets buttons */
 .hios-live-tile.is-editing {
-  opacity: 0.55;
-  transform: scale(0.94);
+  opacity: 0.8;
+  transform: scale(0.95);
 }
 
 .hios-live-tile.is-editing.is-selected {
@@ -665,6 +665,7 @@ body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
   transform: none;
   cursor: grab;
   touch-action: none;
+  box-shadow: 0 0 0 2px var(--onSurface), 0 10px 28px rgba(0, 0, 0, 0.35);
 }
 
 .hios-live-tile.is-dragging {
@@ -867,31 +868,109 @@ body.acrylic-on .hios-live-grid .hios-cal-day.is-today {
 /* Edit mode controls */
 .hios-tile-btn {
   position: absolute;
-  right: -10px;
+  right: -8px;
   z-index: 12;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: 2px solid var(--onSurface);
+  border: 0;
   border-radius: 50%;
-  background: var(--surface);
-  color: var(--onSurface);
+  background: var(--onSurface);
+  color: var(--surface);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  animation: hios-tile-btn-in 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+@keyframes hios-tile-btn-in {
+  from {
+    scale: 0;
+  }
 }
 
 .hios-tile-btn .material-symbols-rounded {
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .hios-tile-unpin-btn {
-  top: -10px;
+  top: -8px;
 }
 
 .hios-tile-resize-btn {
-  bottom: -10px;
+  bottom: -8px;
+}
+
+/* Edit mode app bar */
+.hios-edit-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(90px + var(--nav-pad-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 1001;
+  display: flex;
+  width: min(420px, calc(100vw - 24px));
+  border: 0.5px solid var(--glass-border);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%);
+  color: var(--onSurface);
+  animation: hios-edit-bar-in 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+body:not(.acrylic-on) .hios-edit-bar {
+  background: var(--surface);
+}
+
+@media (min-width: 600px) {
+  .hios-edit-bar {
+    bottom: calc(16px + var(--nav-pad-bottom, 0px));
+  }
+}
+
+@keyframes hios-edit-bar-in {
+  from {
+    translate: 0 24px;
+  }
+}
+
+.hios-edit-action {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.8rem;
+  text-transform: lowercase;
+  cursor: pointer;
+}
+
+.hios-edit-action:hover {
+  background: color-mix(in srgb, var(--onSurface) 8%, transparent);
+}
+
+.hios-edit-action:active {
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+
+/* Room to scroll the last tiles clear of the bar */
+.hios-live-grid:has(.hios-live-tile.is-editing) {
+  margin-bottom: 110px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hios-tile-btn,
+  .hios-edit-bar {
+    animation: none;
+  }
 }
 
 .hios-tile-pin-slot {
@@ -1090,7 +1169,7 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 }
 
 .hios-live-tile.is-editing:not(.is-selected) .hios-cube-face {
-  opacity: 0.55;
+  opacity: 0.8;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1107,6 +1186,214 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+/* src/pages/adminDashboard.css */
+.hios-admin,
+.hios-admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hios-admin {
+  margin-top: 12px;
+}
+
+.hios-admin > .card,
+.hios-admin .hios-admin-list > .card,
+.hios-admin .row .card {
+  margin: 0;
+}
+
+/* Status counts, which also filter the list */
+.hios-admin-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.hios-admin-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 0;
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  color: var(--onSurface);
+  text-align: left;
+}
+
+.hios-admin-stat[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+
+.hios-admin-count {
+  font-size: 2.4rem;
+  font-weight: 200;
+  line-height: 1.1;
+}
+
+.hios-admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hios-admin-filters > * {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+.hios-admin-search {
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  color: var(--onSurface);
+}
+
+.hios-admin-search::placeholder {
+  color: color-mix(in srgb, var(--onSurface) 65%, transparent);
+}
+
+/* One record: a quiet summary that opens to show the rest */
+.hios-admin .card.hios-admin-record {
+  border-left: 4px solid var(--secondaryContainer) !important;
+  text-align: left;
+}
+
+.hios-admin .card.hios-admin-record.is-pending {
+  border-left-color: var(--primary) !important;
+}
+
+.hios-admin .card.hios-admin-record.is-approved {
+  border-left-color: var(--tertiary) !important;
+}
+
+.hios-admin .card.hios-admin-record.is-denied {
+  border-left-color: var(--error) !important;
+}
+
+.hios-admin-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 18px;
+  border: 0;
+  background: none;
+  color: var(--onSurface);
+  text-align: left;
+}
+
+.hios-admin-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hios-admin-name {
+  color: var(--primary);
+  font-size: 1.4rem;
+  font-weight: 300;
+  text-transform: capitalize;
+}
+
+.hios-admin-meta {
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+
+.hios-admin-row-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.hios-admin-allergy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--error);
+  font-weight: 700;
+}
+
+.hios-admin-allergy .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.hios-admin-details {
+  padding: 0 18px 18px;
+}
+
+.hios-admin-details dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 0 0 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.hios-admin-details dt {
+  font-size: 0.8rem;
+  font-weight: 400;
+  opacity: 0.65;
+}
+
+.hios-admin-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.hios-admin-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.hios-admin-actions .hios-admin-action {
+  flex: 1;
+  justify-content: center;
+  min-height: 52px;
+  margin: 0;
+}
+
+.hios-admin-actions .is-main {
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+
+.hios-admin-actions .is-deny {
+  background: var(--errorContainer);
+  color: var(--onErrorContainer);
+}
+
+.hios-admin-delete {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--error);
+  font-size: 0.85rem;
+}
+
+.hios-admin-delete .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.hios-admin-stat:focus-visible,
+.hios-admin-row:focus-visible,
+.hios-admin-search:focus-visible,
+.hios-admin-delete:focus-visible {
+  outline: 3px solid var(--onSurface);
+  outline-offset: -3px;
 }
 .rota-shell {
     display: flex;
