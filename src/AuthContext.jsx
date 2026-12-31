@@ -11,7 +11,6 @@ import {
   sendEmailVerification,
   GoogleAuthProvider,
   signInWithPopup,
-  signInWithCredential,
 } from "firebase/auth";
 
 const AuthContext = createContext();
@@ -32,22 +31,8 @@ export function AuthProvider({ children }) {
     return signInWithEmailAndPassword(auth, email, password);
   }
 
-  async function loginWithGoogle() {
-    if (window.flutter_inappwebview) {
-      try {
-        const res = await window.flutter_inappwebview.callHandler("nativeGoogleSignIn");
-        if (res?.success && res?.idToken) {
-          const credential = GoogleAuthProvider.credential(res.idToken);
-          return await signInWithCredential(auth, credential);
-        }
-        throw new Error(res?.error || "Google Sign-In failed.");
-      } catch (error) {
-        console.error("Native Google Sign-In Error:", error);
-        throw error;
-      }
-    } else {
-      return signInWithPopup(auth, googleProvider);
-    }
+  function loginWithGoogle() {
+    return signInWithPopup(auth, googleProvider);
   }
 
   async function signup(email, password, name) {

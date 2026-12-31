@@ -1,14 +1,12 @@
-import React, { useEffect } from "react";
+import React from "react";
 import {
   HashRouter,
   Routes,
   Route,
   Navigate,
-  useNavigate,
 } from "react-router-dom";
 import { ThemeProvider } from "../components/ThemeContext";
 import { AuthProvider, useAuth } from "./AuthContext";
-import { App as CapacitorApp } from "@capacitor/app";
 
 // Layouts
 import Layout from "../components/Layout.jsx";
@@ -265,38 +263,11 @@ function AppRoutes() {
   );
 }
 
-// =========================================
-// ANDROID NATIVE BACK BUTTON HANDLER
-// =========================================
-function NativeBackButtonHandler() {
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const handleBackButton = CapacitorApp.addListener(
-      "backButton",
-      ({ canGoBack }) => {
-        if (canGoBack) {
-          navigate(-1); // Tell React Router to go back one page
-        } else {
-          CapacitorApp.exitApp(); // If there is no history left, close the app natively
-        }
-      },
-    );
-
-    return () => {
-      handleBackButton.then((listener) => listener.remove());
-    };
-  }, [navigate]);
-
-  return null; // This component renders nothing visually
-}
-
 export default function App() {
   return (
     <AuthProvider>
       <ThemeProvider>
         <HashRouter>
-          <NativeBackButtonHandler />
           <AppRoutes />
           <RevealHighlight />
           <MessageDialog />
