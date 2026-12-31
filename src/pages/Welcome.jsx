@@ -9,6 +9,7 @@ import {
   Row,
   Col,
   Modal,
+  Dropdown,
 } from "../../components/HiMaterial";
 import {
   RewardsCodeWidget,
@@ -21,6 +22,14 @@ import { useAuth } from "../AuthContext";
 import { db } from "../firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import FabMenu from "../../components/FabMenu";
+import LiveTileBoard from "../features/liveTiles/LiveTileBoard";
+import {
+  BREAKPOINT_COLS,
+  DEFAULT_LAYOUTS_BY_BREAKPOINT,
+  MODE_STORAGE_KEY,
+  STORAGE_KEY,
+  findFirstOpenSlot,
+} from "../features/liveTiles/tileRegistry";
 
 const WIDGET_REGISTRY = {
   rewardsCode: {
@@ -28,12 +37,16 @@ const WIDGET_REGISTRY = {
     label: "member pass",
     icon: "qr_code_2",
     appName: "rewards",
+    defaultW: 1,
+    defaultH: 1,
   },
   pointsBalance: {
     id: "pointsBalance",
     label: "points balance",
     icon: "stars",
     appName: "rewards",
+    defaultW: 2,
+    defaultH: 1,
   },
   weather: {
     id: "weather",
@@ -41,6 +54,8 @@ const WIDGET_REGISTRY = {
     icon: "partly_cloudy_day",
     color: "var(--primary)",
     appName: "weather",
+    defaultW: 2,
+    defaultH: 2,
   },
   calendar: {
     id: "calendar",
@@ -48,12 +63,16 @@ const WIDGET_REGISTRY = {
     icon: "calendar_month",
     color: "var(--primary)",
     appName: "schedule",
+    defaultW: 4,
+    defaultH: 2,
   },
   quickActions: {
     id: "quickActions",
     label: "quick actions",
     icon: "bolt",
     appName: "shortcuts",
+    defaultW: 1,
+    defaultH: 1,
   },
 };
 
@@ -76,6 +95,102 @@ function normalizeWidgets(raw) {
   return [...DEFAULT_WIDGETS];
 }
 
+function normalizeBreakpointTiles(raw, activeWidgetIds, breakpoint) {
+  const cols = BREAKPOINT_COLS[breakpoint];
+  const presets = DEFAULT_LAYOUTS_BY_BREAKPOINT[breakpoint];
+  const validIds = new Set(
+    (activeWidgetIds?.length ? activeWidgetIds : DEFAULT_WIDGETS).filter(
+      (id) => Boolean(WIDGET_REGISTRY[id])
+    )
+  );
+
+  const placed = Array.isArray(raw)
+    ? raw
+        .filter(
+          (t) =>
+            t &&
+            validIds.has(t.id) &&
+            typeof t.x === "number" &&
+            typeof t.y === "number" &&
+            typeof t.w === "number" &&
+            typeof t.h === "number"
+        )
+        .map((t) => ({
+          id: t.id,
+          x: Math.max(0, Math.floor(t.x)),
+          y: Math.max(0, Math.floor(t.y)),
+          w: Math.min(cols, Math.max(1, Math.floor(t.w))),
+          h: Math.min(2, Math.max(1, Math.floor(t.h))),
+        }))
+    : [];
+
+  const present = new Set(placed.map((t) => t.id));
+
+  presets.forEach((preset) => {
+    if (validIds.has(preset.id) && !present.has(preset.id)) {
+      const slot =
+        placed.length === 0
+          ? { x: preset.x, y: preset.y }
+          : findFirstOpenSlot(placed, preset.w, preset.h, cols);
+      placed.push({
+        id: preset.id,
+        x: slot.x,
+        y: slot.y,
+        w: preset.w,
+        h: preset.h,
+      });
+      present.add(preset.id);
+    }
+  });
+
+  validIds.forEach((id) => {
+    if (!present.has(id)) {
+      const meta = WIDGET_REGISTRY[id];
+      const w = Math.min(cols, meta?.defaultW || 1);
+      const h = meta?.defaultH || 1;
+      const slot = findFirstOpenSlot(placed, w, h, cols);
+      placed.push({ id, x: slot.x, y: slot.y, w, h });
+    }
+  });
+
+  return placed;
+}
+
+function normalizeAllLayouts(raw, activeWidgetIds, legacyV3) {
+  const source =
+    raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+
+  // Carry over your existing mobile layout from liveTilesLayoutV3 automatically
+  const mobileSeed =
+    source.mobile ||
+    (Array.isArray(legacyV3)
+      ? legacyV3
+      : DEFAULT_LAYOUTS_BY_BREAKPOINT.mobile);
+
+  return {
+    desktop: normalizeBreakpointTiles(
+      source.desktop || DEFAULT_LAYOUTS_BY_BREAKPOINT.desktop,
+      activeWidgetIds,
+      "desktop"
+    ),
+    tablet: normalizeBreakpointTiles(
+      source.tablet || DEFAULT_LAYOUTS_BY_BREAKPOINT.tablet,
+      activeWidgetIds,
+      "tablet"
+    ),
+    mobile: normalizeBreakpointTiles(mobileSeed, activeWidgetIds, "mobile"),
+  };
+}
+
+function loadInitialMode() {
+  try {
+    const saved = localStorage.getItem(MODE_STORAGE_KEY);
+    return saved === "compact-tiles" ? "compact-tiles" : "comfortable";
+  } catch {
+    return "comfortable";
+  }
+}
+
 export default function Home() {
   const { currentUser } = useAuth();
 
@@ -88,12 +203,32 @@ export default function Home() {
     }
   });
 
+  const [dashboardMode, setDashboardMode] = useState(loadInitialMode);
+  const [userProfile, setUserProfile] = useState(null);
+
+  const [liveTileLayouts, setLiveTileLayouts] = useState(() => {
+    try {
+      const cachedWidgets = localStorage.getItem("hiosDashboardLayout");
+      const activeIds = cachedWidgets
+        ? normalizeWidgets(JSON.parse(cachedWidgets))
+        : DEFAULT_WIDGETS;
+      const cached = localStorage.getItem(STORAGE_KEY);
+      return normalizeAllLayouts(
+        cached ? JSON.parse(cached) : null,
+        activeIds
+      );
+    } catch {
+      return normalizeAllLayouts(null, DEFAULT_WIDGETS);
+    }
+  });
+
   const [isEditing, setIsEditing] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isModeModalOpen, setIsModeModalOpen] = useState(false);
   const [activeApp, setActiveApp] = useState(null);
   const [isFabOpen, setIsFabOpen] = useState(false);
 
-  // Drag-and-drop & FLIP animation state
+  // Drag-and-drop & FLIP animation state (comfortable mode)
   const [draggedId, setDraggedId] = useState(null);
   const [dragOverId, setDragOverId] = useState(null);
   const itemRefs = useRef(new Map());
@@ -128,13 +263,10 @@ export default function Home() {
     setActiveApp(null);
   };
 
-  // Capture bounding boxes before any reorder for smooth FLIP animations
   const capturePositions = () => {
     const map = new Map();
     itemRefs.current.forEach((el, id) => {
-      if (el) {
-        map.set(id, el.getBoundingClientRect());
-      }
+      if (el) map.set(id, el.getBoundingClientRect());
     });
     prevRectsRef.current = map;
   };
@@ -153,7 +285,6 @@ export default function Home() {
       if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
         el.style.transition = "none";
         el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-        // Force reflow
         el.getBoundingClientRect();
         el.style.transition = "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)";
         el.style.transform = "translate3d(0, 0, 0)";
@@ -169,13 +300,46 @@ export default function Home() {
       try {
         const docRef = doc(db, "users", currentUser.uid);
         const snap = await getDoc(docRef);
-        if (snap.exists() && snap.data().dashboardLayout) {
-          const normalized = normalizeWidgets(snap.data().dashboardLayout);
-          setWidgets(normalized);
+        if (!snap.exists()) return;
+        const data = snap.data();
+        setUserProfile(data);
+
+        let nextWidgets = widgets;
+        if (data.dashboardLayout) {
+          nextWidgets = normalizeWidgets(data.dashboardLayout);
+          setWidgets(nextWidgets);
           localStorage.setItem(
             "hiosDashboardLayout",
-            JSON.stringify(normalized)
+            JSON.stringify(nextWidgets)
           );
+        }
+
+        if (
+          data.dashboardLayoutMode === "comfortable" ||
+          data.dashboardLayoutMode === "compact-tiles"
+        ) {
+          setDashboardMode(data.dashboardLayoutMode);
+          localStorage.setItem(MODE_STORAGE_KEY, data.dashboardLayoutMode);
+        }
+
+        if (
+          data.liveTilesLayoutsV4 &&
+          typeof data.liveTilesLayoutsV4 === "object"
+        ) {
+          const synced = normalizeAllLayouts(
+            data.liveTilesLayoutsV4,
+            nextWidgets
+          );
+          setLiveTileLayouts(synced);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(synced));
+        } else {
+          const synced = normalizeAllLayouts(
+            null,
+            nextWidgets,
+            data.liveTilesLayoutV3
+          );
+          setLiveTileLayouts(synced);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(synced));
         }
       } catch (error) {
         console.error("Failed to load dashboard config:", error);
@@ -184,20 +348,57 @@ export default function Home() {
     fetchDashboard();
   }, [currentUser]);
 
+  const persistUserPatch = (patch) => {
+    if (!currentUser) return;
+    const docRef = doc(db, "users", currentUser.uid);
+    setDoc(docRef, patch, { merge: true }).catch((err) =>
+      console.error("Failed to save dashboard config:", err)
+    );
+  };
+
   const saveWidgets = (nextList) => {
     capturePositions();
     setWidgets(nextList);
     localStorage.setItem("hiosDashboardLayout", JSON.stringify(nextList));
-    if (currentUser) {
-      const docRef = doc(db, "users", currentUser.uid);
-      setDoc(docRef, { dashboardLayout: nextList }, { merge: true }).catch(
-        (err) => console.error("Failed to save dashboard config:", err)
-      );
-    }
+
+    const nextLayouts = normalizeAllLayouts(liveTileLayouts, nextList);
+    setLiveTileLayouts(nextLayouts);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextLayouts));
+
+    persistUserPatch({
+      dashboardLayout: nextList,
+      liveTilesLayoutsV4: nextLayouts,
+    });
+  };
+
+  const saveLiveTilesForBreakpoint = (nextTiles, breakpoint) => {
+    const nextLayouts = {
+      ...liveTileLayouts,
+      [breakpoint]: nextTiles,
+    };
+    setLiveTileLayouts(nextLayouts);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextLayouts));
+    persistUserPatch({ liveTilesLayoutsV4: nextLayouts });
+  };
+
+  const handleModeChange = (nextMode) => {
+    setDashboardMode(nextMode);
+    localStorage.setItem(MODE_STORAGE_KEY, nextMode);
+    persistUserPatch({ dashboardLayoutMode: nextMode });
   };
 
   const resetLayout = () => {
-    saveWidgets([...DEFAULT_WIDGETS]);
+    capturePositions();
+    const nextWidgets = [...DEFAULT_WIDGETS];
+    const resetLayouts = normalizeAllLayouts(null, nextWidgets);
+    setWidgets(nextWidgets);
+    setLiveTileLayouts(resetLayouts);
+    localStorage.setItem("hiosDashboardLayout", JSON.stringify(nextWidgets));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(resetLayouts));
+    persistUserPatch({
+      dashboardLayout: nextWidgets,
+      liveTilesLayoutsV4: resetLayouts,
+    });
   };
 
   const removeWidget = (idToRemove) => {
@@ -222,7 +423,6 @@ export default function Home() {
     saveWidgets(updated);
   };
 
-  // Pointer-based Drag & Drop (works seamlessly for both mouse and mobile touch)
   const handleHandlePointerDown = (e, id) => {
     if (!isEditing) return;
     e.preventDefault();
@@ -278,7 +478,6 @@ export default function Home() {
     (w) => !widgets.includes(w.id)
   );
 
-  // Split unified list cleanly into left and right columns on desktop
   const splitIndex = Math.ceil(widgets.length / 2);
   const leftWidgets = widgets.slice(0, splitIndex);
   const rightWidgets = widgets.slice(splitIndex);
@@ -355,14 +554,21 @@ export default function Home() {
     }
   };
 
-  const renderWidgetCard = (widgetId, colName, indexInCol, totalInCol, globalIndex) => {
+  const renderWidgetCard = (
+    widgetId,
+    colName,
+    indexInCol,
+    totalInCol,
+    globalIndex
+  ) => {
     const delayNum = Math.min(globalIndex + 2, 10);
     const animClass = !isEditing ? `metro-anim-list-item delay-${delayNum}` : "";
 
     let joinClass = "joinBottom";
     if (!isEditing && totalInCol > 0) {
       if (colName === "left") {
-        joinClass = indexInCol === totalInCol - 1 ? "joinBottomLeft" : "joinMiddle";
+        joinClass =
+          indexInCol === totalInCol - 1 ? "joinBottomLeft" : "joinMiddle";
       } else {
         if (totalInCol === 1) {
           joinClass = "joinBottomRight";
@@ -503,7 +709,7 @@ export default function Home() {
           <Col size={12}>
             <Card
               className={`metro-anim-list-item delay-1 ${
-                !isEditing ? "joinTop pb-3" : "joinTop pb-3 mb-2"
+                !isEditing ? "joinTop pb-3" : "joinTop pb-3 mb-1"
               }`}
               bodyClass="d-flex flex-wrap justify-content-between align-items-center gap-3"
             >
@@ -518,17 +724,41 @@ export default function Home() {
                 </h1>
                 <p id="para" className="subtitle mb-0 mt-0">
                   {isEditing
-                    ? "drag any widget handle to reorder your dashboard."
+                    ? dashboardMode === "compact-tiles"
+                      ? "drag tiles anywhere on the grid, or drag a corner to resize."
+                      : "drag any widget handle to reorder your dashboard."
                     : getMessage()}
                 </p>
               </div>
 
               {isEditing && (
                 <div className="d-flex flex-wrap align-items-center gap-1">
+                  <RippleButton
+                    type="button"
+                    className="metro-list-btn m-0 joinLeft justify-content-center"
+                    style={{
+                      backgroundColor: "var(--secondaryContainer)",
+                      color: "var(--onSecondaryContainer)",
+                      padding: "0 14px",
+                      height: "42px",
+                    }}
+                    onClick={() => setIsModeModalOpen(true)}
+                  >
+                    <span
+                      className="material-symbols-rounded"
+                      style={{ fontSize: "18px" }}
+                    >
+                      dashboard_customize
+                    </span>
+                    <span className="button-text" style={{ fontSize: "0.9rem" }}>
+                      mode
+                    </span>
+                  </RippleButton>
+
                   {availableToAdd.length > 0 && (
                     <RippleButton
                       type="button"
-                      className="metro-list-btn m-0 joinLeft justify-content-center"
+                      className="metro-list-btn m-0 joinMiddle justify-content-center"
                       style={{
                         backgroundColor: "var(--primaryContainer)",
                         color: "var(--onPrimaryContainer)",
@@ -543,7 +773,10 @@ export default function Home() {
                       >
                         add_circle
                       </span>
-                      <span className="button-text" style={{ fontSize: "0.9rem" }}>
+                      <span
+                        className="button-text"
+                        style={{ fontSize: "0.9rem" }}
+                      >
                         add ({availableToAdd.length})
                       </span>
                     </RippleButton>
@@ -551,9 +784,7 @@ export default function Home() {
 
                   <RippleButton
                     type="button"
-                    className={`metro-list-btn m-0 ${
-                      availableToAdd.length > 0 ? "joinMiddle" : "joinLeft"
-                    } justify-content-center`}
+                    className="metro-list-btn m-0 joinMiddle justify-content-center"
                     style={{
                       backgroundColor: "var(--secondaryContainer)",
                       color: "var(--onSecondaryContainer)",
@@ -600,7 +831,19 @@ export default function Home() {
           </Col>
         </Row>
 
-        {widgets.length === 0 ? (
+        {dashboardMode === "compact-tiles" ? (
+          <LiveTileBoard
+            layouts={liveTileLayouts}
+            editMode={isEditing}
+            currentUser={currentUser}
+            userProfile={userProfile}
+            canAddMore={availableToAdd.length > 0}
+            onOpenApp={openApp}
+            onUpdateTiles={saveLiveTilesForBreakpoint}
+            onRemoveTile={removeWidget}
+            onOpenAddModal={() => setIsAddModalOpen(true)}
+          />
+        ) : widgets.length === 0 ? (
           <Row>
             <Col size={12}>
               <Card className="joinBottom text-center py-5">
@@ -669,6 +912,52 @@ export default function Home() {
         onClose={() => setIsFabOpen(false)}
         onEditDashboard={() => setIsEditing(true)}
       />
+
+      {/* Dashboard Mode Modal */}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <Modal
+            isOpen={isModeModalOpen}
+            onClose={() => setIsModeModalOpen(false)}
+            appName="dashboard"
+            title="layout mode"
+            color="var(--primary)"
+          >
+            <div className="text-start mt-2">
+              <div className="settings-group mb-3">
+                <Dropdown
+                  value={dashboardMode}
+                  onChange={handleModeChange}
+                  options={[
+                    { value: "comfortable", label: "comfortable (classic cards)" },
+                    { value: "compact-tiles", label: "compact tiles (live tiles)" },
+                  ]}
+                  className="joinTop"
+                />
+                <InfoBubble
+                  icon="dashboard_customize"
+                  title="choose how your tiles behave"
+                  className="joinBottom"
+                >
+                  comfortable keeps your two-column joined widgets. compact tiles uses a free 2D grid with independent desktop, tablet, and mobile layouts.
+                </InfoBubble>
+              </div>
+
+              <RippleButton
+                type="button"
+                className="metro-list-btn w-100 m-0 full justify-content-center"
+                style={{
+                  backgroundColor: "var(--primary)",
+                  color: "var(--onPrimary)",
+                }}
+                onClick={() => setIsModeModalOpen(false)}
+              >
+                <span className="button-text">done</span>
+              </RippleButton>
+            </div>
+          </Modal>,
+          document.body
+        )}
 
       {/* Add Widget Modal */}
       {typeof document !== "undefined" &&
@@ -747,6 +1036,9 @@ export default function Home() {
               {activeApp === "calendar" && <DateWidget isExpanded={false} />}
               {activeApp === "rewardsCode" && <RewardsCodeWidget />}
               {activeApp === "pointsBalance" && <PointsBalanceWidget />}
+              {activeApp === "quickActions" && (
+                <QuickActionsWidget isEditing={false} />
+              )}
 
               <RippleButton
                 type="button"

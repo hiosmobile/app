@@ -54,6 +54,7 @@ import AppFeedback from "./pages/help/AppFeedback.jsx";
 import FullscreenViewer from "./pages/FullscreenViewer";
 
 import AdminDashboard from "./pages/AdminDashboard.jsx";
+import HiRota from "./pages/HiRota.jsx";
 
 function AppRoutes() {
   const { currentUser, logout } = useAuth();

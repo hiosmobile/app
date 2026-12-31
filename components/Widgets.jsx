@@ -140,7 +140,7 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
           style={{
             backgroundColor: "var(--primaryContainer)",
             padding: "16px",
-            borderRadius: "25px",
+            borderRadius: "0px",
           }}
         >
           <img
@@ -150,7 +150,7 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
             style={{
               width: "100%",
               maxWidth: "160px",
-              borderRadius: "18px",
+              borderRadius: "0px",
               backgroundColor: "#ffffff",
               padding: "6px",
             }}
@@ -448,7 +448,7 @@ export function PointsBalanceWidget({
               height: "6px",
               width: "100%",
               backgroundColor: "color-mix(in srgb, var(--surface) 45%, transparent)",
-              borderRadius: "999px",
+              borderRadius: "0px",
               overflow: "hidden",
             }}
           >
@@ -457,7 +457,7 @@ export function PointsBalanceWidget({
                 width: `${progressPercentage}%`,
                 height: "100%",
                 backgroundColor: "var(--primary)",
-                borderRadius: "999px",
+                borderRadius: "0px",
                 transition: "width 0.4s ease",
               }}
             />
@@ -793,7 +793,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
             border: "0.5px solid var(--outline)",
           }}
         >
-          {/* Location & Edit Pill */}
+          {/* Location & Edit Button */}
           <div className="d-flex justify-content-between align-items-center mb-3">
             <div className="d-flex align-items-center" style={{ gap: "6px" }}>
               <i
@@ -822,7 +822,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                 backgroundColor:
                   "color-mix(in srgb, var(--surface) 55%, transparent)",
                 border: "none",
-                borderRadius: "999px",
+                borderRadius: "0px",
                 padding: "6px 14px",
                 display: "flex",
                 alignItems: "center",
@@ -923,7 +923,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
               style={{
                 backgroundColor:
                   "color-mix(in srgb, var(--tertiaryContainer) 45%, transparent)",
-                borderRadius: "6px 6px 6px var(--radius-card)",
+                borderRadius: "0px",
                 padding: "14px 16px",
                 display: "flex",
                 flexDirection: "column",
@@ -974,7 +974,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
               style={{
                 backgroundColor:
                   "color-mix(in srgb, var(--tertiaryContainer) 45%, transparent)",
-                borderRadius: "6px 6px var(--radius-card) 6px",
+                borderRadius: "0px",
                 padding: "14px 16px",
                 display: "flex",
                 flexDirection: "column",
@@ -1182,7 +1182,7 @@ export function DateWidget({ className = "", isExpanded = false }) {
               key={idx}
               style={{
                 aspectRatio: "1/1",
-                borderRadius: "5px",
+                borderRadius: "0px",
                 display: "flex",
                 justifyContent: "flex-end",
                 alignItems: "flex-end",

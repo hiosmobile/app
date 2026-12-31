@@ -16,6 +16,9 @@ export const ThemeProvider = ({ children }) => {
   const [acrylicEnabled, setAcrylicEnabled] = useState(
     localStorage.getItem("hiosAcrylicEnabled") !== "false",
   );
+  const [glassTint, setGlassTint] = useState(
+    localStorage.getItem("hiosGlassTint") || "off",
+  );
   const [autoColor, setAutoColor] = useState(
     localStorage.getItem("hiosAutoColor") !== "false",
   );
@@ -61,7 +64,6 @@ export const ThemeProvider = ({ children }) => {
   // Sync from Firebase
   useEffect(() => {
     async function syncFromCloud() {
-      // 1. If auth is still loading or user is logged out, reset the lock and abort
       if (!currentUser) {
         setIsCloudLoaded(false);
         return;
@@ -78,6 +80,8 @@ export const ThemeProvider = ({ children }) => {
             setBackgroundEnabled(cloudTheme.backgroundEnabled);
           if (cloudTheme.acrylicEnabled !== undefined)
             setAcrylicEnabled(cloudTheme.acrylicEnabled);
+          if (cloudTheme.glassTint !== undefined)
+            setGlassTint(cloudTheme.glassTint);
           if (cloudTheme.autoColor !== undefined)
             setAutoColor(cloudTheme.autoColor);
           if (cloudTheme.wallpaperTheme !== undefined)
@@ -92,7 +96,6 @@ export const ThemeProvider = ({ children }) => {
       } catch (error) {
         console.error("Failed to sync theme from cloud:", error);
       } finally {
-        // 2. Only unlock the ability to save to the cloud AFTER the fetch completes
         setIsCloudLoaded(true);
       }
     }
@@ -102,7 +105,6 @@ export const ThemeProvider = ({ children }) => {
 
   // Apply classes and save to local/cloud
   useEffect(() => {
-    // Safely update the theme class without destroying other classes on the body
     if (prevThemeRef.current) {
       document.body.classList.remove(prevThemeRef.current);
     }
@@ -123,14 +125,24 @@ export const ThemeProvider = ({ children }) => {
       document.body.classList.remove("background-off");
     }
 
-    if (backgroundEnabled && acrylicEnabled && !highContrastEnabled) {
+    const isGlassActive =
+      backgroundEnabled && acrylicEnabled && !highContrastEnabled;
+
+    if (isGlassActive) {
       document.body.classList.add("acrylic-on");
     } else {
       document.body.classList.remove("acrylic-on");
     }
 
+    if (isGlassActive && glassTint && glassTint !== "off") {
+      document.body.setAttribute("data-glass-tint", glassTint);
+    } else {
+      document.body.removeAttribute("data-glass-tint");
+    }
+
     localStorage.setItem("hiosBackgroundEnabled", backgroundEnabled);
     localStorage.setItem("hiosAcrylicEnabled", acrylicEnabled);
+    localStorage.setItem("hiosGlassTint", glassTint);
     localStorage.setItem("hiosAutoColor", autoColor);
     localStorage.setItem("hiosWallpaperTheme", wallpaperTheme);
     localStorage.setItem("hiosGenericColor", genericColor);
@@ -148,6 +160,7 @@ export const ThemeProvider = ({ children }) => {
           theme: {
             backgroundEnabled,
             acrylicEnabled,
+            glassTint,
             autoColor,
             wallpaperTheme,
             genericColor,
@@ -161,6 +174,7 @@ export const ThemeProvider = ({ children }) => {
   }, [
     backgroundEnabled,
     acrylicEnabled,
+    glassTint,
     autoColor,
     wallpaperTheme,
     genericColor,
@@ -176,13 +190,11 @@ export const ThemeProvider = ({ children }) => {
     const basePath = "assets/backgrounds/";
     let isDark = false;
 
-    // 1. Check Wallpaper Specific Setting
     if (darkModePref === "dark") {
       isDark = true;
     } else if (darkModePref === "light") {
       isDark = false;
     } else {
-      // 2. If Auto, fall back to reactive system preference
       isDark = systemPrefersDark;
     }
 
@@ -198,6 +210,8 @@ export const ThemeProvider = ({ children }) => {
         setBackgroundEnabled,
         acrylicEnabled,
         setAcrylicEnabled,
+        glassTint,
+        setGlassTint,
         autoColor,
         setAutoColor,
         wallpaperTheme,

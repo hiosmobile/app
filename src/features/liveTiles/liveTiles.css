@@ -1,0 +1,530 @@
+/* src/features/liveTiles/liveTiles.css */
+:root {
+  --hios-tile-gap: 4px;
+
+  /* Tile surface defaults (overridden by glass-on / glass-off + tint modes) */
+  --tile-bg: color-mix(in srgb, var(--surface) 84%, var(--primaryContainer) 16%);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+  --tile-border: color-mix(in srgb, var(--outline) 28%, transparent);
+  --tile-blur: 0px;
+  --tile-back-bg: color-mix(in srgb, var(--tile-bg) 88%, #000000 12%);
+}
+
+/* Windows 10-style subtle palette glass (default when acrylic-on is active) */
+body.acrylic-on .hios-live-grid {
+  --tile-blur: 20px;
+  --tile-bg: color-mix(in srgb, var(--surface) 72%, transparent);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+  --tile-border: color-mix(in srgb, var(--onSurface) 14%, transparent);
+}
+
+body.acrylic-on .hios-tile-weather {
+  --tile-bg: color-mix(in srgb, var(--primaryContainer) 42%, var(--surface) 38%);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+}
+
+body.acrylic-on .hios-tile-pointsBalance {
+  --tile-bg: color-mix(in srgb, var(--secondaryContainer) 45%, var(--surface) 35%);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+}
+
+body.acrylic-on .hios-tile-rewardsCode {
+  --tile-bg: color-mix(in srgb, var(--primary) 52%, var(--surface) 28%);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+}
+
+body.acrylic-on .hios-tile-quickActions {
+  --tile-bg: color-mix(
+    in srgb,
+    var(--tertiaryContainer, var(--secondaryContainer)) 44%,
+    var(--surface) 36%
+  );
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+}
+
+body.acrylic-on .hios-tile-calendar {
+  --tile-bg: color-mix(in srgb, var(--surface) 64%, var(--primaryContainer) 12%);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+}
+
+/* Optional bolder glass tint when user picks data-glass-tint="bold" */
+body.acrylic-on[data-glass-tint="bold"] .hios-tile-weather {
+  --tile-bg: color-mix(in srgb, var(--primaryContainer) 56%, transparent);
+  --tile-fg: var(--onPrimaryContainer, var(--onSurface));
+}
+
+body.acrylic-on[data-glass-tint="bold"] .hios-tile-pointsBalance {
+  --tile-bg: color-mix(in srgb, var(--secondaryContainer) 58%, transparent);
+  --tile-fg: var(--onSecondaryContainer, var(--onSurface));
+}
+
+body.acrylic-on[data-glass-tint="bold"] .hios-tile-rewardsCode {
+  --tile-bg: color-mix(in srgb, var(--primary) 68%, transparent);
+  --tile-fg: var(--onPrimary);
+  --tile-accent: var(--onPrimary);
+}
+
+body.acrylic-on[data-glass-tint="bold"] .hios-tile-quickActions {
+  --tile-bg: color-mix(
+    in srgb,
+    var(--tertiaryContainer, var(--secondaryContainer)) 58%,
+    transparent
+  );
+  --tile-fg: var(--onTertiaryContainer, var(--onSurface));
+}
+
+/* Glass OFF: solid, bolder flat Metro blocks using the app palette */
+body:not(.acrylic-on) .hios-live-grid,
+.background-off .hios-live-grid {
+  --tile-blur: 0px;
+  --tile-border: color-mix(in srgb, var(--outline) 32%, transparent);
+}
+
+body:not(.acrylic-on) .hios-tile-weather,
+.background-off .hios-tile-weather {
+  --tile-bg: var(--primaryContainer);
+  --tile-fg: var(--onPrimaryContainer);
+  --tile-accent: var(--primary);
+}
+
+body:not(.acrylic-on) .hios-tile-pointsBalance,
+.background-off .hios-tile-pointsBalance {
+  --tile-bg: var(--secondaryContainer);
+  --tile-fg: var(--onSecondaryContainer);
+  --tile-accent: var(--secondary);
+}
+
+body:not(.acrylic-on) .hios-tile-rewardsCode,
+.background-off .hios-tile-rewardsCode {
+  --tile-bg: var(--primary);
+  --tile-fg: var(--onPrimary);
+  --tile-accent: var(--onPrimary);
+}
+
+body:not(.acrylic-on) .hios-tile-quickActions,
+.background-off .hios-tile-quickActions {
+  --tile-bg: var(--tertiaryContainer, var(--secondaryContainer));
+  --tile-fg: var(--onTertiaryContainer, var(--onSecondaryContainer));
+  --tile-accent: var(--tertiary, var(--primary));
+}
+
+body:not(.acrylic-on) .hios-tile-calendar,
+.background-off .hios-tile-calendar {
+  --tile-bg: color-mix(in srgb, var(--surface) 76%, var(--primaryContainer) 24%);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+}
+
+.hios-live-grid {
+  position: relative;
+  display: grid;
+  gap: var(--hios-tile-gap);
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+/* Visible drop-target cells shown only during edit mode */
+.hios-grid-slot {
+  border: 1px dashed color-mix(in srgb, var(--onSurface) 18%, transparent);
+  background: color-mix(in srgb, var(--surface) 18%, transparent);
+  pointer-events: none;
+  z-index: 0;
+  box-sizing: border-box;
+}
+
+/* Live drop / resize footprint preview */
+.hios-drop-preview {
+  z-index: 2;
+  border: 2px solid var(--primary);
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+  pointer-events: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 6px 8px;
+}
+
+.hios-drop-preview-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--onSurface);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  padding: 2px 6px;
+}
+
+.hios-live-tile {
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 0;
+  border: 1px solid var(--tile-border);
+  box-shadow: none;
+  background: var(--tile-bg);
+  backdrop-filter: blur(var(--tile-blur)) saturate(135%);
+  -webkit-backdrop-filter: blur(var(--tile-blur)) saturate(135%);
+  color: var(--tile-fg);
+  --tile-back-bg: color-mix(in srgb, var(--tile-bg) 86%, #000000 14%);
+  text-align: left !important;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.hios-live-tile:active:not(.is-editing) {
+  transform: scale(0.97);
+}
+
+.hios-live-tile.is-editing {
+  cursor: grab;
+  touch-action: none;
+  outline: 1px solid color-mix(in srgb, var(--primary) 75%, transparent);
+  outline-offset: -1px;
+}
+
+.hios-live-tile.is-dragging {
+  cursor: grabbing;
+  z-index: 30;
+  opacity: 0.92;
+  transition: none;
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* Flat vertical peek engine */
+.hios-peek-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.hios-peek-track {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 200%;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.hios-peek-track.is-peeking {
+  transform: translateY(-50%);
+}
+
+.hios-peek-face,
+.hios-tile-static {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left !important;
+  box-sizing: border-box;
+}
+
+.hios-peek-face {
+  height: 50%;
+  flex-shrink: 0;
+}
+
+/* Flat 3D flip (member pass) */
+.hios-flip-container {
+  perspective: 1000px;
+  width: 100%;
+  height: 100%;
+}
+
+.hios-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hios-flip-inner.is-flipped {
+  transform: rotateX(180deg);
+}
+
+.hios-flip-front,
+.hios-flip-back {
+  position: absolute;
+  inset: 0;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left !important;
+  overflow: hidden;
+}
+
+.hios-flip-back {
+  transform: rotateX(180deg);
+  background: var(--tile-back-bg);
+}
+
+/* Icons */
+.hios-live-tile .material-symbols-rounded.hios-tile-icon {
+  font-size: 46px !important;
+  align-self: center;
+  margin: auto 0;
+  color: var(--tile-accent);
+}
+
+.hios-live-tile.is-size-small .material-symbols-rounded.hios-tile-icon {
+  font-size: 34px !important;
+}
+
+.hios-live-tile .material-symbols-rounded.hios-tile-weather-icon {
+  font-size: 38px !important;
+  color: var(--tile-accent);
+  line-height: 1;
+}
+
+.hios-live-tile.is-row-1 .material-symbols-rounded.hios-tile-weather-icon {
+  font-size: 28px !important;
+}
+
+/* Typography */
+.hios-tile-top-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.hios-tile-metric {
+  font-size: 2.85rem;
+  font-weight: 200;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: inherit;
+}
+
+.hios-live-tile.is-row-1 .hios-tile-metric {
+  font-size: 2.05rem;
+}
+
+.hios-live-tile.is-size-wide-tall .hios-tile-metric {
+  font-size: 3.35rem;
+}
+
+.hios-tile-unit {
+  font-size: 0.9rem;
+  font-weight: 400;
+  opacity: 0.78;
+  margin-left: 4px;
+}
+
+.hios-tile-sub {
+  font-size: 0.82rem;
+  font-weight: 400;
+  opacity: 0.82;
+  margin-top: 4px;
+  text-transform: lowercase;
+}
+
+.hios-tile-footer {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hios-tile-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin: 0;
+  text-transform: lowercase;
+  color: inherit;
+  opacity: 0.94;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hios-tile-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tile-accent);
+  flex-shrink: 0;
+  text-transform: lowercase;
+}
+
+/* Flat Calendar 7-day strip */
+.hios-cal-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  margin-top: 14px;
+}
+
+.hios-cal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 2px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: 0.7rem;
+  line-height: 1.2;
+  text-transform: lowercase;
+}
+
+.hios-cal-day strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.hios-cal-day.is-today {
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+
+/* Flat Shortcuts Icon Grid */
+.hios-hub-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 8px;
+}
+
+.hios-live-tile.is-row-1 .hios-hub-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.hios-hub-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  transition: background-color 0.4s ease;
+}
+
+.hios-hub-cell.is-lit {
+  background: color-mix(in srgb, var(--primary) 34%, transparent);
+}
+
+.hios-live-tile .material-symbols-rounded.hios-hub-icon {
+  font-size: 20px !important;
+  color: inherit;
+  opacity: 0.92;
+}
+
+/* Edit Mode Controls */
+.hios-tile-unpin-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 12;
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
+  border: none;
+  background: var(--errorContainer, #ffffff);
+  color: var(--onErrorContainer, #000000);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.hios-tile-drag-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 12;
+  height: 24px;
+  padding: 0 6px;
+  background: rgba(8, 12, 20, 0.72);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.hios-tile-resize-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 14;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: var(--primary);
+  color: var(--onPrimary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.hios-size-popover {
+  position: absolute;
+  right: 6px;
+  bottom: 32px;
+  z-index: 16;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: rgba(8, 12, 20, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.hios-size-preset-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.hios-size-preset-btn.is-active {
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+
+.hios-tile-pin-slot {
+  z-index: 3;
+  border: 2px dashed color-mix(in srgb, var(--onSurface) 40%, transparent);
+  background: color-mix(in srgb, var(--surface) 35%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}

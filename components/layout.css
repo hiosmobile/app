@@ -58,9 +58,9 @@
     --glass-tint: rgba(255, 255, 255, 0.62);
     --glass-border: rgba(0, 0, 0, 0.08);
     --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
-    --radius-card: 42px;
-    --radius-medium: 22px;
-    --radius-small: 14px;
+    --radius-card: 0px;
+    --radius-medium: 0px;
+    --radius-small: 0px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -103,7 +103,7 @@
     }
 }
 
-* {
+- {
     -webkit-tap-highlight-color: transparent;
     font-family: var(--fontPrimary);
     box-sizing: border-box;
@@ -156,7 +156,7 @@ body.theme-dark.background-off .app-container {
     align-items: center;
     cursor: pointer;
     z-index: 1001;
-    border-radius: 15px;
+    border-radius: 0px;
 }
 
 /* Bottom Sheet */
@@ -194,7 +194,7 @@ body.theme-dark.background-off .app-container {
     transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1);
     max-width: 500px;
     margin: 0 auto;
-    border-radius: var(--radius-card);
+    border-radius: 0px;
 }
 
 /* Ensure the content stays above the glass sheen layer */
@@ -211,7 +211,7 @@ body.theme-dark.background-off .app-container {
     width: 32px;
     height: 4px;
     background-color: var(--outline);
-    border-radius: 2px;
+    border-radius: 0px;
     margin: 0 auto 12px auto;
     opacity: 0.4;
 }
@@ -238,7 +238,7 @@ body.theme-dark.background-off .app-container {
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
+    border-radius: 0px;
     transition: background-color 0.2s;
     z-index: 2; /* Ensure button stays above sheen */
 }
@@ -253,7 +253,7 @@ body.theme-dark.background-off .app-container {
     background-color: var(--sheet-button-bg);
     color: var(--sheet-button-color);
     border: 1px solid var(--outline);
-    border-radius: var(--radius-card);
+    border-radius: 0px;
     margin-bottom: 8px;
     display: flex;
     align-items: center;
@@ -278,11 +278,11 @@ body.theme-dark.background-off .app-container {
     }
 
     .fab {
-            left: auto;
-            right: 20px;
-            margin-left: 0;
-            bottom: calc(90px + var(--nav-pad-bottom));
-        }
+        left: auto;
+        right: 20px;
+        margin-left: 0;
+        bottom: calc(90px + var(--nav-pad-bottom));
+    }
 }
 
 @media (min-width: 600px) {
@@ -291,7 +291,7 @@ body.theme-dark.background-off .app-container {
     }
 
     .main-content {
-        border-radius: var(--radius-card);
+        border-radius: 0px;
         padding-top: calc(
             42px
         ); /* Pushes content below the 60px floating rail */
@@ -302,11 +302,11 @@ body.theme-dark.background-off .app-container {
     }
 
     .fab {
-            left: 50%;
-            right: auto; /* Clears the mobile right value */
-            margin-left: calc(min(50vw, 554px) - 72px);
-            bottom: calc(16px + var(--nav-pad-bottom));
-        }
+        left: 50%;
+        right: auto; /* Clears the mobile right value */
+        margin-left: calc(min(50vw, 554px) - 72px);
+        bottom: calc(16px + var(--nav-pad-bottom));
+    }
 }
 
 /* Top App Bar Styling */
@@ -317,7 +317,7 @@ body.theme-dark.background-off .app-container {
     color: var(--primary);
     display: flex;
     align-items: center;
-    border: 1px solid var(--glass-border); /* Full border to trace the pill shape */
+    border: 1px solid var(--glass-border);
     z-index: 1000;
     flex-shrink: 0;
     transition: all 0.3s ease;
@@ -333,7 +333,7 @@ body.theme-dark.background-off .app-container {
     justify-content: center;
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    border-radius: 0px;
     transition: all 0.2s ease;
 }
 
@@ -350,7 +350,7 @@ body.theme-dark.background-off .app-container {
 }
 
 .back-button .material-symbols-rounded {
-    font-size: 20px; /* Slightly smaller icon to fit the 40px circle perfectly */
+    font-size: 20px;
     margin-left: 10px; /* Optically centers the back arrow */
 }
 
@@ -394,7 +394,7 @@ body.theme-dark.background-off .app-container {
         width: calc(100% - 12px);
         padding: 0 24px;
         justify-content: center;
-        border-radius: 999px; /* Perfect pill shape */
+        border-radius: 0px;
         z-index: 1000;
     }
 
@@ -404,7 +404,7 @@ body.theme-dark.background-off .app-container {
 
     .top-bar-wrapper-container .back-button {
         position: absolute;
-        left: 4px; /* Snug against the left edge of the pill */
+        left: 4px;
         margin: 0;
     }
 
@@ -452,7 +452,7 @@ body.theme-dark.background-off .app-container {
         max-width: 1108px;
         padding: 0 24px;
         justify-content: center;
-        border-radius: 999px;
+        border-radius: 0px;
         z-index: 1000;
     }
 
