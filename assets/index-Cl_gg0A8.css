@@ -504,6 +504,125 @@ body.theme-dark.background-off .app-container {
 /* src/features/liveTiles/liveTiles.css */
 :root {
   --hios-tile-gap: 4px;
+
+  /* Tile surface defaults (overridden by glass-on / glass-off + tint modes) */
+  --tile-bg: color-mix(in srgb, var(--surface) 84%, var(--primaryContainer) 16%);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+  --tile-border: color-mix(in srgb, var(--outline) 28%, transparent);
+  --tile-blur: 0px;
+  --tile-back-bg: color-mix(in srgb, var(--tile-bg) 88%, #000000 12%);
+}
+
+/* Windows 10-style subtle palette glass (default when acrylic-on is active) */
+body.acrylic-on .hios-live-grid {
+  --tile-blur: 20px;
+  --tile-bg: color-mix(in srgb, var(--surface) 72%, transparent);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+  --tile-border: color-mix(in srgb, var(--onSurface) 14%, transparent);
+}
+
+body.acrylic-on .hios-tile-weather {
+  --tile-bg: color-mix(in srgb, var(--primaryContainer) 42%, var(--surface) 38%);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+}
+
+body.acrylic-on .hios-tile-pointsBalance {
+  --tile-bg: color-mix(in srgb, var(--secondaryContainer) 45%, var(--surface) 35%);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+}
+
+body.acrylic-on .hios-tile-rewardsCode {
+  --tile-bg: color-mix(in srgb, var(--primary) 52%, var(--surface) 28%);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+}
+
+body.acrylic-on .hios-tile-quickActions {
+  --tile-bg: color-mix(
+    in srgb,
+    var(--tertiaryContainer, var(--secondaryContainer)) 44%,
+    var(--surface) 36%
+  );
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+}
+
+body.acrylic-on .hios-tile-calendar {
+  --tile-bg: color-mix(in srgb, var(--surface) 64%, var(--primaryContainer) 12%);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
+}
+
+/* Optional bolder glass tint when user picks data-glass-tint="bold" */
+body.acrylic-on[data-glass-tint="bold"] .hios-tile-weather {
+  --tile-bg: color-mix(in srgb, var(--primaryContainer) 56%, transparent);
+  --tile-fg: var(--onPrimaryContainer, var(--onSurface));
+}
+
+body.acrylic-on[data-glass-tint="bold"] .hios-tile-pointsBalance {
+  --tile-bg: color-mix(in srgb, var(--secondaryContainer) 58%, transparent);
+  --tile-fg: var(--onSecondaryContainer, var(--onSurface));
+}
+
+body.acrylic-on[data-glass-tint="bold"] .hios-tile-rewardsCode {
+  --tile-bg: color-mix(in srgb, var(--primary) 68%, transparent);
+  --tile-fg: var(--onPrimary);
+  --tile-accent: var(--onPrimary);
+}
+
+body.acrylic-on[data-glass-tint="bold"] .hios-tile-quickActions {
+  --tile-bg: color-mix(
+    in srgb,
+    var(--tertiaryContainer, var(--secondaryContainer)) 58%,
+    transparent
+  );
+  --tile-fg: var(--onTertiaryContainer, var(--onSurface));
+}
+
+/* Glass OFF: solid, bolder flat Metro blocks using the app palette */
+body:not(.acrylic-on) .hios-live-grid,
+.background-off .hios-live-grid {
+  --tile-blur: 0px;
+  --tile-border: color-mix(in srgb, var(--outline) 32%, transparent);
+}
+
+body:not(.acrylic-on) .hios-tile-weather,
+.background-off .hios-tile-weather {
+  --tile-bg: var(--primaryContainer);
+  --tile-fg: var(--onPrimaryContainer);
+  --tile-accent: var(--primary);
+}
+
+body:not(.acrylic-on) .hios-tile-pointsBalance,
+.background-off .hios-tile-pointsBalance {
+  --tile-bg: var(--secondaryContainer);
+  --tile-fg: var(--onSecondaryContainer);
+  --tile-accent: var(--secondary);
+}
+
+body:not(.acrylic-on) .hios-tile-rewardsCode,
+.background-off .hios-tile-rewardsCode {
+  --tile-bg: var(--primary);
+  --tile-fg: var(--onPrimary);
+  --tile-accent: var(--onPrimary);
+}
+
+body:not(.acrylic-on) .hios-tile-quickActions,
+.background-off .hios-tile-quickActions {
+  --tile-bg: var(--tertiaryContainer, var(--secondaryContainer));
+  --tile-fg: var(--onTertiaryContainer, var(--onSecondaryContainer));
+  --tile-accent: var(--tertiary, var(--primary));
+}
+
+body:not(.acrylic-on) .hios-tile-calendar,
+.background-off .hios-tile-calendar {
+  --tile-bg: color-mix(in srgb, var(--surface) 76%, var(--primaryContainer) 24%);
+  --tile-fg: var(--onSurface);
+  --tile-accent: var(--primary);
 }
 
 .hios-live-grid {
@@ -552,67 +671,18 @@ body.theme-dark.background-off .app-container {
   z-index: 3;
   overflow: hidden;
   border-radius: 0;
-  border: none;
+  border: 1px solid var(--tile-border);
   box-shadow: none;
-  background: color-mix(in srgb, var(--primaryContainer) 78%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  color: var(--onPrimaryContainer, var(--onSurface));
-  --tile-accent: var(--primary);
-  --tile-back-bg: color-mix(in srgb, var(--primaryContainer) 88%, black 12%);
+  background: var(--tile-bg);
+  backdrop-filter: blur(var(--tile-blur)) saturate(135%);
+  -webkit-backdrop-filter: blur(var(--tile-blur)) saturate(135%);
+  color: var(--tile-fg);
+  --tile-back-bg: color-mix(in srgb, var(--tile-bg) 86%, #000000 14%);
   text-align: left !important;
   cursor: pointer;
   user-select: none;
   box-sizing: border-box;
   transition: transform 0.14s ease, opacity 0.14s ease;
-}
-
-/* App-wide palette roles per tile (flat, no gradients) */
-.hios-tile-weather {
-  background: color-mix(in srgb, var(--primaryContainer) 82%, transparent);
-  color: var(--onPrimaryContainer, var(--onSurface));
-  --tile-accent: var(--primary);
-  --tile-back-bg: color-mix(in srgb, var(--primaryContainer) 90%, black 10%);
-}
-
-.hios-tile-pointsBalance {
-  background: color-mix(in srgb, var(--secondaryContainer) 84%, transparent);
-  color: var(--onSecondaryContainer, var(--onSurface));
-  --tile-accent: var(--primary);
-  --tile-back-bg: color-mix(in srgb, var(--secondaryContainer) 92%, black 8%);
-}
-
-.hios-tile-rewardsCode {
-  background: color-mix(in srgb, var(--primary) 86%, transparent);
-  color: var(--onPrimary, #000000);
-  --tile-accent: var(--onPrimary, #000000);
-  --tile-back-bg: color-mix(in srgb, var(--primary) 92%, black 8%);
-}
-
-.hios-tile-quickActions {
-  background: color-mix(
-    in srgb,
-    var(--tertiaryContainer, var(--secondaryContainer)) 84%,
-    transparent
-  );
-  color: var(--onTertiaryContainer, var(--onSecondaryContainer, var(--onSurface)));
-  --tile-accent: var(--primary);
-  --tile-back-bg: color-mix(
-    in srgb,
-    var(--tertiaryContainer, var(--secondaryContainer)) 92%,
-    black 8%
-  );
-}
-
-.hios-tile-calendar {
-  background: color-mix(
-    in srgb,
-    var(--primaryContainer) 56%,
-    var(--surface) 28%
-  );
-  color: var(--onSurface);
-  --tile-accent: var(--primary);
-  --tile-back-bg: color-mix(in srgb, var(--primaryContainer) 72%, var(--surface) 20%);
 }
 
 .hios-live-tile:active:not(.is-editing) {
