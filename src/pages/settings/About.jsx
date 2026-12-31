@@ -1,27 +1,9 @@
-import React, { useEffect, useState } from "react";
-import { App } from "@capacitor/app";
-import { Capacitor } from "@capacitor/core";
+import React from "react";
 import { PageHeader, Card, Row, Col, InfoBubble } from "../../../components/HiMaterial";
 import logoNew from "../../assets/pics/logos/logo_new.png";
-import pkg from "../../../package.json";
+import { APP_VERSION } from "../../utils/version";
 
 export default function About() {
-  const [appVersion, setAppVersion] = useState("Loading...");
-
-  useEffect(() => {
-    const getVersion = async () => {
-      // Check if we are running on a Native Device (Android/iOS)
-      if (Capacitor.isNativePlatform()) {
-        const info = await App.getInfo();
-        setAppVersion(`${info.version} (${info.build})`);
-      } else {
-        // Fallback for Web/Browser using package.json
-        setAppVersion(`${pkg.version}`);
-      }
-    };
-    getVersion();
-  }, []);
-
   return (
     <main className="container mt-4 mb-5">
       <Row>
@@ -47,7 +29,7 @@ export default function About() {
           <Card className="joinBottom">
             <InfoBubble className="full" title="HiOSMobile by The Highland Cafe™">
               <h5 className="card-title mb-0">Version</h5>
-              <p className="card-text">{appVersion}</p>
+              <p className="card-text">{APP_VERSION}</p>
               <hr></hr>
               <h5 className="card-title mb-0">HiMaterial Version</h5>
               <p className="card-text">9</p>

@@ -198,6 +198,12 @@ export default function Settings() {
                 onClick={() => navigate("/settings/updates")}
               />
               <MenuActionBtn
+                icon="new_releases"
+                text="What's new"
+                className="joinMiddle"
+                onClick={() => navigate("/whats-new")}
+              />
+              <MenuActionBtn
                 icon="info"
                 text="About"
                 className="joinMiddle"

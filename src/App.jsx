@@ -50,6 +50,7 @@ import RestaurantHelp from "./pages/help/Restaurant.jsx";
 import HotelHelp from "./pages/help/Hotel.jsx";
 import AppFeedback from "./pages/help/AppFeedback.jsx";
 
+import WhatsNew from "./pages/WhatsNew.jsx";
 import FullscreenViewer from "./pages/FullscreenViewer";
 
 import AdminDashboard from "./pages/AdminDashboard.jsx";
@@ -165,6 +166,14 @@ function AppRoutes() {
         element={
           <TopBarWrapper title="Updates">
             <Updates />
+          </TopBarWrapper>
+        }
+      />
+      <Route
+        path="/whats-new"
+        element={
+          <TopBarWrapper title="What's new">
+            <WhatsNew />
           </TopBarWrapper>
         }
       />

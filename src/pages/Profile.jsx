@@ -285,6 +285,8 @@ export default function Profile() {
             <Card title="Support & Legal" className={isAdmin ? "joinMiddle metro-anim-list-item delay-5" : "rightColJoinTop metro-anim-list-item delay-5"}>
               <div className="text-start mt-1">
                 <MenuActionBtn icon="help" text="Help" className="joinTop" onClick={() => navigate("/help")} />
+                <MenuActionBtn icon="new_releases" text="What's new" className="joinMiddle" onClick={() => navigate("/whats-new")} />
+                <MenuActionBtn icon="system_update" text="Updates" className="joinMiddle" onClick={() => navigate("/settings/updates")} />
                 <MenuActionBtn icon="info" text="About" className="joinMiddle" onClick={() => navigate("/settings/about")} />
                 <MenuActionBtn icon="security" text="Privacy" className="joinBottom" onClick={() => navigate("/settings/privacy")} />
               </div>
