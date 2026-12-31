@@ -1,8 +1,7 @@
 // src/pages/HiRewards.jsx
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
-import QRCode from "qrcode";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   arrayUnion,
   doc,
@@ -26,8 +25,8 @@ import {
   SubNavPills,
 } from "../../components/HiMaterial";
 import { RewardsCodeWidget, PointsBalanceWidget } from "../../components/Widgets";
+import { openFrom } from "../features/liveTiles/openTile";
 import OfferCard from "../features/rewards/OfferCard";
-import frameImg from "../assets/media/frame.png";
 import { useAuth } from "../AuthContext";
 import {
   fetchOffersByLabel,
@@ -47,6 +46,9 @@ class RedeemError extends Error {}
 
 export default function Rewards() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const passRef = useRef(null);
+  const offersRef = useRef(null);
   const { currentUser } = useAuth();
   const uid = currentUser?.uid;
   const membershipCode = uid
@@ -72,17 +74,6 @@ export default function Rewards() {
       const updates = {};
       if (data.rewardPoints === undefined) updates.rewardPoints = STARTING_POINTS;
       if (!data.membershipCode) updates.membershipCode = membershipCode;
-      if (!data.rewardsQrDataUrl) {
-        updates.rewardsQrDataUrl = await QRCode.toDataURL(
-          `HIREWARDS:${membershipCode}`,
-          {
-            width: 320,
-            margin: 2,
-            errorCorrectionLevel: "M",
-            color: { dark: "#0b192c", light: "#ffffff" },
-          }
-        );
-      }
       if (Object.keys(updates).length > 0) {
         await setDoc(userRef, updates, { merge: true });
       }
@@ -105,6 +96,18 @@ export default function Rewards() {
       (err) => console.error("Error loading rewards:", err)
     );
   }, [uid, membershipCode]);
+
+  // The offers tile goes straight to the offers, which are further down on a phone
+  const fromOffers = location.state?.from === "offers";
+  useEffect(() => {
+    if (!fromOffers || window.innerWidth >= 768) return;
+    // Waits for the nav bar, which scrolls each new page to the top
+    const timer = setTimeout(
+      () => offersRef.current?.scrollIntoView({ behavior: "instant" }),
+      30
+    );
+    return () => clearTimeout(timer);
+  }, [fromOffers]);
 
   const loadOffers = useCallback(async () => {
     try {
@@ -300,15 +303,20 @@ export default function Rewards() {
 
         <Row className="g-1">
           <Col size={12} md={6}>
-            <RewardsCodeWidget
-              code={membershipCode}
-              imageSrc={profile?.rewardsQrDataUrl || frameImg}
-              redeemedOffers={profile?.redeemedOffers || []}
-              className="joinBottomLeft metro-anim-list-item delay-3"
-            />
+            <div ref={passRef}>
+              <RewardsCodeWidget
+                code={profile?.membershipCode || membershipCode}
+                redeemedOffers={profile?.redeemedOffers || []}
+                className="joinBottomLeft metro-anim-list-item delay-3"
+                onOpen={() =>
+                  openFrom(passRef.current, "qr_code_2", () => navigate("/pass"))
+                }
+              />
+            </div>
           </Col>
 
           <Col size={12} md={6}>
+            <div ref={offersRef} />
             <Card
               className="rightColJoinTop metro-anim-list-item delay-3"
               bodyClass="p-2"

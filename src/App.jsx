@@ -31,6 +31,8 @@ import Locations from "./pages/restaurant/Locations";
 import HotelActivities from "./pages/HotelActivities";
 import HiRewards from "./pages/HiRewards.jsx";
 import Profile from "./pages/Profile.jsx";
+import MemberPass from "./pages/MemberPass.jsx";
+import { CalendarPage, UsualPage, WeatherPage } from "./pages/TilePages.jsx";
 
 import Settings from "./pages/Settings";
 import Sync from "./pages/settings/Sync.jsx";
@@ -118,6 +120,12 @@ function AppRoutes() {
           </TopBarWrapper>
         }
       />
+
+      {/* PAGES OPENED FROM HOME TILES */}
+      <Route path="/pass" element={<TopBarWrapper title="Member pass"><MemberPass /></TopBarWrapper>} />
+      <Route path="/calendar" element={<TopBarWrapper title="Calendar"><CalendarPage /></TopBarWrapper>} />
+      <Route path="/weather" element={<TopBarWrapper title="Weather"><WeatherPage /></TopBarWrapper>} />
+      <Route path="/usual" element={<TopBarWrapper title="My usual"><UsualPage /></TopBarWrapper>} />
 
       {/* TOP BAR LAYOUT (Settings & Help Center) */}
       <Route

@@ -1,29 +1,38 @@
 // src/components/Widgets.jsx
 import React, { useState, useEffect } from "react";
-import QRCode from "qrcode";
 import { useNavigate } from "react-router-dom";
 import {
   Card,
   RippleButton,
   InfoBubble,
   WidgetCard,
+  MenuActionBtn,
   JoinedList,
   ActionButton,
 } from "./HiMaterial";
 import { useOffers } from "../src/hooks/useOffers";
 import { useUsualOrder } from "../src/hooks/useUsualOrder";
+import { offersOnCard, timeLeft } from "../src/features/rewards/cardOffers";
+import { useMemberQr } from "../src/hooks/useMemberQr";
 import { useAuth } from "../src/AuthContext";
 import { db } from "../src/firebase";
 import { doc, getDoc, setDoc, onSnapshot } from "firebase/firestore";
-import frameImg from "../src/assets/media/frame.png";
 
 // =========================================
 // 1. REWARDS CODE WIDGET
 // =========================================
-export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = "" }) {
+// `onOpen` adds a button for the full-screen pass
+export function RewardsCodeWidget({
+  code,
+  redeemedOffers,
+  className = "",
+  onOpen,
+}) {
   const { currentUser } = useAuth();
-  const [resolvedCode, setResolvedCode] = useState(code || "490020-384380-3842992-9");
-  const [resolvedImg, setResolvedImg] = useState(imageSrc || frameImg);
+  const [resolvedCode, setResolvedCode] = useState(
+    code || currentUser?.uid?.slice(0, 10).toUpperCase() || ""
+  );
+  const qr = useMemberQr(resolvedCode);
   const [resolvedOffers, setResolvedOffers] = useState(redeemedOffers || []);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -34,14 +43,13 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
 
   useEffect(() => {
     if (code) setResolvedCode(code);
-    if (imageSrc) setResolvedImg(imageSrc);
     if (redeemedOffers !== undefined) setResolvedOffers(redeemedOffers);
-  }, [code, imageSrc, redeemedOffers]);
+  }, [code, redeemedOffers]);
 
   useEffect(() => {
-    if ((code && imageSrc && redeemedOffers !== undefined) || !currentUser?.uid) return;
+    if ((code && redeemedOffers !== undefined) || !currentUser?.uid) return;
 
-    const loadOrCreateQr = async () => {
+    const loadPass = async () => {
       try {
         const userRef = doc(db, "users", currentUser.uid);
         const snap = await getDoc(userRef);
@@ -55,57 +63,22 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
             : Array.isArray(data.redeemedOffers)
             ? data.redeemedOffers
             : [];
-        let userQr = imageSrc || data.rewardsQrDataUrl;
 
-        const updates = {};
-        if (!data.membershipCode) updates.membershipCode = userCode;
-
-        if (!userQr) {
-          userQr = await QRCode.toDataURL(`HIREWARDS:${userCode}`, {
-            width: 320,
-            margin: 2,
-            errorCorrectionLevel: "M",
-            color: { dark: "#0b192c", light: "#ffffff" },
-          });
-          updates.rewardsQrDataUrl = userQr;
-        }
-
-        if (Object.keys(updates).length > 0) {
-          await setDoc(userRef, updates, { merge: true });
+        if (!data.membershipCode) {
+          await setDoc(userRef, { membershipCode: userCode }, { merge: true });
         }
 
         setResolvedCode(userCode);
-        setResolvedImg(userQr);
         setResolvedOffers(userOffers);
       } catch (err) {
-        console.error("Error loading RewardsCodeWidget QR:", err);
+        console.error("Error loading the member pass:", err);
       }
     };
 
-    loadOrCreateQr();
-  }, [code, imageSrc, redeemedOffers, currentUser]);
+    loadPass();
+  }, [code, redeemedOffers, currentUser]);
 
-  const activeCardOffers = resolvedOffers.filter((offer) => {
-    const expiryIso = offer.cardExpiresAt;
-    if (!expiryIso) {
-      // Fallback for legacy entries without cardExpiresAt: 24h from redeemedAt
-      const redeemedMs = offer.redeemedAt ? Date.parse(offer.redeemedAt) : 0;
-      return redeemedMs + 24 * 60 * 60 * 1000 > nowMs;
-    }
-    return Date.parse(expiryIso) > nowMs;
-  });
-
-  const formatTimeRemaining = (offer) => {
-    const endMs = offer.cardExpiresAt
-      ? Date.parse(offer.cardExpiresAt)
-      : Date.parse(offer.redeemedAt) + 24 * 60 * 60 * 1000;
-    const diffMs = Math.max(0, endMs - nowMs);
-    const totalMins = Math.floor(diffMs / 60000);
-    const hours = Math.floor(totalMins / 60);
-    const mins = totalMins % 60;
-    if (hours > 0) return `expires in ${hours}h ${mins}m`;
-    return `expires in ${Math.max(1, mins)}m`;
-  };
+  const activeCardOffers = offersOnCard(resolvedOffers, nowMs);
 
   return (
     <Card className={`${className} border-0`} bodyClass="p-0 border-0 d-flex flex-column">
@@ -153,15 +126,16 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
           }}
         >
           <img
-            src={resolvedImg}
+            src={qr || undefined}
             alt="Rewards QR Code"
             className="img-fluid"
             style={{
               width: "100%",
               maxWidth: "160px",
+              aspectRatio: "1",
+              imageRendering: "pixelated",
               borderRadius: "0px",
               backgroundColor: "#ffffff",
-              padding: "6px",
             }}
           />
           <span
@@ -177,6 +151,15 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
             {resolvedCode}
           </span>
         </div>
+
+        {onOpen && (
+          <MenuActionBtn
+            icon="fullscreen"
+            text="show full screen"
+            className="full m-0 mt-1"
+            onClick={onOpen}
+          />
+        )}
 
         {/* Visual InfoBubble stack showing offers currently added to the card */}
         <div className="mt-3 text-start">
@@ -203,7 +186,7 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
                   className={`${joinCls} m-0 text-start`}
                 >
                   <span className="fw-semibold">
-                    {formatTimeRemaining(offer)}
+                    {timeLeft(offer, nowMs)}
                   </span>
                   {" · "}show member pass to claim
                 </InfoBubble>

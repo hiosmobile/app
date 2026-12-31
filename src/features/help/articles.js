@@ -207,10 +207,11 @@ export const TOPICS = [
         keywords: "hirewards qr barcode code card scan membership number",
         steps: [
           "Go to **Rewards**. Your pass is just below your points.",
+          "Tap **Show full screen** to make the code bigger.",
           "Show us the code so we can scan it.",
         ],
-        notes: ["For a quicker way in, pin the member pass to your home page."],
-        go: { label: "Show my pass", path: "/hirewards" },
+        notes: ["For a quicker way in, pin the member pass to your home page. Tapping it opens the pass full screen."],
+        go: { label: "Show my pass", path: "/pass" },
       },
     ],
   },

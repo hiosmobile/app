@@ -23,13 +23,18 @@ import {
   UsualWidget,
 } from "../../components/Widgets";
 import { useAuth } from "../AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useNavigationType } from "react-router-dom";
 import { db } from "../firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import FabMenu from "../../components/FabMenu";
-import BookingsCalendar from "../../components/BookingsCalendar";
 import EditBar from "../features/liveTiles/EditBar";
 import LiveTileBoard from "../features/liveTiles/LiveTileBoard";
+import {
+  cameFromTile,
+  closeToTile,
+  forgetTile,
+  openTile,
+} from "../features/liveTiles/openTile";
 import {
   BREAKPOINT_COLS,
   DEFAULT_LAYOUTS_BY_BREAKPOINT,
@@ -46,56 +51,57 @@ import {
 const WIDGET_REGISTRY = {
   rewardsCode: {
     id: "rewardsCode",
+    path: "/pass",
     label: "member pass",
     icon: "qr_code_2",
-    appName: "rewards",
     defaultW: 2,
     defaultH: 2,
   },
   pointsBalance: {
     id: "pointsBalance",
+    path: "/hirewards",
     label: "points balance",
     icon: "stars",
-    appName: "rewards",
     defaultW: 2,
     defaultH: 2,
   },
   weather: {
     id: "weather",
+    path: "/weather",
     label: "weather",
     icon: "partly_cloudy_day",
     color: "var(--primary)",
-    appName: "weather",
     defaultW: 4,
     defaultH: 2,
   },
   calendar: {
     id: "calendar",
+    path: "/calendar",
     label: "calendar",
     icon: "calendar_month",
     color: "var(--primary)",
-    appName: "schedule",
     defaultW: 4,
     defaultH: 2,
   },
   offers: {
     id: "offers",
+    path: "/hirewards",
     label: "offers",
     icon: "local_activity",
-    appName: "rewards",
     defaultW: 2,
     defaultH: 2,
   },
   myUsual: {
     id: "myUsual",
+    path: "/usual",
     label: "my usual",
     icon: "local_cafe",
-    appName: "hicafe",
     defaultW: 2,
     defaultH: 2,
   },
   pinVisit: {
     id: "pinVisit",
+    tileOnly: true,
     label: "hicafe visit",
     icon: "dining",
     path: "/restaurant/hicafe",
@@ -104,6 +110,7 @@ const WIDGET_REGISTRY = {
   },
   pinBarista: {
     id: "pinBarista",
+    tileOnly: true,
     label: "barista",
     icon: "coffee",
     path: "/restaurant/cafefiesta",
@@ -112,6 +119,7 @@ const WIDGET_REGISTRY = {
   },
   pinProfile: {
     id: "pinProfile",
+    tileOnly: true,
     label: "profile",
     icon: "account_circle",
     path: "/profile",
@@ -120,6 +128,7 @@ const WIDGET_REGISTRY = {
   },
   pinEat: {
     id: "pinEat",
+    tileOnly: true,
     label: "eat",
     icon: "restaurant",
     path: "/restaurant",
@@ -128,6 +137,7 @@ const WIDGET_REGISTRY = {
   },
   pinStay: {
     id: "pinStay",
+    tileOnly: true,
     label: "stay",
     icon: "hotel",
     path: "/hotelactivities",
@@ -136,6 +146,7 @@ const WIDGET_REGISTRY = {
   },
   pinRewards: {
     id: "pinRewards",
+    tileOnly: true,
     label: "rewards",
     icon: "award_star",
     path: "/hirewards",
@@ -144,6 +155,7 @@ const WIDGET_REGISTRY = {
   },
   pinHelp: {
     id: "pinHelp",
+    tileOnly: true,
     label: "help",
     icon: "help",
     path: "/help",
@@ -280,6 +292,14 @@ export default function Home() {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
 
+  // Going back shrinks the page into its tile. Tapping Home starts afresh.
+  const isBack = useNavigationType() === "POP";
+  const [isReturning] = useState(() => isBack && cameFromTile());
+  useLayoutEffect(() => {
+    if (isReturning) closeToTile();
+    else forgetTile();
+  }, [isReturning]);
+
   const [tileOpacity, setTileOpacity] = useState(() => {
     try {
       return Number(localStorage.getItem(OPACITY_STORAGE_KEY)) || 70;
@@ -319,7 +339,6 @@ export default function Home() {
   const [isEditing, setIsEditing] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isModeModalOpen, setIsModeModalOpen] = useState(false);
-  const [activeApp, setActiveApp] = useState(null);
   const [isFabOpen, setIsFabOpen] = useState(false);
 
   // Drag-and-drop & FLIP animation state (comfortable mode)
@@ -352,18 +371,13 @@ export default function Home() {
   const openApp = (id) => {
     // The greeting tile has nothing to open
     if (isEditing || id === "greeting") return;
-    const path = WIDGET_REGISTRY[id]?.path;
-    if (path) navigate(path);
-    else setActiveApp(id);
+    const { path, icon } = WIDGET_REGISTRY[id];
+    openTile(id, icon, () => navigate(path, { state: { from: id } }));
   };
 
   const changeTileOpacity = (value) => {
     setTileOpacity(value);
     localStorage.setItem(OPACITY_STORAGE_KEY, String(value));
-  };
-
-  const closeApp = () => {
-    setActiveApp(null);
   };
 
   const capturePositions = () => {
@@ -568,9 +582,9 @@ export default function Home() {
 
   // Page pins only exist as live tiles, not as classic cards
   const availableToAdd = Object.values(WIDGET_REGISTRY).filter(
-    (w) => !widgets.includes(w.id) && (isTileMode || !w.path)
+    (w) => !widgets.includes(w.id) && (isTileMode || !w.tileOnly)
   );
-  const cardWidgets = widgets.filter((id) => !WIDGET_REGISTRY[id]?.path);
+  const cardWidgets = widgets.filter((id) => !WIDGET_REGISTRY[id]?.tileOnly);
 
   const splitIndex = Math.ceil(cardWidgets.length / 2);
   const leftWidgets = cardWidgets.slice(0, splitIndex);
@@ -591,16 +605,10 @@ export default function Home() {
 
       case "pointsBalance":
         return (
-          <div
-            className="m-0 p-0"
+          <PointsBalanceWidget
+            className={combinedClass}
             onClick={() => openApp("pointsBalance")}
-            style={{ cursor: isEditing ? "default" : "pointer" }}
-          >
-            <PointsBalanceWidget
-              className={combinedClass}
-              onClick={() => openApp("pointsBalance")}
-            />
-          </div>
+          />
         );
 
       case "weather":
@@ -792,11 +800,12 @@ export default function Home() {
     );
   };
 
-  const activeAppData = WIDGET_REGISTRY[activeApp];
 
   return (
     <>
-      <main className="container mt-4 mb-5">
+      <main
+        className={`container mt-4 mb-5 ${isReturning ? "hios-no-entrance" : ""}`}
+      >
         {isTileMode ? (
           // The greeting is a tile here; screen readers still get a heading
           <h1 className="visually-hidden">dashboard</h1>
@@ -1114,36 +1123,6 @@ export default function Home() {
                 onClick={() => setIsAddModalOpen(false)}
               >
                 cancel
-              </ActionButton>
-            </div>
-          </Modal>,
-          document.body
-        )}
-
-      {/* Expanded Widget Modal */}
-      {typeof document !== "undefined" &&
-        createPortal(
-          <Modal
-            isOpen={!!activeApp}
-            onClose={closeApp}
-            appName={activeAppData?.appName}
-            title={activeAppData?.label}
-            color={activeAppData?.color || "var(--subtext)"}
-          >
-            <div className="mt-2">
-              {activeApp === "weather" && <WeatherWidget isExpanded={true} />}
-              {activeApp === "calendar" && <BookingsCalendar />}
-              {activeApp === "rewardsCode" && <RewardsCodeWidget />}
-              {activeApp === "pointsBalance" && <PointsBalanceWidget />}
-              {activeApp === "offers" && <OffersWidget />}
-              {activeApp === "myUsual" && <UsualWidget />}
-
-              <ActionButton
-                variant="secondary"
-                className="mt-3"
-                onClick={closeApp}
-              >
-                close
               </ActionButton>
             </div>
           </Modal>,
