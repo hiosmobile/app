@@ -5,7 +5,8 @@ import {
   Row,
   Col,
   MenuActionBtn,
-  InfoBubble
+  InfoBubble,
+  PageHeader
 } from "../../../components/HiMaterial";
 
 import BaristaBanner from "../../assets/pics/barista.png";
@@ -23,22 +24,11 @@ export default function CafeFiesta() {
     <main className="container mt-4 mb-5">
       <Row>
         <Col size={12}>
-          <Card className="joinTop pb-3 metro-anim-list-item delay-1" bodyClass="text-start">
-            <div className="top-container">
-              <h1
-                className="blue-h2"
-                style={{ fontFamily: "Playfair Display, serif" }}
-              >
-                Barista
-              </h1>
-              <p
-                className="subtitle mb-0"
-                style={{ fontFamily: "Open Sans, sans-serif" }}
-              >
-                Welcome to the artisan coffee shop chain by The Highland Cafe™️.
-              </p>
-            </div>
-          </Card>
+          <PageHeader
+            title="Barista"
+            subtitle="Welcome to the artisan coffee shop chain by The Highland Cafe™."
+            className="joinTop metro-anim-list-item delay-1"
+          />
         </Col>
       </Row>
 

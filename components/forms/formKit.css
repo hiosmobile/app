@@ -97,6 +97,35 @@
   pointer-events: none;
 }
 
+.hios-field.has-button input {
+  padding-right: 48px;
+}
+
+.hios-field-btn {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.hios-field-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -6px;
+}
+
+/* Keeps the browser's yellow out of saved emails and passwords */
+.hios-field input:autofill {
+  transition: background-color 99999s;
+  -webkit-text-fill-color: var(--onSurface);
+}
+
 .hios-field.form-control:focus-within {
   outline: 2px solid var(--primary);
   outline-offset: -2px;

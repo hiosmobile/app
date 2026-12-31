@@ -24,6 +24,7 @@ export function useAuth() {
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [, setRefreshes] = useState(0);
 
   const googleProvider = new GoogleAuthProvider();
 
@@ -64,6 +65,19 @@ export function AuthProvider({ children }) {
     return userCredential;
   }
 
+  // Firebase updates the same user object in place, so React has to be told
+  async function refreshUser() {
+    await auth.currentUser.reload();
+    const verified = auth.currentUser.emailVerified;
+    if (verified) await auth.currentUser.getIdToken(true);
+    setRefreshes((count) => count + 1);
+    return verified;
+  }
+
+  function resendVerification() {
+    return sendEmailVerification(auth.currentUser);
+  }
+
   function logout() {
     return signOut(auth);
   }
@@ -90,6 +104,8 @@ export function AuthProvider({ children }) {
     loginWithGoogle,
     signup,
     logout,
+    refreshUser,
+    resendVerification,
     changePassword,
     resetPassword,
   };

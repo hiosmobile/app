@@ -1,5 +1,5 @@
 // What every form is built from, so they all look and work the same
-import React from "react";
+import React, { useState } from "react";
 import { InfoBubble, MenuActionBtn } from "../HiMaterial";
 import "./formKit.css";
 
@@ -26,6 +26,7 @@ export const Field = ({
   prompt = "choose", // the empty choice in a list; null for none
   half = false,
   className = "",
+  children, // a button at the end of the box
   ...props
 }) => {
   const control = {
@@ -60,7 +61,34 @@ export const Field = ({
       ) : (
         <input type="text" {...control} />
       )}
+      {children}
     </label>
+  );
+};
+
+// Lets people check what they've typed
+export const PasswordField = ({ label = "password", ...props }) => {
+  const [shown, setShown] = useState(false);
+  return (
+    <Field
+      label={label}
+      className="has-button"
+      autoCapitalize="none"
+      spellCheck={false}
+      {...props}
+      type={shown ? "text" : "password"}
+    >
+      <button
+        type="button"
+        className="hios-field-btn"
+        aria-label={shown ? "Hide password" : "Show password"}
+        onClick={() => setShown(!shown)}
+      >
+        <span className="material-symbols-sharp" aria-hidden="true">
+          {shown ? "visibility_off" : "visibility"}
+        </span>
+      </button>
+    </Field>
   );
 };
 
@@ -83,11 +111,11 @@ export const FormError = ({ children }) =>
     </div>
   ) : null;
 
-export const SubmitBtn = ({ sending, text, ...props }) => (
+export const SubmitBtn = ({ sending, sendingText = "Sending...", text, ...props }) => (
   <MenuActionBtn
     type="submit"
     className="full m-0 hios-submit"
-    text={sending ? "Sending..." : text}
+    text={sending ? sendingText : text}
     disabled={sending}
     {...props}
   />

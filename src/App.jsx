@@ -15,16 +15,10 @@ import Layout from "../components/Layout.jsx";
 import TopBarWrapper from "../components/TopBarWrapper.jsx";
 import RevealHighlight from "../components/RevealHighlight.jsx";
 import MessageDialog from "../components/MessageDialog.jsx";
-import {
-  Card,
-  RippleButton,
-  MenuActionBtn,
-} from "../components/HiMaterial.jsx";
 
 // Auth Pages
 import Gateway from "./pages/Gateway";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
+import VerifyEmail from "./pages/VerifyEmail";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 
 // Pages
@@ -60,7 +54,7 @@ import AdminDashboard from "./pages/AdminDashboard.jsx";
 import HiRota from "./pages/HiRota.jsx";
 
 function AppRoutes() {
-  const { currentUser, logout } = useAuth();
+  const { currentUser } = useAuth();
 
   // =========================================
   // UNAUTHENTICATED FLOW
@@ -69,9 +63,9 @@ function AppRoutes() {
     return (
       <Routes>
         <Route path="/" element={<Gateway />} />
-        <Route path="/login" element={<TopBarWrapper><Login /></TopBarWrapper>} />
-        <Route path="/forgot-password" element={<TopBarWrapper><ForgotPassword /></TopBarWrapper>} />
-        <Route path="/signup" element={<Signup />} />
+        <Route path="/login" element={<Gateway key="login" />} />
+        <Route path="/forgot-password" element={<TopBarWrapper title="Log-in"><ForgotPassword /></TopBarWrapper>} />
+        <Route path="/signup" element={<Gateway key="signup" initialTab="signup" />} />
         {/* Redirect any unknown route back to Gateway */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -79,38 +73,7 @@ function AppRoutes() {
   }
 
   if (currentUser && !currentUser.emailVerified) {
-    return (
-      <main className="container mt-5">
-        <Card>
-          <div className="top-container">
-            <h1 className="blue-h2">
-              <span className="material-symbols-sharp titleIcon">
-                mark_email_unread
-              </span>
-              Verify your email
-            </h1>
-          </div>
-        </Card>
-
-        <Card className="mt-2 text-start">
-          <h2 className="card-title">
-            Please click the link sent to <b>{currentUser.email}</b> to activate
-            your HiAccount.
-          </h2>
-          <p>
-            If it's "not there", it is -- just look in your spam folder. Let's
-            not be lazy.
-          </p>
-
-          <MenuActionBtn
-            icon="arrow_back"
-            text="Back to log-in page"
-            className="full"
-            onClick={() => logout()}
-          />
-        </Card>
-      </main>
-    );
+    return <VerifyEmail />;
   }
 
   // =========================================

@@ -226,9 +226,9 @@ export const TOPICS = [
         keywords: "hiaccount sign up signup activate confirm spam link",
         steps: [
           "Open the email we sent when you signed up, and tap the link in it.",
-          "Come back to HiOSMobile and log in.",
+          "Come back to HiOSMobile and tap **I've tapped the link**. If you've been logged out, log in again.",
         ],
-        notes: ["Can't see it? Look in your spam folder. It's nearly always there."],
+        notes: ["Can't see it? Look in your spam folder. It's nearly always there. If it isn't, tap **Send it again**."],
       },
       {
         id: "name-and-photo",
