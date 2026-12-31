@@ -1094,29 +1094,55 @@ body.acrylic-on .hios-live-grid .hios-cube-face {
 }
 
 /* Greeting tile */
+/* Styled like the big pivot titles, sized to fit whatever the tile is */
 .hios-greeting-tile {
-  margin: auto 0;
+  container-type: size;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  padding: 0 6px; /* with the tile's own 14px, lines up with card text */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   text-align: left;
 }
 
+/* The one-row greeting is sized like a page title box */
+.hios-tile-static:has(.hios-greeting-tile.is-wide) {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
 .hios-greeting-tile h2 {
-  margin: 0 0 4px;
-  font-size: 1.35rem;
-  font-weight: 300;
-  line-height: 1.2;
+  margin: 0;
+  font-family: var(--fontPrimary);
+  font-size: clamp(1.5rem, 16cqi, 2.75rem);
+  font-weight: 200;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
   overflow-wrap: anywhere;
 }
 
 .hios-greeting-tile.is-wide h2 {
-  font-size: 1.5rem;
-  margin-bottom: 2px;
+  /* Same size as the page titles, shrinking only if a long name needs it */
+  font-size: min(clamp(2rem, 8vw, 2.75rem), 9cqi);
 }
 
 .hios-greeting-tile p {
-  margin: 0;
-  font-size: 0.85rem;
+  margin: 4px 0 0;
+  font-size: 1rem;
+  font-weight: 300;
   line-height: 1.3;
-  opacity: 0.8;
+}
+
+.hios-greeting-tile.is-wide p {
+  margin-bottom: 2px;
+  opacity: 1;
+}
+
+.hios-greeting-tile:not(.is-wide) p {
+  font-size: 0.85rem;
 }
 
 /*
