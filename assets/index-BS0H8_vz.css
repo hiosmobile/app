@@ -916,6 +916,15 @@ body.theme-dark :is(.hios-field, .hios-check) {
   margin-top: 4px;
 }
 
+/* Its own style won't go narrower than its text, so it spilled out of the card */
+.gsi-material-button.hios-google {
+  min-width: 0;
+  height: auto;
+  min-height: 60px;
+  padding: 8px 12px;
+  white-space: normal;
+}
+
 .hios-google .gsi-material-button-contents {
   font-family: var(--fontPrimary);
   font-size: var(--text-control);
