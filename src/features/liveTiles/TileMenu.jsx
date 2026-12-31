@@ -81,7 +81,7 @@ export default function TileMenu({ x, y, label, items, onClose }) {
               item.onClick();
             }}
           >
-            <span className="material-symbols-rounded" aria-hidden="true">
+            <span className="material-symbols-sharp" aria-hidden="true">
               {item.checked ? "check" : item.icon}
             </span>
             {item.label}

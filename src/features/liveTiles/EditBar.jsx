@@ -20,7 +20,7 @@ export default function EditBar({ canAdd, onMode, onAdd, onReset, onDone }) {
           className="hios-edit-action"
           onClick={action.onClick}
         >
-          <span className="material-symbols-rounded" aria-hidden="true">
+          <span className="material-symbols-sharp" aria-hidden="true">
             {action.icon}
           </span>
           {action.label}

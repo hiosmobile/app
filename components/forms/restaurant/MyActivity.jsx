@@ -365,7 +365,7 @@ export default function MyActivity({ targetCollection, onReorder }) {
         className="rightColJoinTop joinBottomRight-mobile text-center py-5 m-0 metro-anim-list-item delay-1"
         bodyClass="d-flex flex-column align-items-center justify-content-center"
       >
-        <span className="material-symbols-rounded imageIcon opacity-50 mb-2">inbox</span>
+        <span className="material-symbols-sharp imageIcon opacity-50 mb-2">inbox</span>
         <p className="opacity-75 mb-0">You have no recent {emptyNoun}.</p>
       </Card>
     );
@@ -404,7 +404,7 @@ export default function MyActivity({ targetCollection, onReorder }) {
           aria-expanded={open}
           onClick={() => setOpenId(open ? null : item.id)}
         >
-          <span className="material-symbols-rounded" aria-hidden="true">
+          <span className="material-symbols-sharp" aria-hidden="true">
             {icon}
           </span>
           <span className="hios-history-main">
@@ -490,7 +490,7 @@ export default function MyActivity({ targetCollection, onReorder }) {
               }}
             >
               <span>past {noun} ({past.length})</span>
-              <span className="material-symbols-rounded" aria-hidden="true">
+              <span className="material-symbols-sharp" aria-hidden="true">
                 {showPast ? "expand_less" : "expand_more"}
               </span>
             </button>
@@ -625,7 +625,7 @@ export default function MyActivity({ targetCollection, onReorder }) {
                               onChange={() => handleCheckboxChange(option)}
                               style={{ width: "20px", height: "20px", accentColor: "var(--primary)" }}
                             />
-                            <span style={{ fontSize: "1rem" }}>{option}</span>
+                            <span style={{ fontSize: "var(--text-body)" }}>{option}</span>
                           </label>
                           {option === "Other" && editForm.breakfastType.includes("Other") && (
                             <TextInput
@@ -848,7 +848,7 @@ export default function MyActivity({ targetCollection, onReorder }) {
             title="Cancel Reservation"
             color="var(--error)"
           >
-            <p className="text-start mb-4" style={{ fontSize: "1.1rem" }}>
+            <p className="text-start mb-4" style={{ fontSize: "var(--text-title)" }}>
               Are you sure you want to cancel this{" "}
               {targetCollection === "restaurant_bookings"
                 ? "booking"
@@ -881,7 +881,7 @@ export default function MyActivity({ targetCollection, onReorder }) {
                 style={{ backgroundColor: "var(--error)", color: "var(--onError)" }}
                 onClick={confirmCancel}
               >
-                <span className="material-symbols-rounded">delete_forever</span>
+                <span className="material-symbols-sharp">delete_forever</span>
                 <span className="button-text">Cancel It</span>
               </RippleButton>
             </div>

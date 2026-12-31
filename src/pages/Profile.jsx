@@ -198,7 +198,7 @@ export default function Profile() {
     justifyContent: "center",
     alignItems: "center",
     gap: "2px",
-    fontSize: "0.75rem",
+    fontSize: "var(--text-small)",
     fontWeight: "bold",
     textTransform: "lowercase",
   };
@@ -241,7 +241,7 @@ export default function Profile() {
                   style={chunkyChipStyle}
                   onClick={() => setActiveModal("name")}
                 >
-                  <span className="material-symbols-rounded" style={{ fontSize: "24px" }}>badge</span>
+                  <span className="material-symbols-sharp">badge</span>
                 </RippleButton>
 
                 <RippleButton
@@ -250,7 +250,7 @@ export default function Profile() {
                   style={{ ...chunkyChipStyle, borderLeft: "1px solid rgba(0,0,0,0.15)" }} // Subtle divider
                   onClick={() => setActiveModal("password")}
                 >
-                  <span className="material-symbols-rounded" style={{ fontSize: "24px" }}>password</span>
+                  <span className="material-symbols-sharp">password</span>
                 </RippleButton>
 
                 <RippleButton
@@ -259,7 +259,7 @@ export default function Profile() {
                   style={{ ...chunkyChipStyle, borderLeft: "1px solid rgba(0,0,0,0.15)" }}
                   onClick={handleLogout}
                 >
-                  <span className="material-symbols-rounded" style={{ fontSize: "24px" }}>logout</span>
+                  <span className="material-symbols-sharp">logout</span>
                 </RippleButton>
               </div>
             </ProfileHeader>
@@ -353,7 +353,7 @@ export default function Profile() {
         appName="Profile Picture"
         title="Crop Image"
       >
-        <div style={{ position: "relative", width: "100%", height: "300px", backgroundColor: "#333", borderRadius: "12px", overflow: "hidden" }}>
+        <div style={{ position: "relative", width: "100%", height: "300px", backgroundColor: "#333", borderRadius: 0, overflow: "hidden" }}>
           {rawImage && (
             <Cropper
               image={rawImage}
@@ -370,7 +370,7 @@ export default function Profile() {
         </div>
 
         <div className="mt-3 text-start">
-          <label className="fw-bold opacity-75 mb-1 d-block" style={{ fontSize: "0.85rem", textTransform: "uppercase" }}>Adjust Zoom</label>
+          <label className="fw-bold opacity-75 mb-1 d-block" style={{ fontSize: "var(--text-note)", textTransform: "uppercase" }}>Adjust Zoom</label>
           <input
             type="range"
             min={1}

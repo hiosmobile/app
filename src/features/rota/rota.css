@@ -14,7 +14,7 @@
 }
 
 .rota-week-label {
-    font-size: 1.15rem;
+    font-size: var(--text-title);
     font-weight: 500;
     text-transform: lowercase;
     color: var(--onPrimaryContainer);
@@ -40,8 +40,7 @@
 
 .rota-tab-btn {
     padding: 10px 16px;
-    border-radius: 999px;
-    font-size: 0.95rem;
+    font-size: var(--text-body);
     font-weight: 500;
 }
 
@@ -55,8 +54,7 @@
 
 .rota-action-btn {
     padding: 10px 16px;
-    border-radius: 999px;
-    font-size: 0.92rem;
+    font-size: var(--text-note);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -64,8 +62,7 @@
 
 .rota-mini-btn {
     padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: var(--text-small);
 }
 
 .rota-action-btn.is-danger,
@@ -88,7 +85,6 @@
     align-items: center;
     gap: 2px;
     padding: 8px 4px;
-    border-radius: 14px;
     border: 1px solid color-mix(in srgb, var(--outline) 35%, transparent);
     background: color-mix(in srgb, var(--surface) 45%, transparent);
     color: var(--onSurface);
@@ -103,20 +99,19 @@
 }
 
 .rota-day-name {
-    font-size: 0.72rem;
+    font-size: var(--text-small);
     text-transform: lowercase;
     opacity: 0.8;
 }
 
 .rota-day-num {
-    font-size: 1rem;
+    font-size: var(--text-body);
     font-weight: 600;
 }
 
 .rota-day-dot {
     width: 6px;
     height: 6px;
-    border-radius: 999px;
     background: var(--primary);
 }
 
@@ -140,7 +135,6 @@
     padding: 14px 16px;
     background: color-mix(in srgb, var(--surface) 55%, transparent);
     border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
-    border-radius: 12px;
 }
 
 .rota-row-card.is-draft {
@@ -148,14 +142,14 @@
 }
 
 .rota-row-title {
-    font-size: 1.05rem;
+    font-size: var(--text-body);
     font-weight: 600;
     text-transform: lowercase;
     color: var(--onPrimaryContainer);
 }
 
 .rota-row-meta {
-    font-size: 0.86rem;
+    font-size: var(--text-note);
     opacity: 0.82;
     text-transform: lowercase;
 }
@@ -164,8 +158,7 @@
     display: inline-flex;
     align-items: center;
     padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: var(--text-small);
     font-weight: 600;
     text-transform: lowercase;
     background: var(--secondaryContainer);
@@ -204,7 +197,7 @@
 }
 
 .rota-label {
-    font-size: 0.8rem;
+    font-size: var(--text-small);
     font-weight: 600;
     text-transform: lowercase;
     opacity: 0.85;
@@ -214,17 +207,16 @@
 .rota-select {
     width: 100%;
     padding: 10px 12px;
-    border-radius: 12px;
     border: 1px solid var(--outline);
     background: var(--surface);
     color: var(--onSurface);
     font-family: var(--fontPrimary);
-    font-size: 0.95rem;
+    font-size: var(--text-body);
 }
 
 /* Clock hero */
 .rota-clock-readout {
-    font-size: 2.6rem;
+    font-size: var(--text-number);
     font-weight: 250;
     letter-spacing: -1.5px;
     line-height: 1.05;
@@ -286,7 +278,7 @@ body.theme-dark.background-off .rota-day-cell:not(.is-selected) {
 }
 
 .rota-matrix th {
-    font-size: 0.78rem;
+    font-size: var(--text-small);
     text-transform: lowercase;
     opacity: 0.8;
     padding: 6px;
@@ -301,11 +293,10 @@ body.theme-dark.background-off .rota-day-cell:not(.is-selected) {
 .rota-cell-btn {
     width: 100%;
     min-height: 44px;
-    border-radius: 10px;
     border: 1px solid color-mix(in srgb, var(--outline) 35%, transparent);
     background: color-mix(in srgb, var(--surface) 50%, transparent);
     color: var(--onSurface);
-    font-size: 0.78rem;
+    font-size: var(--text-small);
     cursor: pointer;
 }
 

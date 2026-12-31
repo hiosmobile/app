@@ -201,7 +201,7 @@ export default function RotaBuilder({
             className="rota-action-btn is-primary"
             onClick={() => openCellShift("", selectedDate, null)}
           >
-            <span className="material-symbols-rounded">add</span>
+            <span className="material-symbols-sharp">add</span>
             add shift
           </button>
           <button
@@ -210,7 +210,7 @@ export default function RotaBuilder({
             disabled={seeding}
             onClick={handleSeedWeek}
           >
-            <span className="material-symbols-rounded">auto_awesome</span>
+            <span className="material-symbols-sharp">auto_awesome</span>
             {seeding ? "seeding..." : "seed sample week"}
           </button>
           <button
@@ -218,7 +218,7 @@ export default function RotaBuilder({
             className="rota-action-btn"
             onClick={handleDuplicateNextWeek}
           >
-            <span className="material-symbols-rounded">content_copy</span>
+            <span className="material-symbols-sharp">content_copy</span>
             copy next week
           </button>
           <button
@@ -227,7 +227,7 @@ export default function RotaBuilder({
             disabled={draftCount === 0}
             onClick={handlePublish}
           >
-            <span className="material-symbols-rounded">publish</span>
+            <span className="material-symbols-sharp">publish</span>
             publish ({draftCount})
           </button>
         </div>

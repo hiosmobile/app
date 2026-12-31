@@ -92,7 +92,7 @@ export default function HotelCheckin() {
   if (status === "success") {
     return (
       <InfoBubble className="full text-center m-0 p-4">
-        <span className="material-symbols-rounded imageIcon mb-2" style={{ color: "var(--primary)" }}>how_to_reg</span>
+        <span className="material-symbols-sharp imageIcon mb-2" style={{ color: "var(--primary)" }}>how_to_reg</span>
         <h3 className="card-title text-center mb-2">Check-in Sent!</h3>
         <p className="subtitle mb-3">We have received your details and look forward to welcoming you.</p>
         <MenuActionBtn icon="add_circle" text="New Check-in" className="full m-0 mt-3" onClick={() => setStatus("idle")} />
@@ -102,8 +102,8 @@ export default function HotelCheckin() {
 
   return (
     <form onSubmit={handleNextOrSubmit} className="settings-group m-0 p-0 text-start">
-      <span className="opacity-75 fw-bold ms-1" style={{ fontSize: "0.85rem", textTransform: "uppercase" }}>Step {currentPage} of 2</span>
-      <h4 className="blue-h3 mb-3 ms-1" style={{ fontSize: "1.3rem" }}>
+      <span className="opacity-75 fw-bold ms-1" style={{ fontSize: "var(--text-note)", textTransform: "uppercase" }}>Step {currentPage} of 2</span>
+      <h4 className="blue-h3 mb-3 ms-1" style={{ fontSize: "var(--text-control)" }}>
         {currentPage === 1 ? "Booking Details" : "Arrival & Preferences"}
       </h4>
 

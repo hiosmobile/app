@@ -32,7 +32,7 @@ export default function FabMenu({ isOpen, onClose, onEditDashboard }) {
           <h2 className="blue-h2">Customise</h2>
           <button className="close-button" onClick={onClose}>
             <i
-              className="material-symbols-rounded"
+              className="material-symbols-sharp"
               style={{ color: "var(--primary)" }}
             >
               close

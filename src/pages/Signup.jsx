@@ -126,7 +126,7 @@ export default function Signup() {
                 type="submit"
                 disabled={isLoading}
               >
-                <span className="material-symbols-rounded">check_circle</span>
+                <span className="material-symbols-sharp">check_circle</span>
                 <span className="button-text">
                   {isLoading ? "Creating..." : "Create HiAccount"}
                 </span>

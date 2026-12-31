@@ -14,7 +14,7 @@
   display: none;
 }
 
-.hios-help-search > .material-symbols-rounded,
+.hios-help-search > .material-symbols-sharp,
 .hios-help-search button {
   position: absolute;
   top: 50%;
@@ -22,7 +22,7 @@
   translate: 0 -50%;
 }
 
-.hios-help-search > .material-symbols-rounded {
+.hios-help-search > .material-symbols-sharp {
   left: 18px;
   pointer-events: none;
 }
@@ -52,7 +52,7 @@
   display: grid;
   grid-template-columns: 44px 1fr;
   counter-increment: step;
-  font-size: 1.125rem;
+  font-size: var(--text-title);
   font-weight: 400;
   line-height: 1.6;
   text-align: left;
@@ -62,9 +62,9 @@
 .hios-article-steps li::before {
   content: counter(step);
   color: var(--primary);
-  font-size: 2.5rem;
+  font-size: var(--text-number);
   font-weight: 200;
-  line-height: 1.8rem;
+  line-height: calc(1.6 * var(--text-title));
 }
 
 .hios-article-steps strong {
@@ -88,7 +88,7 @@
 
 .hios-article-facts dd {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--text-control);
   font-weight: 300;
   line-height: 1.35;
 }
@@ -97,7 +97,7 @@
 .hios-article-note p {
   max-width: 640px;
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--text-body);
   font-weight: 400;
   line-height: 1.6;
 }

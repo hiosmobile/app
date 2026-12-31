@@ -157,7 +157,7 @@ export function BottomNav() {
           <NavLink key={item.path} to={item.path} className="nav-item">
             {({ isActive }) => (
               <div className={isActive ? "activeIcon" : "inactiveIcon"}>
-                <i className="material-symbols-rounded">{item.icon}</i>
+                <i className="material-symbols-sharp">{item.icon}</i>
               </div>
             )}
           </NavLink>
@@ -183,7 +183,7 @@ export function BottomNav() {
                 onError={handlePhotoError}
               />
             ) : (
-              <i className="material-symbols-rounded">{profileNavItem.icon}</i>
+              <i className="material-symbols-sharp">{profileNavItem.icon}</i>
             )}
           </div>
         )}
@@ -203,7 +203,7 @@ export function SideRail() {
           {primaryNavItems.map((item) => (
             <li key={`top-${item.path}`}>
               <NavLink to={item.path}>
-                <span className="material-symbols-rounded">{item.icon}</span>
+                <span className="material-symbols-sharp">{item.icon}</span>
                 {item.label}
               </NavLink>
             </li>
@@ -231,7 +231,7 @@ export function SideRail() {
                 onError={handlePhotoError}
               />
             ) : (
-              <i className="material-symbols-rounded">{profileNavItem.icon}</i>
+              <i className="material-symbols-sharp">{profileNavItem.icon}</i>
             )}
           </div>
         )}

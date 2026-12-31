@@ -23,7 +23,7 @@ export default function OfferCard({
     <Card className={className} title={offer.title.toLowerCase()}>
       <p
         className="mb-3 text-start"
-        style={{ whiteSpace: "pre-line", fontSize: "1rem", lineHeight: 1.6 }}
+        style={{ whiteSpace: "pre-line", fontSize: "var(--text-body)", lineHeight: 1.6 }}
       >
         {offer.description}
       </p>

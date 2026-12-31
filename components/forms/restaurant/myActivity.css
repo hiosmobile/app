@@ -42,7 +42,7 @@
 
 .hios-history-main span,
 .hios-history-status {
-  font-size: 0.85rem;
+  font-size: var(--text-note);
   opacity: 0.8;
 }
 
@@ -62,14 +62,14 @@
 }
 
 .hios-history-details dt {
-  font-size: 0.75rem;
+  font-size: var(--text-small);
   font-weight: 400;
   opacity: 0.65;
 }
 
 .hios-history-details dd {
   margin: 0 0 8px;
-  font-size: 0.9rem;
+  font-size: var(--text-note);
   overflow-wrap: anywhere;
 }
 

@@ -20,17 +20,17 @@ export default function FullscreenViewer() {
             onClick={() => navigate(-1)}
             style={{ width: "40px", height: "40px", padding: 0 }}
           >
-            <span className="material-symbols-rounded">arrow_back_ios</span>
+            <span className="material-symbols-sharp">arrow_back_ios</span>
           </RippleButton>
         </Card>
         <Card className="joinBottom text-center p-4">
           <span
-            className="material-symbols-rounded mb-2"
-            style={{ fontSize: "48px", color: "var(--error)" }}
+            className="material-symbols-sharp mb-2"
+            style={{ fontSize: "var(--icon-large)", color: "var(--error)" }}
           >
             error
           </span>
-          <h2 className="blue-h2" style={{ fontSize: "2rem" }}>no document found</h2>
+          <h2 className="blue-h2" style={{ fontSize: "var(--text-heading)" }}>no document found</h2>
         </Card>
       </main>
     );
@@ -57,10 +57,10 @@ export default function FullscreenViewer() {
             onClick={() => navigate(-1)}
             style={{ width: "40px", height: "40px", padding: 0 }}
           >
-            <span className="material-symbols-rounded">arrow_back_ios</span>
+            <span className="material-symbols-sharp">arrow_back_ios</span>
           </RippleButton>
           <div className="ms-3 text-start text-truncate" style={{ flex: 1 }}>
-            <h1 className="blue-h2 mb-0 text-truncate" style={{ fontSize: "1.8rem" }}>
+            <h1 className="blue-h2 mb-0 text-truncate" style={{ fontSize: "var(--text-heading)" }}>
               {title}
             </h1>
           </div>

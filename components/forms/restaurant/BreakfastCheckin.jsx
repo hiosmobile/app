@@ -78,7 +78,7 @@ export default function BreakfastCheckin() {
   if (status === "success") {
     return (
       <InfoBubble className="full text-center m-0 p-4">
-        <span className="material-symbols-rounded imageIcon mb-2" style={{ color: "var(--primary)" }}>check_circle</span>
+        <span className="material-symbols-sharp imageIcon mb-2" style={{ color: "var(--primary)" }}>check_circle</span>
         <h3 className="card-title text-center mb-2">Check-in complete!</h3>
         <p className="subtitle mb-3">Enjoy your breakfast at The Highland Cafe.</p>
         <MenuActionBtn icon="add_circle" text="New Check-in" className="full m-0 mt-3" onClick={() => setStatus("idle")} />
@@ -104,7 +104,7 @@ export default function BreakfastCheckin() {
             <div key={option} className="d-flex flex-column gap-1">
               <label className="d-flex align-items-center gap-2 m-0" style={{ cursor: "pointer" }}>
                 <input type="checkbox" value={option} checked={formData.breakfastType.includes(option)} onChange={() => handleCheckboxChange(option)} style={{ width: "22px", height: "22px", accentColor: "var(--primary)" }} />
-                <span style={{ fontSize: "1rem" }}>{option}</span>
+                <span style={{ fontSize: "var(--text-body)" }}>{option}</span>
               </label>
               {option === "Other" && formData.breakfastType.includes("Other") && (
                 <TextInput className="full mt-2" type="text" placeholder="Specify request..." required value={formData.specialRequest} onChange={(e) => handleChange("specialRequest", e.target.value)} style={{ width: "calc(100% - 30px)", marginLeft: "30px" }} />

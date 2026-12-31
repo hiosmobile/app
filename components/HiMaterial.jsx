@@ -127,7 +127,7 @@ export const Back = ({ backPath }) => {
         onClick={() => navigate(backPath)}
         style={{ width: "40px", height: "40px", padding: 0 }}
       >
-        <span className="material-symbols-rounded">arrow_back_ios</span>
+        <span className="material-symbols-sharp">arrow_back_ios</span>
       </RippleButton>
     </Card>
   );
@@ -164,7 +164,7 @@ export const MenuActionBtn = ({ icon, text, className = "", onClick, ...props })
       className={`metro-list-btn ${className}`.trim()}
       onClick={onClick}
     >
-      <span className="material-symbols-rounded">{icon}</span>
+      <span className="material-symbols-sharp">{icon}</span>
       <span className="button-text">{text}</span>
     </RippleButton>
   );
@@ -228,7 +228,7 @@ export const PageHeader = ({ icon, title, subtitle, className = "" }) => {
     >
       <h1 className="hios-page-title">
         {icon && (
-          <span className="material-symbols-rounded" aria-hidden="true">
+          <span className="material-symbols-sharp" aria-hidden="true">
             {icon}
           </span>
         )}
@@ -266,7 +266,7 @@ export const PageNavHeader = ({
         onClick={() => navigate(backPath)}
         style={{ width: "40px", height: "40px", padding: 0 }}
       >
-        <span className="material-symbols-rounded">arrow_back_ios</span>
+        <span className="material-symbols-sharp">arrow_back_ios</span>
       </RippleButton>
 
       <div className="nav-pills-header">
@@ -277,7 +277,7 @@ export const PageNavHeader = ({
             className={`header-tab metro-tile-btn ${activeTab === tab.id ? "active" : ""}`}
             onClick={() => setActiveTab(tab.id)}
           >
-            <span className="material-symbols-rounded">{tab.icon}</span>
+            <span className="material-symbols-sharp">{tab.icon}</span>
             <span className="tab-text">{tab.label}</span>
           </RippleButton>
         ))}
@@ -305,8 +305,8 @@ export const ProgressWidget = ({
     >
       <div className="card-body p-0">
         <span
-          className="material-symbols-rounded mb-1"
-          style={{ fontSize: "32px", color: "var(--primary)" }}
+          className="material-symbols-sharp mb-1"
+          style={{ color: "var(--primary)" }}
         >
           {icon}
         </span>
@@ -318,7 +318,6 @@ export const ProgressWidget = ({
             height: "8px",
             width: "80%",
             backgroundColor: "rgba(0,0,0,0.1)",
-            borderRadius: "10px",
           }}
         >
           <div
@@ -327,7 +326,6 @@ export const ProgressWidget = ({
             style={{
               width: `${percentage}%`,
               backgroundColor: "var(--primary)",
-              borderRadius: "10px",
             }}
           ></div>
         </div>
@@ -335,7 +333,7 @@ export const ProgressWidget = ({
         <small className="d-block fw-bold mb-1">
           {current} / {max}
         </small>
-        <small style={{ fontSize: "0.75rem", opacity: 0.8 }}>{subtitle}</small>
+        <small style={{ fontSize: "var(--text-small)", opacity: 0.8 }}>{subtitle}</small>
       </div>
     </div>
   );
@@ -400,7 +398,7 @@ export const InfoBubble = ({ icon, title, children, className = "" }) => {
           }}
         >
           {icon && (
-            <span className="material-symbols-rounded helpcenterIcons">
+            <span className="material-symbols-sharp helpcenterIcons">
               {icon}
             </span>
           )}
@@ -411,7 +409,7 @@ export const InfoBubble = ({ icon, title, children, className = "" }) => {
       {children && (
         <div
           style={{
-            fontSize: "14px",
+            fontSize: "var(--text-note)",
             margin: "8px 0 0 0",
             opacity: 0.8,
           }}
@@ -521,7 +519,7 @@ export function Modal({
           <h2
             className="wp7-app-header"
             style={{
-              fontSize: "3rem",
+              fontSize: "var(--text-page)",
               marginBottom: "20px",
               whiteSpace: "normal",
             }}
@@ -533,7 +531,7 @@ export function Modal({
         <div
           style={{
             color: "var(--onBackground)",
-            fontSize: "1.2rem",
+            fontSize: "var(--text-title)",
             fontWeight: 300,
             maxHeight: "60vh",
             overflowY: "auto",
@@ -588,14 +586,13 @@ export const ProfileHeader = ({ name, email, photoURL, onPfpClick, isUploading, 
           {/* Free-floating Pencil Icon (No Container) */}
           {onPfpClick && (
             <span
-              className="material-symbols-rounded"
+              className="material-symbols-sharp"
               style={{
                 position: "absolute", bottom: "4px", right: "4px",
                 backgroundColor: "var(--primary)",
                 padding: "5px",
-                fontSize: "28px", color: "var(--onPrimary)",
+                color: "var(--onPrimary)",
                 zIndex: 3, pointerEvents: "none", // Lets the click pass through to the image circle
-                borderRadius: "25px"
               }}
             >
               {isUploading ? "sync" : "edit"}
@@ -603,10 +600,10 @@ export const ProfileHeader = ({ name, email, photoURL, onPfpClick, isUploading, 
           )}
         </div>
 
-        <h2 className="card-title mb-1 text-center" style={{ fontSize: "1.7rem", fontWeight: "bold" }}>
+        <h2 className="card-title mb-1 text-center" style={{ fontSize: "var(--text-heading)", fontWeight: "bold" }}>
           {name || "HiOSMobile User"}
         </h2>
-        <p className="mb-0" style={{ opacity: 0.7, fontSize: "1rem" }}>
+        <p className="mb-0" style={{ opacity: 0.7, fontSize: "var(--text-body)" }}>
           {email}
         </p>
 
@@ -700,7 +697,7 @@ export const WidgetCard = ({ title, badge, children, className = "" }) => (
     <div className="d-flex justify-content-between align-items-center mb-3">
       <span
         style={{
-          fontSize: "1.2rem",
+          fontSize: "var(--text-title)",
           fontWeight: 300,
           textTransform: "lowercase",
           color: "var(--onBackground)",
@@ -710,7 +707,7 @@ export const WidgetCard = ({ title, badge, children, className = "" }) => (
       </span>
       {badge && (
         <span
-          style={{ fontSize: "12px", fontWeight: 600, color: "var(--primary)" }}
+          style={{ fontSize: "var(--text-small)", fontWeight: 600, color: "var(--primary)" }}
         >
           {badge}
         </span>
@@ -746,7 +743,7 @@ export const TileFace = ({
     )}
     {icon && (
       <span
-        className="material-symbols-rounded hios-tile-icon"
+        className="material-symbols-sharp hios-tile-icon"
         aria-hidden="true"
       >
         {icon}

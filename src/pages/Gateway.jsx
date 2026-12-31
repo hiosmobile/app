@@ -192,7 +192,7 @@ export default function Gateway() {
                     type="submit"
                     disabled={isLoading}
                   >
-                    <span className="material-symbols-rounded">login</span>
+                    <span className="material-symbols-sharp">login</span>
                     <span className="button-text">
                       {isLoading ? "Logging in..." : "Continue"}
                     </span>
@@ -276,7 +276,6 @@ export default function Gateway() {
                       backgroundColor: "var(--errorContainer)",
                       color: "var(--onErrorContainer)",
                       padding: "16px",
-                      borderRadius: "16px",
                     }}
                   >
                     {error}
@@ -320,7 +319,7 @@ export default function Gateway() {
                     type="submit"
                     disabled={isLoading}
                   >
-                    <span className="material-symbols-rounded">how_to_reg</span>
+                    <span className="material-symbols-sharp">how_to_reg</span>
                     <span className="button-text">
                       {isLoading ? "Creating..." : "Create HiAccount"}
                     </span>

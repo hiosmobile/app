@@ -102,7 +102,7 @@ export default function ForgotPassword() {
                 type="submit"
                 disabled={isLoading}
               >
-                <span className="material-symbols-rounded">send</span>
+                <span className="material-symbols-sharp">send</span>
                 <span className="button-text">
                   {isLoading ? "Sending..." : "Send Reset Link"}
                 </span>

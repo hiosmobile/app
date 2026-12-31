@@ -99,7 +99,7 @@ export default function NewHelpCenter() {
                 value={query}
                 onChange={(e) => search(e.target.value)}
               />
-              <span className="material-symbols-rounded" aria-hidden="true">
+              <span className="material-symbols-sharp" aria-hidden="true">
                 search
               </span>
               {query && (
@@ -108,7 +108,7 @@ export default function NewHelpCenter() {
                   aria-label="Clear search"
                   onClick={() => search("")}
                 >
-                  <span className="material-symbols-rounded" aria-hidden="true">
+                  <span className="material-symbols-sharp" aria-hidden="true">
                     close
                   </span>
                 </button>

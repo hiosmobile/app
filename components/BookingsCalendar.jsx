@@ -42,12 +42,12 @@ export default function BookingsCalendar() {
       <div className="hios-bookings-bar">
         <h3>{monthName}</h3>
         <button type="button" aria-label="Previous month" onClick={() => step(-1)}>
-          <span className="material-symbols-rounded" aria-hidden="true">
+          <span className="material-symbols-sharp" aria-hidden="true">
             chevron_left
           </span>
         </button>
         <button type="button" aria-label="Next month" onClick={() => step(1)}>
-          <span className="material-symbols-rounded" aria-hidden="true">
+          <span className="material-symbols-sharp" aria-hidden="true">
             chevron_right
           </span>
         </button>
@@ -99,7 +99,7 @@ export default function BookingsCalendar() {
                 type="button"
                 onClick={() => navigate(event.to, { state: event.state })}
               >
-                <span className="material-symbols-rounded" aria-hidden="true">
+                <span className="material-symbols-sharp" aria-hidden="true">
                   {event.icon}
                 </span>
                 <span className="hios-bookings-info">

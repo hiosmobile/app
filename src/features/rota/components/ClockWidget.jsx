@@ -166,8 +166,8 @@ export default function ClockWidget({
             style={{
               marginTop: "10px",
               padding: "8px 12px",
-              borderRadius: "10px",
-              fontSize: "0.85rem",
+              borderRadius: 0,
+              fontSize: "var(--text-note)",
               background: errorMsg
                 ? "color-mix(in srgb, #dc2626 16%, transparent)"
                 : "color-mix(in srgb, var(--primary) 14%, transparent)",

@@ -342,7 +342,7 @@ export default function MetroLiveTile({
                 <div className="hios-tile-sub">{info.text}</div>
               </div>
               <span
-                className="material-symbols-rounded hios-tile-weather-icon"
+                className="material-symbols-sharp hios-tile-weather-icon"
                 aria-hidden="true"
               >
                 {info.icon}
@@ -426,7 +426,7 @@ export default function MetroLiveTile({
           <div className="hios-tile-top-row" style={{ alignItems: "baseline" }}>
             <div className="hios-tile-metric">{dayNum}</div>
             <div style={{ textAlign: "right" }}>
-              <div style={{ fontSize: "0.98rem" }}>{weekday}</div>
+              <div style={{ fontSize: "var(--text-body)" }}>{weekday}</div>
               {showWeekStrip && (
                 <div className="hios-tile-sub" style={{ marginTop: 0 }}>
                   {monthYear}
@@ -497,7 +497,7 @@ export default function MetroLiveTile({
       return (
         <div className="hios-tile-static is-centred">
           <span
-            className="material-symbols-rounded hios-tile-icon"
+            className="material-symbols-sharp hios-tile-icon"
             aria-hidden="true"
           >
             qr_code_2
@@ -512,7 +512,7 @@ export default function MetroLiveTile({
         front={
           <TileFace title="member pass">
             <span
-              className="material-symbols-rounded hios-tile-icon"
+              className="material-symbols-sharp hios-tile-icon"
               aria-hidden="true"
             >
               qr_code_2

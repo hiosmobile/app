@@ -84,7 +84,7 @@ function AppRoutes() {
         <Card>
           <div className="top-container">
             <h1 className="blue-h2">
-              <span className="material-symbols-rounded titleIcon">
+              <span className="material-symbols-sharp titleIcon">
                 mark_email_unread
               </span>
               Verify your email

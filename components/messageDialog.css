@@ -40,14 +40,14 @@ body:not(.acrylic-on) .hios-message {
 .hios-message h2 {
   margin: 0 0 8px;
   font-family: var(--fontPrimary);
-  font-size: 2rem;
+  font-size: var(--text-heading);
   font-weight: 200;
   text-transform: lowercase;
 }
 
 .hios-message p {
   margin: 0 0 20px;
-  font-size: 1.05rem;
+  font-size: var(--text-body);
   font-weight: 300;
 }
 

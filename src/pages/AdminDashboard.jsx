@@ -98,7 +98,7 @@ function Action({ icon, label, tone, onClick }) {
       className={`metro-list-btn hios-admin-action is-${tone}`}
       onClick={onClick}
     >
-      <span className="material-symbols-rounded" aria-hidden="true">{icon}</span>
+      <span className="material-symbols-sharp" aria-hidden="true">{icon}</span>
       <span className="button-text">{label}</span>
     </RippleButton>
   );
@@ -125,14 +125,14 @@ function Record({ item, tab, place, open, onToggle, onStatus, onDelete }) {
           </span>
           {allergy && (
             <span className="hios-admin-allergy">
-              <span className="material-symbols-rounded" aria-hidden="true">warning</span>
+              <span className="material-symbols-sharp" aria-hidden="true">warning</span>
               allergies: {allergy}
             </span>
           )}
         </span>
         <span className="hios-admin-row-end">
           <span className="hios-admin-status">{status}</span>
-          <span className="material-symbols-rounded" aria-hidden="true">
+          <span className="material-symbols-sharp" aria-hidden="true">
             {open ? "expand_less" : "expand_more"}
           </span>
         </span>
@@ -162,7 +162,7 @@ function Record({ item, tab, place, open, onToggle, onStatus, onDelete }) {
           </div>
 
           <button type="button" className="hios-admin-delete" onClick={onDelete}>
-            <span className="material-symbols-rounded" aria-hidden="true">delete</span>
+            <span className="material-symbols-sharp" aria-hidden="true">delete</span>
             delete record
           </button>
         </div>
@@ -280,7 +280,7 @@ export default function AdminDashboard() {
         <Row>
           <Col size={12}>
             <Card className="text-center p-5 joinTop">
-              <h3 className="blue-h2" style={{ fontSize: "1.5rem" }}>access denied</h3>
+              <h3 className="blue-h2" style={{ fontSize: "var(--text-control)" }}>access denied</h3>
             </Card>
           </Col>
         </Row>
@@ -377,7 +377,7 @@ export default function AdminDashboard() {
                   </Card>
                 ) : filteredList.length === 0 ? (
                   <Card className="text-center p-4">
-                    <span className="material-symbols-rounded fs-1 opacity-50 mb-2">inbox</span>
+                    <span className="material-symbols-sharp fs-1 opacity-50 mb-2">inbox</span>
                     <p className="mb-0">
                       {term ? "Nothing matches that search." : "No records here."}
                     </p>
@@ -405,7 +405,7 @@ export default function AdminDashboard() {
       </main>
 
       <Modal isOpen={!!itemToDelete} onClose={() => setItemToDelete(null)} appName="staff portal" title="Delete Record" color="var(--error)">
-        <p className="text-start mb-4" style={{ fontSize: "1.1rem" }}>
+        <p className="text-start mb-4" style={{ fontSize: "var(--text-title)" }}>
           Are you sure you want to permanently delete this record? This action cannot be undone.
         </p>
         <div className="d-flex gap-2 mt-4">
@@ -423,7 +423,7 @@ export default function AdminDashboard() {
             style={{ backgroundColor: "var(--error)", color: "var(--onError)", flex: 1, padding: "12px" }}
             onClick={confirmDelete}
           >
-            <span className="material-symbols-rounded">delete_forever</span>
+            <span className="material-symbols-sharp">delete_forever</span>
             <span className="button-text">Delete</span>
           </RippleButton>
         </div>

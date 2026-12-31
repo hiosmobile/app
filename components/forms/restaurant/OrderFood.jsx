@@ -76,7 +76,7 @@ export default function OrderFood({
   ];
 
   const allergenOptions = [
-    { label: "Does anyone have allergies? *", value: "" },
+    { label: "Any allergies? *", value: "" },
     { label: "No", value: "No" },
     { label: "Yes", value: "Yes" }
   ];
@@ -194,7 +194,7 @@ export default function OrderFood({
   if (status === "success") {
     return (
       <InfoBubble className="full text-center m-0 p-4">
-        <span className="material-symbols-rounded imageIcon mb-2" style={{ color: "var(--primary)" }}>
+        <span className="material-symbols-sharp imageIcon mb-2" style={{ color: "var(--primary)" }}>
           room_service
         </span>
         <h3 className="card-title text-center mb-2">Order received!</h3>
@@ -204,16 +204,16 @@ export default function OrderFood({
 
         {earnedPoints > 0 && (
           <div
-            className="badge rounded-pill mb-3 px-3 py-2"
+            className="badge rounded-0 mb-3 px-3 py-2"
             style={{
               backgroundColor: "var(--primaryContainer)",
               color: "var(--onPrimaryContainer)",
-              fontSize: "0.95rem"
+              fontSize: "var(--text-body)"
             }}
           >
             <span
-              className="material-symbols-rounded"
-              style={{ fontSize: "16px", verticalAlign: "middle", marginRight: "6px" }}
+              className="material-symbols-sharp"
+              style={{ fontSize: "var(--icon-small)", verticalAlign: "middle", marginRight: "6px" }}
             >
               stars
             </span>
@@ -255,7 +255,7 @@ export default function OrderFood({
               <InfoBubble key={line.lineKey} className={`${lineJoin} m-0 text-start`}>
                 <div className="d-flex align-items-center justify-content-between gap-2">
                   <div>
-                    <div className="fw-semibold" style={{ fontSize: "1rem" }}>
+                    <div className="fw-semibold" style={{ fontSize: "var(--text-body)" }}>
                       {line.name.toLowerCase()}
                     </div>
                     <div className="small fw-semibold" style={{ color: "var(--primary)" }}>
@@ -265,7 +265,7 @@ export default function OrderFood({
                   </div>
 
                   <div
-                    className="d-inline-flex align-items-center gap-1 rounded-pill px-2 py-1"
+                    className="d-inline-flex align-items-center gap-1 px-2 py-1"
                     style={{
                       backgroundColor: "var(--primaryContainer)",
                       color: "var(--onPrimaryContainer)",
@@ -283,7 +283,6 @@ export default function OrderFood({
                         fontWeight: 700,
                         width: "26px",
                         height: "26px",
-                        borderRadius: "50%",
                         cursor: "pointer",
                         display: "inline-flex",
                         alignItems: "center",
@@ -306,7 +305,6 @@ export default function OrderFood({
                         fontWeight: 700,
                         width: "26px",
                         height: "26px",
-                        borderRadius: "50%",
                         cursor: "pointer",
                         display: "inline-flex",
                         alignItems: "center",
@@ -325,7 +323,7 @@ export default function OrderFood({
             <InfoBubble className="joinMiddle m-0 text-start">
               <div className="d-flex align-items-center justify-content-between gap-2">
                 <div>
-                  <div className="fw-semibold" style={{ fontSize: "0.95rem" }}>
+                  <div className="fw-semibold" style={{ fontSize: "var(--text-body)" }}>
                     hirewards ({availablePoints} pts available)
                   </div>
                   <div className="small opacity-75">
@@ -355,7 +353,7 @@ export default function OrderFood({
               <span className="fw-semibold">
                 {activeDiscount > 0 ? `total (saved £${activeDiscount.toFixed(2)})` : "total"}
               </span>
-              <span className="fw-bold" style={{ color: "var(--primary)", fontSize: "1.15rem" }}>
+              <span className="fw-bold" style={{ color: "var(--primary)", fontSize: "var(--text-title)" }}>
                 £{finalTotal.toFixed(2)}
               </span>
             </div>

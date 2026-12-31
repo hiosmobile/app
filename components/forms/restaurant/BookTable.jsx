@@ -98,13 +98,13 @@ export default function BookTable() {
   if (status === "success") {
     return (
       <InfoBubble className="full text-center m-0 p-4">
-        <span className="material-symbols-rounded imageIcon mb-2" style={{ color: "var(--primary)" }}>event_available</span>
+        <span className="material-symbols-sharp imageIcon mb-2" style={{ color: "var(--primary)" }}>event_available</span>
         <h3 className="card-title text-center mb-2">Booking Requested!</h3>
         <p className="subtitle mb-3">We have received your request for {formData.partySize} people on {formData.date}. We'll confirm via email shortly.</p>
 
         {earnedPoints > 0 && (
-          <div className="badge rounded-pill mb-3 px-3 py-2" style={{ backgroundColor: "var(--primaryContainer)", color: "var(--onPrimaryContainer)", fontSize: "0.95rem" }}>
-            <span className="material-symbols-rounded" style={{ fontSize: "16px", verticalAlign: "middle", marginRight: "6px" }}>stars</span>
+          <div className="badge rounded-0 mb-3 px-3 py-2" style={{ backgroundColor: "var(--primaryContainer)", color: "var(--onPrimaryContainer)", fontSize: "var(--text-body)" }}>
+            <span className="material-symbols-sharp" style={{ fontSize: "var(--icon-small)", verticalAlign: "middle", marginRight: "6px" }}>stars</span>
             You earned {earnedPoints} HiRewards points!
           </div>
         )}
@@ -124,8 +124,8 @@ export default function BookTable() {
 
   return (
     <form onSubmit={step === 3 ? handleSubmit : handleNext} className="settings-group m-0 p-0 text-start">
-      <span className="opacity-75 fw-bold ms-1" style={{ fontSize: "0.85rem", textTransform: "uppercase" }}>Step {step} of 3</span>
-      <h4 className="blue-h3 mb-3 ms-1" style={{ fontSize: "1.3rem" }}>
+      <span className="opacity-75 fw-bold ms-1" style={{ fontSize: "var(--text-note)", textTransform: "uppercase" }}>Step {step} of 3</span>
+      <h4 className="blue-h3 mb-3 ms-1" style={{ fontSize: "var(--text-control)" }}>
         {step === 1 ? "Location & Party" : (step === 2 ? "Date & Time" : "Extras")}
       </h4>
 

@@ -108,7 +108,7 @@ export default function Login() {
                 type="submit"
                 disabled={isLoading}
               >
-                <span className="material-symbols-rounded">arrow_forward_ios</span>
+                <span className="material-symbols-sharp">arrow_forward_ios</span>
                 <span className="button-text">
                   {isLoading ? "Logging in..." : "Continue"}
                 </span>

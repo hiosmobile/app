@@ -111,7 +111,7 @@ export default function BookRoom() {
   if (status === "success") {
     return (
       <InfoBubble className="full text-center m-0 p-4">
-        <span className="material-symbols-rounded imageIcon mb-2" style={{ color: "var(--primary)" }}>check_circle</span>
+        <span className="material-symbols-sharp imageIcon mb-2" style={{ color: "var(--primary)" }}>check_circle</span>
         <h3 className="card-title text-center mb-2">booking received!</h3>
         <p className="subtitle mb-3">We look forward to hosting your stay at weB&B {formData.location}.</p>
         <MenuActionBtn icon="add_circle" text="New Booking" className="full m-0 mt-3" onClick={() => setStatus("idle")} />
@@ -121,8 +121,8 @@ export default function BookRoom() {
 
   return (
     <form onSubmit={handleNextOrSubmit} className="settings-group m-0 p-0 text-start">
-      <span className="opacity-75 fw-bold ms-1" style={{ fontSize: "0.85rem", textTransform: "uppercase" }}>Step {currentPage} of 3</span>
-      <h4 className="blue-h3 mb-3 ms-1" style={{ fontSize: "1.3rem" }}>
+      <span className="opacity-75 fw-bold ms-1" style={{ fontSize: "var(--text-note)", textTransform: "uppercase" }}>Step {currentPage} of 3</span>
+      <h4 className="blue-h3 mb-3 ms-1" style={{ fontSize: "var(--text-control)" }}>
         {currentPage === 1 ? "Your Stay" : (currentPage === 2 ? "Room Selection" : "Guest Details")}
       </h4>
 

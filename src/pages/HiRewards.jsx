@@ -224,7 +224,7 @@ export default function Rewards() {
 
   const messageCard = (icon, title, text, action) => (
     <Card className="joinMiddle text-center py-4 metro-anim-list-item delay-4">
-      <span className="material-symbols-rounded" style={{ fontSize: "48px" }}>
+      <span className="material-symbols-sharp" style={{ fontSize: "var(--icon-large)" }}>
         {icon}
       </span>
       <h2 className="card-title mt-3">{title}</h2>
@@ -385,8 +385,8 @@ export default function Rewards() {
           {redeemSuccess ? (
             <div className="text-center py-3">
               <span
-                className="material-symbols-rounded"
-                style={{ fontSize: "56px", color: "var(--primary)" }}
+                className="material-symbols-sharp"
+                style={{ fontSize: "var(--icon-large)", color: "var(--primary)" }}
               >
                 check_circle
               </span>

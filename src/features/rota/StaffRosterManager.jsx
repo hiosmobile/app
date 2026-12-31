@@ -115,7 +115,7 @@ export default function StaffRosterManager({
               type="submit"
               disabled={submitting}
             >
-              <span className="material-symbols-rounded">person_add</span>
+              <span className="material-symbols-sharp">person_add</span>
               {submitting ? "sending..." : "grant rota access"}
             </button>
           </div>

@@ -79,7 +79,7 @@ export default function ThemeCarousel({
         >
           <span
             style={{
-              fontSize: "1.15rem",
+              fontSize: "var(--text-title)",
               fontWeight: 300,
               letterSpacing: "-0.02em",
               textTransform: "lowercase",
@@ -90,7 +90,7 @@ export default function ThemeCarousel({
           </span>
           <span
             style={{
-              fontSize: "0.78rem",
+              fontSize: "var(--text-small)",
               fontWeight: 400,
               opacity: 0.72,
               textTransform: "lowercase",
@@ -132,8 +132,8 @@ export default function ThemeCarousel({
             }}
           >
             <span
-              className="material-symbols-rounded"
-              style={{ fontSize: "17px" }}
+              className="material-symbols-sharp"
+              style={{ fontSize: "var(--icon-small)" }}
             >
               chevron_left
             </span>
@@ -160,8 +160,8 @@ export default function ThemeCarousel({
             }}
           >
             <span
-              className="material-symbols-rounded"
-              style={{ fontSize: "17px" }}
+              className="material-symbols-sharp"
+              style={{ fontSize: "var(--icon-small)" }}
             >
               chevron_right
             </span>
@@ -238,7 +238,7 @@ export default function ThemeCarousel({
                       : "rgba(0, 0, 0, 0.72)",
                     color: isActive ? "var(--onPrimary)" : "#ffffff",
                     padding: isActive ? "7px 10px 7px 12px" : "7px 10px",
-                    fontSize: "0.95rem",
+                    fontSize: "var(--text-body)",
                     fontWeight: isActive ? 600 : 300,
                     letterSpacing: "-0.02em",
                     textTransform: "lowercase",

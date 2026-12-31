@@ -66,7 +66,7 @@ export default function AppFeedback() {
                   })
                 }
               >
-                <span className="form-button-icon material-symbols-rounded">
+                <span className="form-button-icon material-symbols-sharp">
                   fullscreen
                 </span>
                 Open Form Fullscreen
@@ -112,7 +112,7 @@ export default function AppFeedback() {
                   })
                 }
               >
-                <span className="form-button-icon material-symbols-rounded">
+                <span className="form-button-icon material-symbols-sharp">
                   fullscreen
                 </span>
                 Open Form Fullscreen
@@ -158,7 +158,7 @@ export default function AppFeedback() {
                   })
                 }
               >
-                <span className="form-button-icon material-symbols-rounded">
+                <span className="form-button-icon material-symbols-sharp">
                   fullscreen
                 </span>
                 Open Form Fullscreen

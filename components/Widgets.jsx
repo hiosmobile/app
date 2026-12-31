@@ -121,7 +121,7 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
         <div className="d-flex justify-content-between align-items-center mb-3">
           <span
             style={{
-              fontSize: "1.2rem",
+              fontSize: "var(--text-title)",
               fontWeight: "300",
               color: "var(--onBackground)",
               letterSpacing: "-0.5px",
@@ -133,7 +133,7 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
           </span>
           <span
             style={{
-              fontSize: "12px",
+              fontSize: "var(--text-small)",
               fontWeight: "600",
               textTransform: "lowercase",
               color: "var(--primary)",
@@ -167,7 +167,7 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
           <span
             className="mt-2 text-center"
             style={{
-              fontSize: "1rem",
+              fontSize: "var(--text-body)",
               fontWeight: "600",
               color: "var(--onPrimaryContainer)",
               letterSpacing: "2px",
@@ -181,7 +181,7 @@ export function RewardsCodeWidget({ code, imageSrc, redeemedOffers, className = 
         {/* Visual InfoBubble stack showing offers currently added to the card */}
         <div className="mt-3 text-start">
           {activeCardOffers.length === 0 ? (
-            <p className="m-0" style={{ fontSize: "0.95rem", opacity: 0.8 }}>
+            <p className="m-0" style={{ fontSize: "var(--text-body)", opacity: 0.8 }}>
               scan this when you visit. offers you add show up here.
             </p>
           ) : (
@@ -290,7 +290,7 @@ export function PointsBalanceWidget({
         <div className="d-flex justify-content-between align-items-center mb-3">
           <span
             style={{
-              fontSize: "1.2rem",
+              fontSize: "var(--text-title)",
               fontWeight: "300",
               color: "var(--onBackground)",
               letterSpacing: "-0.5px",
@@ -326,7 +326,7 @@ export function PointsBalanceWidget({
             <i
               className="material-symbols-sharp"
               style={{
-                fontSize: "26px",
+                fontSize: "var(--icon)",
                 color: "var(--primary)",
                 alignSelf: "flex-end",
                 fontWeight: "200",
@@ -337,7 +337,7 @@ export function PointsBalanceWidget({
             <div className="text-start mt-2">
               <span
                 style={{
-                  fontSize: "2.35rem",
+                  fontSize: "var(--text-number)",
                   fontWeight: "200",
                   color: "var(--onBackground)",
                   display: "block",
@@ -346,13 +346,13 @@ export function PointsBalanceWidget({
                 }}
               >
                 {isLoaded ? currentPoints : "–"}
-                <span style={{ fontSize: "1rem", opacity: 0.55, fontWeight: "300" }}>
+                <span style={{ fontSize: "var(--text-body)", opacity: 0.55, fontWeight: "300" }}>
                   {" "}pts
                 </span>
               </span>
               <span
                 style={{
-                  fontSize: "12px",
+                  fontSize: "var(--text-small)",
                   fontWeight: "600",
                   textTransform: "lowercase",
                   color: "var(--onBackground)",
@@ -381,7 +381,7 @@ export function PointsBalanceWidget({
             <i
               className="material-symbols-sharp"
               style={{
-                fontSize: "26px",
+                fontSize: "var(--icon)",
                 color: "var(--primary)",
                 alignSelf: "flex-end",
                 fontWeight: "200",
@@ -392,7 +392,7 @@ export function PointsBalanceWidget({
             <div className="text-start mt-2">
               <span
                 style={{
-                  fontSize: "2.35rem",
+                  fontSize: "var(--text-number)",
                   fontWeight: "200",
                   color: "var(--onBackground)",
                   display: "block",
@@ -405,7 +405,7 @@ export function PointsBalanceWidget({
                 ) : (
                   <>
                     {isLoaded ? 100 - currentPoints : "–"}
-                    <span style={{ fontSize: "1rem", opacity: 0.55, fontWeight: "300" }}>
+                    <span style={{ fontSize: "var(--text-body)", opacity: 0.55, fontWeight: "300" }}>
                       {" "}pts
                     </span>
                   </>
@@ -413,7 +413,7 @@ export function PointsBalanceWidget({
               </span>
               <span
                 style={{
-                  fontSize: "12px",
+                  fontSize: "var(--text-small)",
                   fontWeight: "600",
                   textTransform: "lowercase",
                   color: "var(--onBackground)",
@@ -454,7 +454,7 @@ export function PointsBalanceWidget({
           <div
             className="d-flex justify-content-between align-items-center gap-3 mt-2"
             style={{
-              fontSize: "12px",
+              fontSize: "var(--text-small)",
               color: "var(--onBackground)",
               opacity: 0.75,
               fontWeight: "500",
@@ -489,26 +489,26 @@ export function ProgressWidget({ className = "" }) {
   return (
     <Card className={`${className} h-100 border-0`} bodyClass="p-0 h-100 border-0 d-flex flex-column">
       <div style={{ padding: "16px", position: "relative", zIndex: 2, display: "flex", flexDirection: "column", height: "100%" }}>
-        <span style={{ fontSize: "1.2rem", fontWeight: "300", color: "var(--onBackground)", letterSpacing: "-0.5px", textTransform: "lowercase", marginBottom: "16px", textAlign: "left" }}>
+        <span style={{ fontSize: "var(--text-title)", fontWeight: "300", color: "var(--onBackground)", letterSpacing: "-0.5px", textTransform: "lowercase", marginBottom: "16px", textAlign: "left" }}>
           rewards progress
         </span>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px", flexGrow: 1 }}>
           <div className="joinLeft" style={{ backgroundColor: "color-mix(in srgb, var(--onSurface) 7%, transparent)", padding: "12px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-            <i className="material-symbols-rounded" style={{ fontSize: "28px", color: "var(--onBackground)", alignSelf: "flex-end", fontWeight: "200" }}>local_cafe</i>
+            <i className="material-symbols-sharp" style={{ color: "var(--onBackground)", alignSelf: "flex-end", fontWeight: "200" }}>local_cafe</i>
             <div className="text-start mt-3">
-              <span style={{ fontSize: "2.5rem", fontWeight: "200", color: "var(--onBackground)", display: "block", lineHeight: "1" }}>
-                4<span style={{ fontSize: "1.2rem", opacity: 0.5 }}>/10</span>
+              <span style={{ fontSize: "var(--text-number)", fontWeight: "200", color: "var(--onBackground)", display: "block", lineHeight: "1" }}>
+                4<span style={{ fontSize: "var(--text-title)", opacity: 0.5 }}>/10</span>
               </span>
-              <span style={{ fontSize: "13px", fontWeight: "600", textTransform: "lowercase", color: "var(--onBackground)", marginTop: "4px", display: "block" }}>hicafe™</span>
+              <span style={{ fontSize: "var(--text-small)", fontWeight: "600", textTransform: "lowercase", color: "var(--onBackground)", marginTop: "4px", display: "block" }}>hicafe™</span>
             </div>
           </div>
           <div className="joinRight" style={{ backgroundColor: "color-mix(in srgb, var(--onSurface) 7%, transparent)", padding: "12px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-            <i className="material-symbols-rounded" style={{ fontSize: "28px", color: "var(--onBackground)", alignSelf: "flex-end", fontWeight: "200" }}>hotel</i>
+            <i className="material-symbols-sharp" style={{ color: "var(--onBackground)", alignSelf: "flex-end", fontWeight: "200" }}>hotel</i>
             <div className="text-start mt-3">
-              <span style={{ fontSize: "2.5rem", fontWeight: "200", color: "var(--onBackground)", display: "block", lineHeight: "1" }}>
-                6<span style={{ fontSize: "1.2rem", opacity: 0.5 }}>/20</span>
+              <span style={{ fontSize: "var(--text-number)", fontWeight: "200", color: "var(--onBackground)", display: "block", lineHeight: "1" }}>
+                6<span style={{ fontSize: "var(--text-title)", opacity: 0.5 }}>/20</span>
               </span>
-              <span style={{ fontSize: "13px", fontWeight: "600", textTransform: "lowercase", color: "var(--onBackground)", marginTop: "4px", display: "block" }}>web&b stays</span>
+              <span style={{ fontSize: "var(--text-small)", fontWeight: "600", textTransform: "lowercase", color: "var(--onBackground)", marginTop: "4px", display: "block" }}>web&b stays</span>
             </div>
           </div>
         </div>
@@ -689,14 +689,14 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                 height: "48px",
               }}
             >
-              <i className="material-symbols-sharp" style={{ fontSize: "22px" }}>
+              <i className="material-symbols-sharp" style={{ fontSize: "var(--icon-small)" }}>
                 close
               </i>
             </button>
           </form>
 
           <button onClick={getUserLocation} className="metro-list-btn">
-            <i className="material-symbols-rounded">my_location</i>
+            <i className="material-symbols-sharp">my_location</i>
             <span className="button-text">use current location</span>
           </button>
 
@@ -706,7 +706,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                 className="material-symbols-sharp"
                 style={{
                   animation: "pulse 1.5s infinite",
-                  fontSize: "36px",
+                  fontSize: "var(--icon-tile-small)",
                   color: "var(--primary)",
                 }}
               >
@@ -743,7 +743,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                       color: "var(--onBackground)",
                       textAlign: "left",
                       cursor: "pointer",
-                      fontSize: "15px",
+                      fontSize: "var(--text-body)",
                       border: "none",
                     }}
                   >
@@ -793,13 +793,13 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
             <div className="d-flex align-items-center" style={{ gap: "6px" }}>
               <i
                 className="material-symbols-sharp"
-                style={{ fontSize: "20px", color: "var(--primary)" }}
+                style={{ fontSize: "var(--icon-small)", color: "var(--primary)" }}
               >
                 location_on
               </i>
               <span
                 style={{
-                  fontSize: "1.35rem",
+                  fontSize: "var(--text-title)",
                   fontWeight: "400",
                   color: "var(--onPrimaryContainer)",
                   textTransform: "lowercase",
@@ -824,14 +824,14 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                 gap: "6px",
                 color: "var(--onPrimaryContainer)",
                 cursor: "pointer",
-                fontSize: "13px",
+                fontSize: "var(--text-small)",
                 fontWeight: "500",
                 textTransform: "lowercase",
               }}
             >
               <i
                 className="material-symbols-sharp"
-                style={{ fontSize: "16px" }}
+                style={{ fontSize: "var(--icon-small)" }}
               >
                 edit
               </i>
@@ -842,7 +842,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
           {error && (
             <div
               className="mb-2"
-              style={{ color: "var(--error)", fontSize: "14px" }}
+              style={{ color: "var(--error)", fontSize: "var(--text-note)" }}
             >
               {error}
             </div>
@@ -855,7 +855,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                 className="material-symbols-sharp"
                 style={{
                   animation: "pulse 1.5s infinite",
-                  fontSize: "48px",
+                  fontSize: "var(--icon-large)",
                   color: "var(--primary)",
                 }}
               >
@@ -867,7 +867,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
               <div className="d-flex flex-column text-start">
                 <span
                   style={{
-                    fontSize: "5.2rem",
+                    fontSize: "var(--text-display)",
                     fontWeight: "200",
                     lineHeight: "0.85",
                     color: "var(--onPrimaryContainer)",
@@ -878,7 +878,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                 </span>
                 <span
                   style={{
-                    fontSize: "1.25rem",
+                    fontSize: "var(--text-title)",
                     fontWeight: "500",
                     color: "var(--primary)",
                     textTransform: "lowercase",
@@ -892,7 +892,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
               <i
                 className="material-symbols-sharp"
                 style={{
-                  fontSize: "84px",
+                  fontSize: "var(--text-display)",
                   color: "var(--primary)",
                   fontVariationSettings: "'FILL' 1, 'wght' 400, 'opsz' 20",
                   lineHeight: "0.85",
@@ -929,7 +929,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
               <div className="d-flex justify-content-between align-items-center">
                 <span
                   style={{
-                    fontSize: "12px",
+                    fontSize: "var(--text-small)",
                     fontWeight: "600",
                     textTransform: "lowercase",
                     opacity: 0.65,
@@ -941,7 +941,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                 <i
                   className="material-symbols-sharp"
                   style={{
-                    fontSize: "22px",
+                    fontSize: "var(--icon-small)",
                     color: "var(--primary)",
                     fontWeight: "200",
                   }}
@@ -952,14 +952,14 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
               <div className="text-start mt-2">
                 <span
                   style={{
-                    fontSize: "2rem",
+                    fontSize: "var(--text-heading)",
                     fontWeight: "200",
                     color: "var(--onBackground)",
                     lineHeight: "1",
                   }}
                 >
                   {weather.windspeed}
-                  <span style={{ fontSize: "1rem", opacity: 0.55 }}> km/h</span>
+                  <span style={{ fontSize: "var(--text-body)", opacity: 0.55 }}> km/h</span>
                 </span>
               </div>
             </div>
@@ -980,7 +980,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
               <div className="d-flex justify-content-between align-items-center">
                 <span
                   style={{
-                    fontSize: "12px",
+                    fontSize: "var(--text-small)",
                     fontWeight: "600",
                     textTransform: "lowercase",
                     opacity: 0.65,
@@ -992,7 +992,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                 <i
                   className="material-symbols-sharp"
                   style={{
-                    fontSize: "22px",
+                    fontSize: "var(--icon-small)",
                     color: "var(--primary)",
                     fontWeight: "200",
                   }}
@@ -1003,14 +1003,14 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
               <div className="text-start mt-2">
                 <span
                   style={{
-                    fontSize: "2rem",
+                    fontSize: "var(--text-heading)",
                     fontWeight: "200",
                     color: "var(--onBackground)",
                     lineHeight: "1",
                   }}
                 >
                   {highTemp}
-                  <span style={{ fontSize: "1.1rem", opacity: 0.55 }}>
+                  <span style={{ fontSize: "var(--text-title)", opacity: 0.55 }}>
                     {" "}
                     / {lowTemp}
                   </span>
@@ -1036,7 +1036,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
       <div className="d-flex justify-content-between align-items-start">
         <span
           style={{
-            fontSize: "1.2rem",
+            fontSize: "var(--text-title)",
             fontWeight: "300",
             color: "var(--onBackground)",
             letterSpacing: "-0.5px",
@@ -1054,7 +1054,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
           className="mt-2"
           style={{
             color: "var(--error)",
-            fontSize: "14px",
+            fontSize: "var(--text-note)",
             zIndex: 2,
             position: "relative",
           }}
@@ -1077,7 +1077,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
             className="material-symbols-sharp"
             style={{
               animation: "pulse 1.5s infinite",
-              fontSize: "32px",
+              fontSize: "var(--icon)",
               color: "var(--onBackground)",
             }}
           >
@@ -1088,7 +1088,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
             <div className="d-flex flex-column text-start">
               <span
                 style={{
-                  fontSize: "4.5rem",
+                  fontSize: "var(--text-display)",
                   fontWeight: "200",
                   lineHeight: "0.9",
                   color: "var(--onBackground)",
@@ -1101,10 +1101,10 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                 className="d-flex flex-column mt-2"
                 style={{ color: "var(--onBackground)" }}
               >
-                <span style={{ fontSize: "1rem", fontWeight: "400" }}>
+                <span style={{ fontSize: "var(--text-body)", fontWeight: "400" }}>
                   {getWeatherDetails(weather.weathercode, weather.is_day).text}
                 </span>
-                <span style={{ fontSize: "0.85rem", opacity: 0.8 }}>
+                <span style={{ fontSize: "var(--text-note)", opacity: 0.8 }}>
                   wind: {weather.windspeed} km/h
                 </span>
               </div>
@@ -1112,7 +1112,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
             <i
               className="material-symbols-sharp"
               style={{
-                fontSize: "64px",
+                fontSize: "var(--icon-tile)",
                 color: "var(--onBackground)",
                 fontVariationSettings: "'FILL' 1, 'wght' 400, 'opsz' 20",
                 lineHeight: "0.9",
@@ -1152,20 +1152,20 @@ export function DateWidget({ className = "", isExpanded = false }) {
   return (
     <div className={wrapperClass} style={{ padding: tilePadding, position: "relative", zIndex: 2 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: isExpanded ? "32px" : "16px" }}>
-        <span style={{ color: "var(--onBackground)", fontSize: isExpanded ? "2.5rem" : "1.5rem", fontWeight: "200", letterSpacing: "-1px" }}>
+        <span style={{ color: "var(--onBackground)", fontSize: isExpanded ? "var(--text-number)" : "var(--text-control)", fontWeight: "200", letterSpacing: "-1px" }}>
           {monthNames[month]} {year}
         </span>
         <div className="d-flex gap-1">
           <button className="joinLeft" onClick={(e) => { e.stopPropagation(); setCurrentDate(new Date(year, month - 1, 1)); }} style={{ background: "transparent", border: "1px solid var(--onBackground)", color: "var(--onBackground)", cursor: "pointer", padding: "4px", display: "flex" }}>
-            <span className="material-symbols-sharp" style={{ fontSize: "24px", fontWeight: "200" }}>arrow_back</span>
+            <span className="material-symbols-sharp" style={{ fontSize: "var(--icon)", fontWeight: "200" }}>arrow_back</span>
           </button>
           <button className="joinRight" onClick={(e) => { e.stopPropagation(); setCurrentDate(new Date(year, month + 1, 1)); }} style={{ background: "transparent", border: "1px solid var(--onBackground)", color: "var(--onBackground)", cursor: "pointer", padding: "4px", display: "flex" }}>
-            <span className="material-symbols-sharp" style={{ fontSize: "24px", fontWeight: "200" }}>arrow_forward</span>
+            <span className="material-symbols-sharp" style={{ fontSize: "var(--icon)", fontWeight: "200" }}>arrow_forward</span>
           </button>
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "2px", marginBottom: "2px", textAlign: "center", color: "var(--onBackground)", fontSize: isExpanded ? "16px" : "12px", fontWeight: "600", textTransform: "lowercase" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "2px", marginBottom: "2px", textAlign: "center", color: "var(--onBackground)", fontSize: isExpanded ? "var(--text-body)" : "var(--text-small)", fontWeight: "600", textTransform: "lowercase" }}>
         {dayNames.map((day) => <div key={day} style={{ padding: "4px 0" }}>{day}</div>)}
       </div>
 
@@ -1185,7 +1185,7 @@ export function DateWidget({ className = "", isExpanded = false }) {
                 backgroundColor: isToday ? "var(--primary)" : day ? "color-mix(in srgb, var(--onSurface) 7%, transparent)" : "transparent",
                 color: isToday ? "var(--onPrimary)" : "var(--onBackground)",
                 fontWeight: isToday ? "600" : "300",
-                fontSize: isExpanded ? "24px" : "16px",
+                fontSize: isExpanded ? "var(--text-control)" : "var(--text-body)",
               }}
             >
               {day || ""}

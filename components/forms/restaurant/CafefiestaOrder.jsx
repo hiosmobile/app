@@ -62,7 +62,7 @@ export default function BaristaOrder() {
     { label: "Biscuits (From £7.00)", value: "Biscuits" }
   ];
 
-  const allergenOptions = [{ label: "Does anyone have allergies? *", value: "" }, { label: "No", value: "No" }, { label: "Yes", value: "Yes" }];
+  const allergenOptions = [{ label: "Any allergies? *", value: "" }, { label: "No", value: "No" }, { label: "Yes", value: "Yes" }];
 
   const handleChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -135,7 +135,7 @@ export default function BaristaOrder() {
   if (status === "success") {
     return (
       <InfoBubble className="full text-center m-0 p-4">
-        <span className="material-symbols-rounded imageIcon mb-2" style={{ color: "var(--primary)" }}>local_cafe</span>
+        <span className="material-symbols-sharp imageIcon mb-2" style={{ color: "var(--primary)" }}>local_cafe</span>
         <h3 className="card-title text-center mb-2">Order received!</h3>
         <p className="subtitle mb-3">Your world-class pre-ground coffee is being prepared. We will bring it to Table {formData.tableNumber} shortly.</p>
         <MenuActionBtn icon="add_circle" text="New Order" className="full m-0 mt-3" onClick={() => setStatus("idle")} />
@@ -145,8 +145,8 @@ export default function BaristaOrder() {
 
   return (
     <form onSubmit={step === 3 ? handleSubmit : handleNext} className="settings-group m-0 p-0 text-start">
-      <span className="opacity-75 fw-bold ms-1" style={{ fontSize: "0.85rem", textTransform: "uppercase" }}>Step {step} of 3</span>
-      <h4 className="blue-h3 mb-3 ms-1" style={{ fontSize: "1.3rem" }}>
+      <span className="opacity-75 fw-bold ms-1" style={{ fontSize: "var(--text-note)", textTransform: "uppercase" }}>Step {step} of 3</span>
+      <h4 className="blue-h3 mb-3 ms-1" style={{ fontSize: "var(--text-control)" }}>
         {step === 1 ? "Location & Table" : (step === 2 ? "Menu Selection" : "Final Details")}
       </h4>
 

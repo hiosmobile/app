@@ -526,7 +526,7 @@ export default function LiveTileBoard({
                   startEdit();
                 }}
               >
-                <span className="material-symbols-rounded" aria-hidden="true">
+                <span className="material-symbols-sharp" aria-hidden="true">
                   tune
                 </span>
                 {tile.w >= 3 && breakpoint !== "mobile" && "customise"}
@@ -545,7 +545,7 @@ export default function LiveTileBoard({
                       onRemoveTile(tile.id);
                     }}
                   >
-                    <span className="material-symbols-rounded" aria-hidden="true">
+                    <span className="material-symbols-sharp" aria-hidden="true">
                       keep_off
                     </span>
                   </button>
@@ -559,7 +559,7 @@ export default function LiveTileBoard({
                     cycleSize(tile);
                   }}
                 >
-                  <span className="material-symbols-rounded" aria-hidden="true">
+                  <span className="material-symbols-sharp" aria-hidden="true">
                     south_east
                   </span>
                 </button>
@@ -579,7 +579,7 @@ export default function LiveTileBoard({
           }}
           onClick={onOpenAddModal}
         >
-          <span className="material-symbols-rounded" aria-hidden="true">
+          <span className="material-symbols-sharp" aria-hidden="true">
             add
           </span>
           <span className="hios-tile-title">Pin</span>

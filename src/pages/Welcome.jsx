@@ -724,9 +724,9 @@ export default function Home() {
           >
             <div className="d-flex align-items-center gap-2">
               <span
-                className="material-symbols-rounded"
+                className="material-symbols-sharp"
                 style={{
-                  fontSize: "20px",
+                  fontSize: "var(--icon-small)",
                   color: isBeingDragged ? "inherit" : "var(--primary)",
                 }}
               >
@@ -734,7 +734,7 @@ export default function Home() {
               </span>
               <span
                 style={{
-                  fontSize: "0.9rem",
+                  fontSize: "var(--text-note)",
                   fontWeight: "600",
                   textTransform: "lowercase",
                 }}
@@ -747,7 +747,7 @@ export default function Home() {
               <span
                 className="d-none d-sm-inline"
                 style={{
-                  fontSize: "11px",
+                  fontSize: "var(--text-small)",
                   opacity: 0.7,
                   textTransform: "lowercase",
                 }}
@@ -766,7 +766,7 @@ export default function Home() {
                 style={{
                   width: "28px",
                   height: "28px",
-                  borderRadius: "999px",
+                  borderRadius: 0,
                   border: "none",
                   backgroundColor: "var(--errorContainer)",
                   color: "var(--onErrorContainer)",
@@ -777,8 +777,8 @@ export default function Home() {
                 }}
               >
                 <span
-                  className="material-symbols-rounded"
-                  style={{ fontSize: "17px" }}
+                  className="material-symbols-sharp"
+                  style={{ fontSize: "var(--icon-small)" }}
                 >
                   close
                 </span>
@@ -839,12 +839,12 @@ export default function Home() {
                       onClick={() => setIsModeModalOpen(true)}
                     >
                       <span
-                        className="material-symbols-rounded"
-                        style={{ fontSize: "18px" }}
+                        className="material-symbols-sharp"
+                        style={{ fontSize: "var(--icon-small)" }}
                       >
                         dashboard_customize
                       </span>
-                      <span className="button-text" style={{ fontSize: "0.9rem" }}>
+                      <span className="button-text" style={{ fontSize: "var(--text-note)" }}>
                         mode
                       </span>
                     </RippleButton>
@@ -862,14 +862,14 @@ export default function Home() {
                         onClick={() => setIsAddModalOpen(true)}
                       >
                         <span
-                          className="material-symbols-rounded"
-                          style={{ fontSize: "18px" }}
+                          className="material-symbols-sharp"
+                          style={{ fontSize: "var(--icon-small)" }}
                         >
                           add_circle
                         </span>
                         <span
                           className="button-text"
-                          style={{ fontSize: "0.9rem" }}
+                          style={{ fontSize: "var(--text-note)" }}
                         >
                           add ({availableToAdd.length})
                         </span>
@@ -888,12 +888,12 @@ export default function Home() {
                       onClick={resetLayout}
                     >
                       <span
-                        className="material-symbols-rounded"
-                        style={{ fontSize: "18px" }}
+                        className="material-symbols-sharp"
+                        style={{ fontSize: "var(--icon-small)" }}
                       >
                         restart_alt
                       </span>
-                      <span className="button-text" style={{ fontSize: "0.9rem" }}>
+                      <span className="button-text" style={{ fontSize: "var(--text-note)" }}>
                         reset
                       </span>
                     </RippleButton>
@@ -910,12 +910,12 @@ export default function Home() {
                       onClick={() => setIsEditing(false)}
                     >
                       <span
-                        className="material-symbols-rounded"
-                        style={{ fontSize: "18px" }}
+                        className="material-symbols-sharp"
+                        style={{ fontSize: "var(--icon-small)" }}
                       >
                         check
                       </span>
-                      <span className="button-text" style={{ fontSize: "0.9rem" }}>
+                      <span className="button-text" style={{ fontSize: "var(--text-note)" }}>
                         done
                       </span>
                     </RippleButton>
@@ -946,8 +946,8 @@ export default function Home() {
             <Col size={12}>
               <Card className="joinBottom text-center py-5">
                 <span
-                  className="material-symbols-rounded opacity-50 mb-2"
-                  style={{ fontSize: "44px" }}
+                  className="material-symbols-sharp opacity-50 mb-2"
+                  style={{ fontSize: "var(--icon-large)" }}
                 >
                   dashboard_customize
                 </span>
@@ -1012,7 +1012,7 @@ export default function Home() {
             }
           }}
         >
-          <span className="material-symbols-rounded fs-4">
+          <span className="material-symbols-sharp fs-4">
             {isEditing ? "check" : "tune"}
           </span>
         </RippleButton>
