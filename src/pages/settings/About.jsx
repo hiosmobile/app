@@ -35,7 +35,7 @@ export default function About() {
               <p className="card-text">9</p>
             </InfoBubble>
             <p className="mt-4 small mb-0">
-              This app was made with ReactJS, and the shell on Android was made with Flutter.
+              This app was made with ReactJS. It runs on the web, and you can install it on Android, iOS and desktop.
             </p>
           </Card>
         </Col>

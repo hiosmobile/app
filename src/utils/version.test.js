@@ -1,29 +1,30 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import pkg from "../../package.json";
 import lock from "../../package-lock.json";
-import { APP_VERSION, compareVersions, isVersion } from "./version";
+import { APP_VERSION, fetchLiveVersion, isNewer } from "./version";
+
+afterEach(() => vi.unstubAllGlobals());
+
+const answer = (body, ok = true) =>
+  vi.stubGlobal("fetch", async () => ({ ok, status: ok ? 200 : 404, json: async () => body }));
 
 describe("versions", () => {
   it("is the same everywhere", () => {
     expect(APP_VERSION).toBe(pkg.version);
     expect(lock.version).toBe(pkg.version);
-    expect(isVersion(APP_VERSION)).toBe(true);
   });
 
-  it("puts them in order", () => {
-    const newestFirst = [
-      "v2.10.0",
-      "2.2.1",
-      "v1.0.0",
-      "v1.0.0-beta.10",
-      "v1.0.0-beta.4.1",
-      "v1.0.0-beta.4",
-    ];
-    const mixed = [3, 0, 5, 1, 4, 2].map((i) => newestFirst[i]);
-    expect(mixed.sort((a, b) => compareVersions(b, a))).toEqual(newestFirst);
+  it("only counts a later build as an update", () => {
+    const mine = "2026-12-31T12:00:00.000Z";
+    expect(isNewer({ built: "2026-12-31T12:00:01.000Z" }, mine)).toBe(true);
+    expect(isNewer({ built: mine }, mine)).toBe(false);
+    expect(isNewer({ built: "2026-12-30T12:00:00.000Z" }, mine)).toBe(false);
   });
 
-  it("ignores the v", () => {
-    expect(compareVersions("v2.2.1", "2.2.1")).toBe(0);
+  it("turns down a missing or broken file", async () => {
+    answer({}, false);
+    await expect(fetchLiveVersion()).rejects.toThrow("404");
+    answer({ version: "2.2.1" });
+    await expect(fetchLiveVersion()).rejects.toThrow("isn't right");
   });
 });

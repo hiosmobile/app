@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Capacitor } from "@capacitor/core";
 import {
   Card,
   Col,
@@ -11,13 +10,16 @@ import {
   ProgressDots,
   Row,
 } from "../../../components/HiMaterial";
-import { fetchNewestRelease, RELEASES_PAGE } from "../../services/releases";
-import { openExternalLink } from "../../utils/externalLink";
-import { APP_VERSION, compareVersions } from "../../utils/version";
+import {
+  APP_BUILT,
+  APP_VERSION,
+  fetchLiveVersion,
+  isNewer,
+} from "../../utils/version";
 
 const GIVE_UP_MS = 10000;
 
-const releaseDate = (iso) =>
+const longDate = (iso) =>
   new Date(iso).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
@@ -26,20 +28,23 @@ const releaseDate = (iso) =>
 
 export default function Updates() {
   const navigate = useNavigate();
-  const isWeb = !Capacitor.isNativePlatform();
-  const [check, setCheck] = useState({ status: "checking", release: null });
+  const [status, setStatus] = useState("checking");
+  const [live, setLive] = useState(null);
 
   // Each press of "check again" starts a new check
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort("slow"), GIVE_UP_MS);
-    fetchNewestRelease(controller.signal)
-      .then((release) => setCheck({ status: "ready", release }))
+    fetchLiveVersion(controller.signal)
+      .then((found) => {
+        setLive(found);
+        setStatus(isNewer(found) ? "update" : "latest");
+      })
       .catch((err) => {
         if (controller.signal.reason === "left") return;
         console.error("Couldn't check for updates:", err);
-        setCheck({ status: "error", release: null });
+        setStatus("error");
       })
       .finally(() => clearTimeout(timer));
     return () => {
@@ -49,21 +54,30 @@ export default function Updates() {
   }, [attempt]);
 
   const checkAgain = () => {
-    setCheck({ status: "checking", release: null });
+    setStatus("checking");
     setAttempt((n) => n + 1);
   };
 
-  const { status, release } = check;
-  const hasUpdate =
-    !isWeb && release && compareVersions(release.version, APP_VERSION) > 0;
-
-  const [icon, title, text] = isWeb
-    ? ["language", "you're on the web version", "it updates by itself. reload the page to get the newest one."]
-    : status === "error"
-    ? ["cloud_off", "couldn't check for updates", "check your connection and try again."]
-    : hasUpdate
-    ? ["system_update", "there's an update", `version ${release.version} is ready to download.`]
-    : ["check_circle", "you're up to date", "there's nothing newer to download."];
+  const result = {
+    latest: {
+      icon: "check_circle",
+      title: "you're up to date",
+      text: "this is the newest version.",
+    },
+    update: {
+      icon: "system_update",
+      title: "there's an update",
+      text:
+        live?.version === APP_VERSION
+          ? `small changes to version ${APP_VERSION}, from ${longDate(live.built)}.`
+          : `version ${live?.version} is ready.`,
+    },
+    error: {
+      icon: "cloud_off",
+      title: "couldn't check for updates",
+      text: "check your connection and try again.",
+    },
+  }[status];
 
   return (
     <main className="container mt-4 mb-5">
@@ -71,7 +85,7 @@ export default function Updates() {
         <Col size={12}>
           <PageHeader
             title="Updates"
-            subtitle="See which version you have, and whether there's a newer one."
+            subtitle="See which version you have, and get the newest one."
             className="joinTop metro-anim-list-item delay-1"
           />
         </Col>
@@ -83,35 +97,26 @@ export default function Updates() {
             title="Your version"
             className="joinBottomLeft metro-anim-list-item delay-2"
           >
-            {status === "checking" && !isWeb ? (
+            <InfoBubble
+              icon="new_releases"
+              title={APP_VERSION}
+              className="full m-0 mb-2"
+            >
+              from {longDate(APP_BUILT)}
+            </InfoBubble>
+            {result ? (
+              <InfoBubble
+                icon={result.icon}
+                title={result.title}
+                className="full m-0"
+              >
+                {result.text}
+              </InfoBubble>
+            ) : (
               <div className="py-4">
                 <ProgressDots label="Checking for updates" />
               </div>
-            ) : (
-              <InfoBubble icon={icon} title={title} className="full m-0 mb-2">
-                {text}
-              </InfoBubble>
             )}
-
-            <JoinedList>
-              <InfoBubble icon="smartphone" title={APP_VERSION}>
-                the version you have
-              </InfoBubble>
-              <InfoBubble
-                icon="android"
-                title={
-                  status === "checking"
-                    ? "checking..."
-                    : release?.version || "not known"
-                }
-              >
-                {release
-                  ? `newest android release, ${releaseDate(release.date)}`
-                  : status === "error"
-                  ? "couldn't reach the releases page"
-                  : "newest android release"}
-              </InfoBubble>
-            </JoinedList>
           </Card>
         </Col>
 
@@ -121,17 +126,10 @@ export default function Updates() {
             className="joinBottomRight metro-anim-list-item delay-3"
           >
             <JoinedList>
-              {hasUpdate && (
+              {status === "update" && (
                 <MenuActionBtn
                   icon="download"
-                  text="Get the update"
-                  onClick={() => openExternalLink(release.url)}
-                />
-              )}
-              {isWeb && (
-                <MenuActionBtn
-                  icon="refresh"
-                  text="Reload the page"
+                  text="Update now"
                   onClick={() => window.location.reload()}
                 />
               )}
@@ -142,14 +140,9 @@ export default function Updates() {
                 onClick={checkAgain}
               />
               <MenuActionBtn
-                icon="new_releases"
+                icon="format_list_bulleted"
                 text="What's new"
                 onClick={() => navigate("/whats-new")}
-              />
-              <MenuActionBtn
-                icon="open_in_new"
-                text="All Android releases"
-                onClick={() => openExternalLink(RELEASES_PAGE)}
               />
             </JoinedList>
           </Card>

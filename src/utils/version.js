@@ -1,36 +1,21 @@
 // src/utils/version.js
-// package.json holds the version. The Android build reads the same one.
-import { version } from "../../package.json";
+// Both are filled in by vite.config.js when the site is built.
+// The version comes from package.json.
+/* global __APP_VERSION__, __APP_BUILT__ */
+export const APP_VERSION = __APP_VERSION__;
+export const APP_BUILT = __APP_BUILT__;
 
-export const APP_VERSION = version;
-
-// "v1.0.0-beta.4.1" becomes { main: [1, 0, 0], pre: ["beta", "4", "1"] }
-function parse(text) {
-  const match = /^v?(\d+)\.(\d+)\.(\d+)(?:-([\w.-]+))?/.exec(text || "");
-  if (!match) return null;
-  return {
-    main: match.slice(1, 4).map(Number),
-    pre: match[4] ? match[4].split(".") : [],
-  };
+// What's on the website now, which can be newer than the copy that's open
+export async function fetchLiveVersion(signal) {
+  const response = await fetch("./version.json", { signal, cache: "no-store" });
+  if (!response.ok) throw new Error(`The website answered ${response.status}`);
+  const live = await response.json();
+  if (!live.version || Number.isNaN(Date.parse(live.built))) {
+    throw new Error("version.json isn't right");
+  }
+  return live;
 }
 
-export const isVersion = (text) => parse(text) !== null;
-
-// Above 0 when a is newer, below 0 when b is, and 0 when they're the same
-export function compareVersions(a, b) {
-  const x = parse(a);
-  const y = parse(b);
-  for (let i = 0; i < 3; i += 1) {
-    if (x.main[i] !== y.main[i]) return x.main[i] - y.main[i];
-  }
-  // A finished version beats its own betas
-  if (!x.pre.length || !y.pre.length) return y.pre.length - x.pre.length;
-  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i += 1) {
-    const [p, q] = [x.pre[i], y.pre[i]];
-    if (p === undefined) return -1;
-    if (q === undefined) return 1;
-    const order = p.localeCompare(q, "en", { numeric: true });
-    if (order) return order;
-  }
-  return 0;
-}
+// Goes by build time, so changes put up under the same version still count
+export const isNewer = (live, built = APP_BUILT) =>
+  Date.parse(live.built) > Date.parse(built);
