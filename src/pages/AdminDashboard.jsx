@@ -1,9 +1,21 @@
-import { showMessage } from "../../components/MessageDialog";
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "../firebase";
-import { Card, Pivot, SubNavPills, Row, Col, RippleButton, Dropdown, Modal, ProgressDots } from "../../components/HiMaterial";
+import {
+  Card,
+  Modal,
+  PageHeader,
+  Pivot,
+  ProgressDots,
+  RippleButton,
+  SubNavPills,
+} from "../../components/HiMaterial";
+import { Field } from "../../components/forms/FormKit";
+import { showMessage } from "../../components/MessageDialog";
 import { useAuth } from "../AuthContext";
+import { pounds } from "../features/ordering/cart";
+import { shortDate, timeNow, todayIso } from "../utils/dates";
 import "./adminDashboard.css";
 
 const ADMIN_EMAIL = "jefaar80@gmail.com";
@@ -22,6 +34,8 @@ const groupOf = (item) =>
       ? "approved"
       : "pending";
 
+const count = (n, one, many) => `${n} ${Number(n) === 1 ? one : many}`;
+
 const nameOf = (item) =>
   item.firstName && item.lastName
     ? `${item.firstName} ${item.lastName}`
@@ -29,42 +43,31 @@ const nameOf = (item) =>
 
 function whenOf(item, tab) {
   if (tab === "hotel_bookings") {
-    return `${item.startDate || "?"} to ${item.endDate || "?"} (${item.nights || 0} nights)`;
+    const dates = `${shortDate(item.startDate) || "?"} to ${shortDate(item.endDate) || "?"}`;
+    return `${dates} (${count(item.nights || 0, "night", "nights")})`;
   }
-  const date =
-    item.dateBooked ||
-    item.date ||
-    (item.createdAt ? new Date(item.createdAt.toDate()).toLocaleDateString() : "N/A");
-  const time = item.timeBooked || item.time;
-  return time ? `${date} at ${time}` : date;
+  // Orders have no date of their own, so they show when they were sent
+  const sent = item.createdAt?.toDate?.();
+  const booked = item.dateBooked || item.date;
+  const day = booked || (sent && todayIso(sent));
+  const time = item.timeBooked || item.time || (!booked && sent && timeNow(sent));
+  return [shortDate(day), time].filter(Boolean).join(" at ") || "no date";
 }
 
 function spaceOf(item, tab) {
   if (tab === "hotel_bookings") {
-    return {
-      label: "room",
-      text: `${item.roomCount || 1}x ${item.roomType || "Room"}${
-        item.accessibleRoom === "Yes" ? " (Accessible)" : ""
-      }`,
-    };
-  }
-  if (item.roomNumber) {
-    return {
-      label: "room",
-      text: `Room ${item.roomNumber} (${item.peopleCount ? `${item.peopleCount} pax` : "1+ pax"})`,
-    };
-  }
-  if (item.tableNumber) {
-    return {
-      label: "table",
-      text: `Table ${item.tableNumber} (${item.peopleCount ? `${item.peopleCount} pax` : "Size unknown"})`,
-    };
+    const rooms = item.roomCount > 1 ? `${item.roomCount}x ` : "";
+    const access = item.accessibleRoom === "Yes" ? " (accessible)" : "";
+    return `${rooms}${item.roomType || "room"}${access}`;
   }
   const guests = item.peopleCount ?? item.partySize;
-  if (guests) {
-    return { label: "guests", text: `${guests} ${Number(guests) === 1 ? "guest" : "guests"}` };
-  }
-  return null;
+  return [
+    item.roomNumber && `room ${item.roomNumber}`,
+    item.tableNumber && `table ${item.tableNumber}`,
+    guests && count(guests, "guest", "guests"),
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
 // Table bookings save the branch and notes under their own names
@@ -77,28 +80,49 @@ const allergyOf = (item) =>
     ? String(item.allergens)
     : "";
 
-function detailsOf(item, tab) {
-  const space = spaceOf(item, tab);
+// Only what the row above doesn't already say
+function detailsOf(item) {
   return [
-    ["when", whenOf(item, tab)],
-    space && [space.label, space.text],
-    ["contact", [item.phone, item.email].filter(Boolean).join(" · ")],
-    ["choices", Array.isArray(item.breakfastType) && item.breakfastType.join(", ")],
-    ["menu", item.menu],
     ["food", item.foodItems !== "None" && item.foodItems],
     ["drinks", item.drinkItems !== "None" && item.drinkItems],
+    [
+      "total",
+      typeof item.totalPrice === "number" &&
+        `${pounds(item.totalPrice)}${
+          item.discountApplied > 0 ? ` (${pounds(item.discountApplied)} off with points)` : ""
+        }`,
+    ],
+    [
+      "choices",
+      Array.isArray(item.breakfastType) ? item.breakfastType.join(", ") : item.breakfastType,
+    ],
+    [
+      "staying",
+      item.adults &&
+        [
+          count(item.adults, "adult", "adults"),
+          item.children > 0 && count(item.children, "child", "children"),
+        ]
+          .filter(Boolean)
+          .join(", "),
+    ],
     ["notes", notesOf(item)],
-  ].filter((row) => row && row[1]);
+    ["phone", item.phone && <a href={`tel:${item.phone}`}>{item.phone}</a>],
+    [
+      "email",
+      item.email?.includes("@") ? <a href={`mailto:${item.email}`}>{item.email}</a> : item.email,
+    ],
+  ].filter(([, value]) => value);
 }
 
-function Action({ icon, label, tone, onClick }) {
+function Action({ icon, label, tone = "", ...props }) {
   return (
     <RippleButton
       type="button"
-      className={`metro-list-btn hios-admin-action is-${tone}`}
-      onClick={onClick}
+      className={`metro-list-btn hios-admin-action ${tone}`}
+      {...props}
     >
-      <span className="material-symbols-sharp" aria-hidden="true">{icon}</span>
+      {icon && <span className="material-symbols-sharp" aria-hidden="true">{icon}</span>}
       <span className="button-text">{label}</span>
     </RippleButton>
   );
@@ -106,23 +130,15 @@ function Action({ icon, label, tone, onClick }) {
 
 function Record({ item, tab, place, open, onToggle, onStatus, onDelete }) {
   const status = item.status || "pending";
-  const space = spaceOf(item, tab);
   const allergy = allergyOf(item);
 
   return (
-    <Card className={`hios-admin-record is-${status}`} bodyClass="p-0">
-      <button
-        type="button"
-        className="hios-admin-row"
-        aria-expanded={open}
-        onClick={onToggle}
-      >
+    <li className={`hios-admin-record is-${status}`}>
+      <button type="button" className="hios-admin-row" aria-expanded={open} onClick={onToggle}>
         <span className="hios-admin-row-main">
-          <span className="hios-admin-name">{nameOf(item)}</span>
-          <span className="hios-admin-meta">{whenOf(item, tab)}</span>
-          <span className="hios-admin-meta">
-            {[space?.text, place].filter(Boolean).join(" · ")}
-          </span>
+          <strong>{nameOf(item)}</strong>
+          <span>{whenOf(item, tab)}</span>
+          <span>{[spaceOf(item, tab), place].filter(Boolean).join(" · ")}</span>
           {allergy && (
             <span className="hios-admin-allergy">
               <span className="material-symbols-sharp" aria-hidden="true">warning</span>
@@ -130,18 +146,16 @@ function Record({ item, tab, place, open, onToggle, onStatus, onDelete }) {
             </span>
           )}
         </span>
-        <span className="hios-admin-row-end">
-          <span className="hios-admin-status">{status}</span>
-          <span className="material-symbols-sharp" aria-hidden="true">
-            {open ? "expand_less" : "expand_more"}
-          </span>
+        <span className="hios-admin-status">{status === "pending" ? "waiting" : status}</span>
+        <span className="material-symbols-sharp" aria-hidden="true">
+          {open ? "expand_less" : "expand_more"}
         </span>
       </button>
 
       {open && (
         <div className="hios-admin-details">
           <dl>
-            {detailsOf(item, tab).map(([label, value]) => (
+            {detailsOf(item).map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
                 <dd>{value}</dd>
@@ -152,22 +166,18 @@ function Record({ item, tab, place, open, onToggle, onStatus, onDelete }) {
           <div className="hios-admin-actions">
             {status === "pending" && (
               <>
-                <Action icon="close" label="deny" tone="deny" onClick={() => onStatus("denied")} />
-                <Action icon="check" label="approve" tone="main" onClick={() => onStatus("approved")} />
+                <Action icon="check" label="approve" tone="hios-submit" onClick={() => onStatus("approved")} />
+                <Action icon="close" label="deny" onClick={() => onStatus("denied")} />
               </>
             )}
             {status === "approved" && (
-              <Action icon="done_all" label="complete" tone="main" onClick={() => onStatus("completed")} />
+              <Action icon="done_all" label="complete" tone="hios-submit" onClick={() => onStatus("completed")} />
             )}
+            <Action icon="delete" label="delete" tone="is-delete" onClick={onDelete} />
           </div>
-
-          <button type="button" className="hios-admin-delete" onClick={onDelete}>
-            <span className="material-symbols-sharp" aria-hidden="true">delete</span>
-            delete record
-          </button>
         </div>
       )}
-    </Card>
+    </li>
   );
 }
 
@@ -180,7 +190,7 @@ export default function AdminDashboard() {
   // Records are stored with the collection they came from, so the last tab's
   // list is never shown (or acted on) under the new one
   const [result, setResult] = useState({ tab: null, items: [] });
-  const [locationFilter, setLocationFilter] = useState("All Locations");
+  const [locationFilter, setLocationFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState(null); // null shows all open
   const [search, setSearch] = useState("");
   const [openId, setOpenId] = useState(null);
@@ -193,31 +203,31 @@ export default function AdminDashboard() {
     {
       id: "restaurant",
       label: "Restaurant",
-      description: "Manage table bookings, food orders, and breakfast check-ins.",
+      description: "Table bookings, food orders and breakfast check-ins.",
     },
     {
       id: "hotel",
       label: "Hotel",
-      description: "Manage hotel bookings, check-ins, and check-outs.",
+      description: "Room bookings, check-ins and check-outs.",
     },
   ];
 
   const subNavTabs =
     adminCategory === "restaurant"
       ? [
-          { id: "restaurant_bookings", label: "Table Bookings" },
-          { id: "restaurant_orders", label: "Food Orders" },
-          { id: "breakfast_checkin", label: "Breakfast" },
+          { id: "restaurant_bookings", label: "tables" },
+          { id: "restaurant_orders", label: "food orders" },
+          { id: "breakfast_checkin", label: "breakfast" },
         ]
       : [
-          { id: "hotel_bookings", label: "Bookings" },
-          { id: "hotel_checkin", label: "Check-in" },
-          { id: "hotel_checkout", label: "Check-out" },
+          { id: "hotel_bookings", label: "bookings" },
+          { id: "hotel_checkin", label: "check-in" },
+          { id: "hotel_checkout", label: "check-out" },
         ];
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
-    setLocationFilter("All Locations");
+    setLocationFilter("");
     setStatusFilter(null);
     setSearch("");
     setOpenId(null);
@@ -247,7 +257,7 @@ export default function AdminDashboard() {
       },
       (error) => {
         console.error(`Error fetching ${activeTab}: `, error);
-        setResult({ tab: activeTab, items: [] });
+        setResult({ tab: activeTab, items: [], failed: true });
       }
     );
 
@@ -266,7 +276,7 @@ export default function AdminDashboard() {
   const confirmDelete = async () => {
     if (!itemToDelete) return;
     try {
-      await deleteDoc(doc(db, activeTab, itemToDelete));
+      await deleteDoc(doc(db, activeTab, itemToDelete.id));
       setItemToDelete(null);
     } catch {
       showMessage("Network error. Could not delete record.");
@@ -277,13 +287,11 @@ export default function AdminDashboard() {
   if (currentUser?.email !== ADMIN_EMAIL) {
     return (
       <main className="container mt-4 mb-5">
-        <Row>
-          <Col size={12}>
-            <Card className="text-center p-5 joinTop">
-              <h3 className="blue-h2" style={{ fontSize: "var(--text-control)" }}>access denied</h3>
-            </Card>
-          </Col>
-        </Row>
+        <PageHeader
+          title="Access denied"
+          subtitle="This page is for staff."
+          className="metro-anim-list-item delay-1"
+        />
       </main>
     );
   }
@@ -292,20 +300,11 @@ export default function AdminDashboard() {
     branchOf(item) ||
     (adminCategory === "hotel" ? "WorstEastern Hotel" : "The Highland Cafe");
 
-  const uniqueLocations = [
-    "All Locations",
-    ...new Set(dataList.map((item) => branchOf(item)).filter(Boolean)),
-  ];
-  const locationOptions = uniqueLocations.map((loc) => ({ label: loc, value: loc }));
-
-  const atLocation = dataList.filter(
-    (item) =>
-      locationFilter === "All Locations" || branchOf(item) === locationFilter
-  );
+  const locations = [...new Set(dataList.map(branchOf).filter(Boolean))].sort();
+  const atLocation = dataList.filter((item) => !locationFilter || branchOf(item) === locationFilter);
 
   const term = search.trim().toLowerCase();
   const filteredList = atLocation.filter((item) => {
-    const group = groupOf(item);
     // A search looks through everything, including closed records
     if (term) {
       return [nameOf(item), item.email, item.phone, item.roomNumber, item.tableNumber]
@@ -313,8 +312,19 @@ export default function AdminDashboard() {
         .toLowerCase()
         .includes(term);
     }
+    const group = groupOf(item);
     return statusFilter ? group === statusFilter : group !== "closed";
   });
+
+  const listTitle = term
+    ? "search results"
+    : STATS.find((stat) => stat.id === statusFilter)?.label || "waiting and approved";
+
+  const emptyText = result.failed
+    ? "These didn't load. Check your connection, then open this page again."
+    : term
+      ? "Nothing matches that search."
+      : "Nothing here.";
 
   return (
     <>
@@ -323,14 +333,12 @@ export default function AdminDashboard() {
           tabs={mainTabs}
           value={adminCategory}
           onChange={handleCategoryChange}
-          className="mt-1 metro-anim-list-item delay-1"
+          className="mt-1 joinTop metro-anim-list-item delay-1"
         >
-          <div className="hios-admin fade show active">
-            <Card className="metro-anim-list-item delay-2" bodyClass="p-2">
-              <SubNavPills tabs={subNavTabs} activeTab={activeTab} setActiveTab={handleTabChange} />
-            </Card>
+          <Card className="joinMiddle hios-admin-controls metro-anim-list-item delay-2">
+            <SubNavPills tabs={subNavTabs} activeTab={activeTab} setActiveTab={handleTabChange} />
 
-            <div className="hios-admin-stats metro-anim-list-item delay-3">
+            <div className="hios-admin-stats">
               {STATS.map((stat) => (
                 <button
                   key={stat.id}
@@ -344,90 +352,95 @@ export default function AdminDashboard() {
                   }}
                 >
                   <span className="hios-admin-count">
-                    {loading ? "–" : atLocation.filter((item) => groupOf(item) === stat.id).length}
+                    {loading || result.failed
+                      ? "–"
+                      : atLocation.filter((item) => groupOf(item) === stat.id).length}
                   </span>
                   {stat.label}
                 </button>
               ))}
             </div>
 
-            <div className="hios-admin-filters metro-anim-list-item delay-4">
-              <input
+            <div className="hios-fields m-0">
+              <Field
+                label="search name, contact, room or table"
                 type="search"
-                className="hios-admin-search"
-                placeholder="search name, contact, room or table"
-                aria-label="Search records"
+                optional
+                hideOptional
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={setSearch}
               />
-              {uniqueLocations.length > 2 && (
-                <Dropdown
-                  options={locationOptions}
+              {locations.length > 1 && (
+                <Field
+                  label="branch"
+                  options={locations}
+                  prompt="all"
+                  optional
+                  hideOptional
                   value={locationFilter}
                   onChange={setLocationFilter}
                 />
               )}
             </div>
+          </Card>
 
-            <Row className="g-0">
-              <Col size={12}>
-                {loading ? (
-                  <Card className="text-center p-4">
-                    <ProgressDots label="Loading records" />
-                  </Card>
-                ) : filteredList.length === 0 ? (
-                  <Card className="text-center p-4">
-                    <span className="material-symbols-sharp fs-1 opacity-50 mb-2">inbox</span>
-                    <p className="mb-0">
-                      {term ? "Nothing matches that search." : "No records here."}
-                    </p>
-                  </Card>
-                ) : (
-                  <div className="hios-admin-list">
-                    {filteredList.map((item) => (
-                      <Record
-                        key={item.id}
-                        item={item}
-                        tab={activeTab}
-                        place={placeOf(item)}
-                        open={openId === item.id}
-                        onToggle={() => setOpenId(openId === item.id ? null : item.id)}
-                        onStatus={(status) => handleUpdateStatus(item.id, status)}
-                        onDelete={() => setItemToDelete(item.id)}
-                      />
-                    ))}
-                  </div>
-                )}
-              </Col>
-            </Row>
-          </div>
+          <Card
+            className="joinBottom metro-anim-list-item delay-3"
+            title={
+              loading
+                ? "loading"
+                : result.failed
+                  ? "something went wrong"
+                  : `${listTitle} (${filteredList.length})`
+            }
+          >
+            {loading ? (
+              <ProgressDots label="Loading records" />
+            ) : filteredList.length === 0 ? (
+              <p className="hios-admin-empty" role={result.failed ? "alert" : undefined}>
+                {emptyText}
+              </p>
+            ) : (
+              <ul className="hios-admin-list">
+                {filteredList.map((item) => (
+                  <Record
+                    key={item.id}
+                    item={item}
+                    tab={activeTab}
+                    place={placeOf(item)}
+                    open={openId === item.id}
+                    onToggle={() => setOpenId(openId === item.id ? null : item.id)}
+                    onStatus={(status) => handleUpdateStatus(item.id, status)}
+                    onDelete={() => setItemToDelete(item)}
+                  />
+                ))}
+              </ul>
+            )}
+          </Card>
         </Pivot>
       </main>
 
-      <Modal isOpen={!!itemToDelete} onClose={() => setItemToDelete(null)} appName="staff portal" title="Delete Record" color="var(--error)">
-        <p className="text-start mb-4" style={{ fontSize: "var(--text-title)" }}>
-          Are you sure you want to permanently delete this record? This action cannot be undone.
-        </p>
-        <div className="d-flex gap-2 mt-4">
-          <RippleButton
-            type="button"
-            className="metro-list-btn m-0"
-            style={{ backgroundColor: "var(--secondaryContainer)", color: "var(--onSecondaryContainer)", flex: 1, padding: "12px" }}
-            onClick={() => setItemToDelete(null)}
-          >
-            <span className="button-text">Cancel</span>
-          </RippleButton>
-          <RippleButton
-            type="button"
-            className="metro-list-btn m-0"
-            style={{ backgroundColor: "var(--error)", color: "var(--onError)", flex: 1, padding: "12px" }}
-            onClick={confirmDelete}
-          >
-            <span className="material-symbols-sharp">delete_forever</span>
-            <span className="button-text">Delete</span>
-          </RippleButton>
-        </div>
-      </Modal>
+      {createPortal(
+        <Modal
+          isOpen={!!itemToDelete}
+          onClose={() => setItemToDelete(null)}
+          appName="staff portal"
+          title="delete record"
+          color="var(--error)"
+        >
+          {itemToDelete && (
+            <p className="text-start mb-4">
+              Delete the record for <strong>{nameOf(itemToDelete)}</strong>,{" "}
+              {whenOf(itemToDelete, activeTab)}? You can't get it back.
+            </p>
+          )}
+          <div className="hios-admin-actions">
+            <Action label="cancel" onClick={() => setItemToDelete(null)} />
+            <Action icon="delete_forever" label="delete" tone="is-delete-now" onClick={confirmDelete} />
+          </div>
+        </Modal>,
+        document.body
+      )}
     </>
   );
 }

@@ -25,3 +25,18 @@ export const dayAfter = (iso) => {
 
 export const nightsBetween = (from, to) =>
   Math.round((new Date(to) - new Date(from)) / 86400000);
+
+// "sat 2 jan", with the year if it isn't this one
+export const shortDate = (iso, now = new Date()) => {
+  const date = new Date(`${iso}T12:00`);
+  if (Number.isNaN(date.getTime())) return iso || "";
+  return date
+    .toLocaleDateString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      ...(date.getFullYear() !== now.getFullYear() && { year: "numeric" }),
+    })
+    .replace(",", "")
+    .toLowerCase();
+};

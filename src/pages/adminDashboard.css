@@ -1,19 +1,11 @@
 /* src/pages/adminDashboard.css */
-.hios-admin,
-.hios-admin-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.hios-admin-controls .card-body {
+  display: grid;
+  gap: 4px;
 }
 
-.hios-admin {
-  margin-top: 12px;
-}
-
-.hios-admin > .card,
-.hios-admin .hios-admin-list > .card,
-.hios-admin .row .card {
-  margin: 0;
+.hios-admin-controls .sub-nav-pills-header {
+  min-width: 0;
 }
 
 /* Status counts, which also filter the list */
@@ -27,9 +19,10 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 14px 16px;
+  min-width: 0;
+  padding: 10px 14px;
   border: 0;
-  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  background: color-mix(in srgb, var(--onSurface) 7%, transparent);
   color: var(--onSurface);
   text-align: left;
 }
@@ -45,84 +38,85 @@
   line-height: 1.1;
 }
 
-.hios-admin-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+@media (min-width: 768px) {
+  .hios-admin-controls .hios-fields > .hios-field {
+    grid-column: auto;
+  }
+
+  .hios-admin-controls .hios-fields > .hios-field:only-child {
+    grid-column: 1 / -1;
+  }
 }
 
-.hios-admin-filters > * {
-  flex: 1 1 220px;
+/* One line per record until it is opened */
+.hios-admin-list {
+  display: grid;
+  gap: 4px;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.hios-admin-search {
-  min-height: 52px;
-  padding: 0 16px;
-  border: 1px solid var(--glass-border);
-  background: color-mix(in srgb, var(--surface) 75%, transparent);
-  color: var(--onSurface);
-}
-
-.hios-admin-search::placeholder {
-  color: color-mix(in srgb, var(--onSurface) 65%, transparent);
-}
-
-/* One record: a quiet summary that opens to show the rest */
-.hios-admin .card.hios-admin-record {
-  border-left: 4px solid var(--secondaryContainer) !important;
+.hios-admin-empty {
+  margin: 0;
   text-align: left;
 }
 
-.hios-admin .card.hios-admin-record.is-pending {
-  border-left-color: var(--primary) !important;
+.hios-admin-record {
+  min-width: 0;
+  border-left: 4px solid var(--outline);
+  background: color-mix(in srgb, var(--onSurface) 7%, transparent);
+  color: var(--onSurface);
 }
 
-.hios-admin .card.hios-admin-record.is-approved {
-  border-left-color: var(--tertiary) !important;
+.hios-admin-record.is-pending {
+  border-left-color: var(--primary);
 }
 
-.hios-admin .card.hios-admin-record.is-denied {
-  border-left-color: var(--error) !important;
+.hios-admin-record.is-approved {
+  border-left-color: var(--tertiary);
+}
+
+.hios-admin-record.is-denied {
+  border-left-color: var(--error);
 }
 
 .hios-admin-row {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 18px;
+  padding: 12px 14px;
   border: 0;
   background: none;
-  color: var(--onSurface);
+  color: inherit;
   text-align: left;
 }
 
 .hios-admin-row-main {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
-}
-
-.hios-admin-name {
-  color: var(--primary);
-  font-size: var(--text-control);
-  font-weight: 300;
-  text-transform: capitalize;
-}
-
-.hios-admin-meta {
-  font-size: var(--text-body);
-  opacity: 0.8;
-}
-
-.hios-admin-row-end {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: space-between;
   font-size: var(--text-note);
+  overflow-wrap: anywhere;
+}
+
+.hios-admin-row-main strong {
+  font-size: var(--text-title);
+  font-weight: 400;
+}
+
+.hios-admin-status {
+  align-self: flex-start;
+  font-size: var(--text-note);
+  line-height: 1.9;
+}
+
+.is-pending .hios-admin-status {
+  color: var(--primary);
+  font-weight: 700;
 }
 
 .hios-admin-allergy {
@@ -138,22 +132,21 @@
 }
 
 .hios-admin-details {
-  padding: 0 18px 18px;
+  padding: 4px 14px 14px;
 }
 
 .hios-admin-details dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  margin: 0 0 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--glass-border);
+  gap: 12px 16px;
+  margin: 0 0 16px;
+  text-align: left;
 }
 
 .hios-admin-details dt {
   font-size: var(--text-small);
   font-weight: 400;
-  opacity: 0.65;
+  opacity: 0.8;
 }
 
 .hios-admin-details dd {
@@ -161,48 +154,34 @@
   overflow-wrap: anywhere;
 }
 
+.hios-admin-details a {
+  color: var(--primary);
+}
+
 .hios-admin-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
 .hios-admin-actions .hios-admin-action {
-  flex: 1;
-  justify-content: center;
+  flex: 1 1 130px;
+  width: auto;
   min-height: 52px;
   margin: 0;
 }
 
-.hios-admin-actions .is-main {
-  background: var(--primary);
-  color: var(--onPrimary);
+.hios-admin-action.is-delete.is-delete {
+  color: var(--error) !important;
 }
 
-.hios-admin-actions .is-deny {
-  background: var(--errorContainer);
-  color: var(--onErrorContainer);
-}
-
-.hios-admin-delete {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 16px;
-  padding: 8px 0;
-  border: 0;
-  background: none;
-  color: var(--error);
-  font-size: var(--text-note);
-}
-
-.hios-admin-delete .material-symbols-sharp {
-  font-size: var(--icon-small);
+.hios-admin-action.is-delete-now.is-delete-now {
+  background-color: var(--error) !important;
+  color: var(--onError) !important;
 }
 
 .hios-admin-stat:focus-visible,
-.hios-admin-row:focus-visible,
-.hios-admin-search:focus-visible,
-.hios-admin-delete:focus-visible {
+.hios-admin-row:focus-visible {
   outline: 3px solid var(--onSurface);
   outline-offset: -3px;
 }

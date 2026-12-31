@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayAfter, isPast, longDate, nightsBetween, todayIso } from "./dates";
+import { dayAfter, isPast, longDate, nightsBetween, shortDate, todayIso } from "./dates";
 
 describe("form dates", () => {
   const now = new Date(2026, 11, 31, 23, 5);
@@ -20,6 +20,13 @@ describe("form dates", () => {
     expect(dayAfter("2026-12-31")).toBe("2027-01-01");
     expect(dayAfter("")).toBe("");
     expect(nightsBetween("2026-12-30", "2027-01-02")).toBe(3);
+  });
+
+  it("shortens dates, and leaves what it can't read alone", () => {
+    expect(shortDate("2026-12-31", now)).toBe("thu 31 dec");
+    expect(shortDate("2027-01-02", now)).toBe("sat 2 jan 2027");
+    expect(shortDate("tomorrow", now)).toBe("tomorrow");
+    expect(shortDate(undefined, now)).toBe("");
   });
 
   it("writes dates out", () => {
