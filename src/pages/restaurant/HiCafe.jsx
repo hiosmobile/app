@@ -13,7 +13,7 @@ import BookTable from "../../../components/forms/restaurant/BookTable";
 import MyActivity from "../../../components/forms/restaurant/MyActivity";
 import MenuBrowser from "../../../components/forms/restaurant/MenuBrowser";
 import OrderFood from "../../../components/forms/restaurant/OrderFood";
-import "./HiCafe.css";
+import { basketTotals, lineKeyFor, pounds } from "../../features/ordering/cart";
 
 const CART_STORAGE_KEY = "hicafe_cart";
 
@@ -22,7 +22,8 @@ export default function HiCafe() {
   const [activeMainTab, setActiveMainTab] = useState(
     location.state?.initialTab || "book"
   );
-  const [ordersRefreshKey, setOrdersRefreshKey] = useState(0);
+  const [historyKey, setHistoryKey] = useState(0);
+  const refreshHistory = () => setHistoryKey((key) => key + 1);
 
   const [cart, setCart] = useState(() => {
     try {
@@ -47,25 +48,24 @@ export default function HiCafe() {
     }
   }, [location.state]);
 
-  const totalItems = cart.reduce((sum, line) => sum + line.qty, 0);
-  const subtotal = cart.reduce((sum, line) => sum + line.unitPrice * line.qty, 0);
+  const { count: totalItems, subtotal } = basketTotals(cart);
 
   const mainTabs = [
     {
       id: "book",
       label: "Book",
       description:
-        "Fill in the below form to book a table, and we'll reply within an hour by email.",
+        "Book a table below, and we'll reply by email within an hour.",
     },
     {
       id: "menu",
       label: "Browse",
-      description: "Browse our menus below and tap items to add them to your order.",
+      description: "Tap + on anything you fancy to add it to your order.",
     },
     {
       id: "order",
       label: totalItems > 0 ? `Basket (${totalItems})` : "Basket",
-      description: "Review your basket and send your order to the kitchen.",
+      description: "Check your order, then send it to the kitchen.",
     },
   ];
 
@@ -74,12 +74,7 @@ export default function HiCafe() {
     const addonsTotal = addons.reduce((sum, a) => sum + a.price, 0);
     const unitPrice = Number((basePrice + addonsTotal).toFixed(2));
 
-    const lineKey = JSON.stringify({
-      id: item.id,
-      v: variant?.id || null,
-      c: [...choices].sort(),
-      a: addons.map((a) => a.id).sort()
-    });
+    const lineKey = lineKeyFor(item, variant, choices, addons);
 
     setCart((prev) => {
       const existing = prev.find((line) => line.lineKey === lineKey);
@@ -148,12 +143,12 @@ export default function HiCafe() {
             <Row className="g-1">
               <Col size={12} md={6}>
                 <Card className="joinBottomLeft metro-anim-list-item delay-3" title="New booking">
-                  <BookTable />
+                  <BookTable onSent={refreshHistory} />
                 </Card>
               </Col>
 
               <Col size={12} md={6}>
-                <MyActivity targetCollection="restaurant_bookings" />
+                <MyActivity key={historyKey} targetCollection="restaurant_bookings" />
               </Col>
             </Row>
           </div>
@@ -164,22 +159,21 @@ export default function HiCafe() {
           <div className="fade show active">
 
             <MenuBrowser
+              key={location.state?.initialCatalog}
               cart={cart}
               onAddItem={handleAddItem}
+              onUpdateQty={handleUpdateQty}
               initialCatalog={location.state?.initialCatalog}
             />
 
             {totalItems > 0 && (
-              <div
-                className="metro-anim-list-item delay-2"
-                style={{ position: "sticky", bottom: "12px", zIndex: 20, marginTop: "8px" }}
-              >
+              <div className="hios-review-bar metro-anim-list-item delay-2">
                 <Card className="full" bodyClass="p-2">
                   <MenuActionBtn
                     type="button"
                     icon="shopping_bag"
-                    text={`Review & send order (${totalItems} · £${subtotal.toFixed(2)})`}
-                    className="full m-0"
+                    text={`Review order (${pounds(subtotal)})`}
+                    className="full m-0 hios-submit"
                     onClick={() => {
                       setActiveMainTab("order");
                       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -206,14 +200,14 @@ export default function HiCafe() {
                     onUpdateQty={handleUpdateQty}
                     onAddNothingDrink={handleAddNothingDrink}
                     onClearCart={() => setCart([])}
-                    onOrderSubmitted={() => setOrdersRefreshKey((k) => k + 1)}
+                    onOrderSubmitted={refreshHistory}
                   />
                 </Card>
               </Col>
 
               <Col size={12} md={6}>
                 <MyActivity
-                  key={ordersRefreshKey}
+                  key={historyKey}
                   targetCollection="restaurant_orders"
                   onReorder={handleReorder}
                 />

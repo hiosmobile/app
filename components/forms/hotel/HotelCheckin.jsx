@@ -1,138 +1,105 @@
-import React, { useState, useRef } from "react";
-import { TextInput, Dropdown, MenuActionBtn, InfoBubble } from "../../../components/HiMaterial";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+// components/forms/hotel/HotelCheckin.jsx
+import React from "react";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { Field, Fields, FormDone, FormError, SubmitBtn } from "../FormKit";
+import { BRANCHES } from "../../../src/data/branches";
 import { db } from "../../../src/firebase";
 import { useAuth } from "../../../src/AuthContext";
 import { useDraft } from "../../../src/hooks/useDraft";
+import { useSendForm } from "../../../src/hooks/useSendForm";
+import { longDate, todayIso } from "../../../src/utils/dates";
 
-export default function HotelCheckin() {
+export default function HotelCheckin({ onSent }) {
   const { currentUser } = useAuth();
-  const [status, setStatus] = useDraft("hotelCheckin.status", "idle");
-  const [errorMessage, setErrorMessage] = useState("");
-  const isSubmitting = useRef(false);
+  const { done, startAgain, sending, error, setError, send } = useSendForm("hotelCheckin");
 
-  const [currentPage, setCurrentPage] = useDraft("hotelCheckin.currentPage", 1);
+  const emptyForm = {
+    location: "",
+    bookingRef: "",
+    lastName: currentUser?.displayName?.split(" ").slice(1).join(" ") || "",
+    arrivalDate: "",
+    arrivalTime: "",
+    vehicleReg: "",
+    specialRequests: "",
+  };
+  const [form, setForm] = useDraft("hotelCheckin.formData", emptyForm);
 
-  const defaultLastName = currentUser?.displayName?.split(" ").slice(1).join(" ") || "";
-
-  const [formData, setFormData] = useDraft("hotelCheckin.formData", {
-    location: "", bookingRef: "", lastName: defaultLastName,
-    arrivalDate: "", arrivalTime: "", vehicleReg: "", specialRequests: ""
-  });
-
-  const today = new Date().toISOString().split("T")[0];
-
-  const locationOptions = [{ label: "Select weB&B Location *", value: "" }, ...[
-    "Aberdeen", "Manchester", "Edinburgh", "Glasgow", "Southampton",
-    "Northampton", "Lancaster", "Inverness", "Mojácar", "Pyongyang",
-    "Las Vegas", "Los Angeles", "Phoenix", "New York"
-  ].map(loc => ({ label: loc, value: loc }))];
-
-  const handleChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-    setErrorMessage("");
+  const set = (field) => (value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setError("");
   };
 
-  const handleBack = () => {
-    if (currentPage > 1) {
-      setErrorMessage(""); setCurrentPage(prev => prev - 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
-
-  const handleNextOrSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
+    send(async () => {
+      await addDoc(collection(db, "hotel_checkin"), {
+        location: form.location,
+        lastName: form.lastName,
+        email: currentUser?.email || "Unknown",
+        date: form.arrivalDate,
+        time: form.arrivalTime,
+        // The admin dashboard shows the notes, so the extras go in there
+        additionalNotes: [
+          `Booking Ref: ${form.bookingRef}`,
+          form.vehicleReg && `Vehicle: ${form.vehicleReg}`,
+          form.specialRequests && `Notes: ${form.specialRequests}`,
+        ]
+          .filter(Boolean)
+          .join(" | "),
+        createdAt: serverTimestamp(),
+        status: "pending",
+      });
 
-    if (currentPage === 1) {
-      if (!formData.location || !formData.bookingRef || !formData.lastName) {
-        setErrorMessage("Please fill in all required fields."); return;
-      }
-      setErrorMessage(""); setCurrentPage(2);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-
-    } else if (currentPage === 2) {
-      if (!formData.arrivalDate || !formData.arrivalTime) {
-        setErrorMessage("Please provide your estimated arrival date and time."); return;
-      }
-
-      if (isSubmitting.current) return;
-      isSubmitting.current = true; setStatus("submitting"); setErrorMessage("");
-
-      // Bundle extra info into additionalNotes so it shows up perfectly on the Admin Dashboard
-      let compiledNotes = `Booking Ref: ${formData.bookingRef}`;
-      if (formData.vehicleReg) compiledNotes += ` | Vehicle: ${formData.vehicleReg}`;
-      if (formData.specialRequests) compiledNotes += ` | Notes: ${formData.specialRequests}`;
-
-      try {
-        await addDoc(collection(db, "hotel_checkin"), {
-          location: formData.location,
-          lastName: formData.lastName,
-          email: currentUser?.email || "Unknown",
-          date: formData.arrivalDate,
-          time: formData.arrivalTime,
-          additionalNotes: compiledNotes,
-          createdAt: serverTimestamp(),
-          status: "pending"
-        });
-
-        setStatus("success"); window.scrollTo({ top: 0, behavior: "smooth" });
-        setFormData({
-          location: "", bookingRef: "", lastName: defaultLastName,
-          arrivalDate: "", arrivalTime: "", vehicleReg: "", specialRequests: ""
-        });
-        setCurrentPage(1);
-      } catch {
-        setStatus("error"); setErrorMessage("Network error. Please try again.");
-      } finally {
-        isSubmitting.current = false;
-      }
-    }
+      const { location, arrivalDate, arrivalTime } = form;
+      setForm(emptyForm);
+      onSent?.();
+      return { location, arrivalDate, arrivalTime };
+    });
   };
 
-  if (status === "success") {
+  if (done) {
     return (
-      <InfoBubble className="full text-center m-0 p-4">
-        <span className="material-symbols-sharp imageIcon mb-2" style={{ color: "var(--primary)" }}>how_to_reg</span>
-        <h3 className="card-title text-center mb-2">Check-in Sent!</h3>
-        <p className="subtitle mb-3">We have received your details and look forward to welcoming you.</p>
-        <MenuActionBtn icon="add_circle" text="New Check-in" className="full m-0 mt-3" onClick={() => setStatus("idle")} />
-      </InfoBubble>
+      <FormDone icon="how_to_reg" title="check-in sent!" againText="New check-in" onAgain={startAgain}>
+        See you at weB&B {done.location}, {longDate(done.arrivalDate)} at {done.arrivalTime}.
+      </FormDone>
     );
   }
 
   return (
-    <form onSubmit={handleNextOrSubmit} className="settings-group m-0 p-0 text-start">
-      <span className="opacity-75 fw-bold ms-1" style={{ fontSize: "var(--text-note)", textTransform: "uppercase" }}>Step {currentPage} of 2</span>
-      <h4 className="blue-h3 mb-3 ms-1" style={{ fontSize: "var(--text-control)" }}>
-        {currentPage === 1 ? "Booking Details" : "Arrival & Preferences"}
-      </h4>
+    <form onSubmit={handleSubmit}>
+      <Fields title="your booking">
+        <Field label="weB&B" options={BRANCHES} value={form.location} onChange={set("location")} />
+        <Field label="booking reference" value={form.bookingRef} onChange={set("bookingRef")} />
+        <Field label="last name on the booking" value={form.lastName} onChange={set("lastName")} />
+      </Fields>
 
-      {/* --- PAGE 1 --- */}
-      <div style={{ display: currentPage === 1 ? "block" : "none" }} className="metro-anim-list-item delay-1 mb-4">
-        <Dropdown className="joinTop" options={locationOptions} value={formData.location} onChange={(val) => handleChange("location", val)} />
-        <TextInput className="joinMiddle" type="text" placeholder="Booking Reference *" required={currentPage === 1} value={formData.bookingRef} onChange={(e) => handleChange("bookingRef", e.target.value)} />
-        <TextInput className="joinBottom" type="text" placeholder="Last Name on Booking *" required={currentPage === 1} value={formData.lastName} onChange={(e) => handleChange("lastName", e.target.value)} />
-      </div>
-
-      {/* --- PAGE 2 --- */}
-      <div style={{ display: currentPage === 2 ? "block" : "none" }} className="metro-anim-list-item delay-1 mb-4">
-        <TextInput className="joinTop" type="text" placeholder="Arrival Date *" onFocus={(e) => e.target.type = "date"} onBlur={(e) => { if (!e.target.value) e.target.type = "text"; }} required={currentPage === 2} min={today} value={formData.arrivalDate} onChange={(e) => handleChange("arrivalDate", e.target.value)} />
-        <TextInput className="joinMiddle" type="text" placeholder="Est. Arrival Time *" onFocus={(e) => e.target.type = "time"} onBlur={(e) => { if (!e.target.value) e.target.type = "text"; }} required={currentPage === 2} value={formData.arrivalTime} onChange={(e) => handleChange("arrivalTime", e.target.value)} />
-        <TextInput className="joinMiddle" type="text" placeholder="Vehicle Registration (Optional)" value={formData.vehicleReg} onChange={(e) => handleChange("vehicleReg", e.target.value)} />
-        <TextInput className="joinBottom" type="text" placeholder="Special Requests (Optional)" value={formData.specialRequests} onChange={(e) => handleChange("specialRequests", e.target.value)} />
-      </div>
-
-      {errorMessage && <div className="infoBubble red mt-2 mb-3">{errorMessage}</div>}
-
-      <div className="d-flex flex-column mt-2">
-        <MenuActionBtn
-          type="submit" className={currentPage > 1 ? "joinTop m-0" : "full m-0"} icon={currentPage === 2 ? "done_all" : "arrow_forward"}
-          text={currentPage === 2 ? (status === "submitting" ? "Sending..." : "Complete Check-in") : "Next"} disabled={status === "submitting"}
+      <Fields title="when you'll arrive">
+        <Field
+          half
+          label="date"
+          type="date"
+          min={todayIso()}
+          value={form.arrivalDate}
+          onChange={set("arrivalDate")}
         />
-        {currentPage > 1 && (
-          <MenuActionBtn type="button" className="joinBottom m-0" icon="arrow_back" text="Back" onClick={handleBack} />
-        )}
-      </div>
+        <Field
+          half
+          label="time, roughly"
+          type="time"
+          value={form.arrivalTime}
+          onChange={set("arrivalTime")}
+        />
+        <Field label="car registration" optional value={form.vehicleReg} onChange={set("vehicleReg")} />
+        <Field
+          label="special requests"
+          optional
+          value={form.specialRequests}
+          onChange={set("specialRequests")}
+        />
+      </Fields>
+
+      <FormError>{error}</FormError>
+      <SubmitBtn icon="how_to_reg" sending={sending} text="Complete check-in" />
     </form>
   );
 }

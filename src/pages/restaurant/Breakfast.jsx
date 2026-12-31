@@ -1,23 +1,15 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Card,
-  Back,
-  RippleButton,
   PageHeader,
   Row,
   Col,
 } from "../../../components/HiMaterial";
-import ScrollTop from "../../assets/buttons/scrolltop.bmp";
 import BreakfastCheckin from "../../../components/forms/restaurant/BreakfastCheckin";
 import MyActivity from "../../../components/forms/restaurant/MyActivity";
 
 export default function Breakfast() {
-  const ScrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    document.documentElement.scrollTo({ top: 0, behavior: "smooth" });
-    const rootDiv = document.getElementById("root");
-    if (rootDiv) rootDiv.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const [historyKey, setHistoryKey] = useState(0);
 
   return (
     <main className="container mt-4 mb-5">
@@ -25,7 +17,7 @@ export default function Breakfast() {
         <Col size={12}>
           <PageHeader
             title="Breakfast check-in"
-            subtitle="Use the form below to check-in to breakfast."
+            subtitle="Tell us when you're coming down, and what you'd like."
             className="joinTop pb-3 metro-anim-list-item delay-1"
           />
         </Col>
@@ -34,12 +26,12 @@ export default function Breakfast() {
       <Row className="g-1">
         <Col size={12} md={6}>
           <Card className="joinBottomLeft metro-anim-list-item delay-2">
-            <BreakfastCheckin />
+            <BreakfastCheckin onSent={() => setHistoryKey(historyKey + 1)} />
           </Card>
         </Col>
 
         <Col size={12} md={6}>
-          <MyActivity targetCollection="breakfast_checkin" />
+          <MyActivity key={historyKey} targetCollection="breakfast_checkin" />
         </Col>
       </Row>
     </main>

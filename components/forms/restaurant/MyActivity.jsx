@@ -13,10 +13,12 @@ import {
   Col,
   RippleButton,
   InfoBubble,
-  Modal,
-  TextInput,
-  Dropdown
+  Modal
 } from "../../../components/HiMaterial";
+import { CheckRow, Field, Fields } from "../FormKit";
+import { BRANCHES } from "../../../src/data/branches";
+import { BREAKFASTS, ROOM_TYPES } from "../../../src/data/stays";
+import { dayAfter, nightsBetween, todayIso } from "../../../src/utils/dates";
 
 const PAST_PAGE = 3;
 
@@ -165,48 +167,12 @@ export default function MyActivity({ targetCollection, onReorder }) {
     accessible: ""
   });
 
-  const locationOptions = [
-    { label: "Select Location *", value: "" },
-    ...[
-      "Aberdeen", "Manchester", "Edinburgh", "Glasgow", "Southampton", "Northampton",
-      "Lancaster", "Inverness", "Mojácar", "Pyongyang", "Las Vegas", "Los Angeles", "Phoenix", "New York"
-    ].map((loc) => ({ label: loc, value: loc }))
-  ];
+  const today = todayIso();
 
-  const menuOptions = [
-    { label: "Select Menu *", value: "" },
-    ...[
-      "regular",
-      "barista",
-      "worldwide",
-      "pizza",
-      "gastro",
-      "Breakfast",
-      "Lunch",
-      "Dinner",
-      "Eat Economy - Lunch/Dinner",
-      "Desserts",
-      "Children's",
-      "Specials",
-      "Gourmet"
-    ].map((m) => ({ label: m, value: m }))
-  ];
-
-  const breakfastOptions = ["Continental breakfast", "Cooked breakfast", "Breakfast rolls", "Other"];
-  const roomOptions = [
-    { label: "Select Room Type *", value: "" },
-    ...["Single En-suite", "Double En-suite", "Twin En-suite", "Family En-suite"].map((type) => ({
-      label: type,
-      value: type
-    }))
-  ];
-  const yesNoOptions = [
-    { label: "Require Accessible Room? *", value: "" },
-    { label: "No", value: "No" },
-    { label: "Yes", value: "Yes" }
-  ];
-
-  const today = new Date().toISOString().split("T")[0];
+  const edit = (field) => ({
+    value: editForm[field],
+    onChange: (value) => setEditForm((prev) => ({ ...prev, [field]: value })),
+  });
 
   const fetchMyActivity = async () => {
     if (!currentUser || !targetCollection) return;
@@ -286,15 +252,11 @@ export default function MyActivity({ targetCollection, onReorder }) {
           additionalNotes: editForm.breakfastType.includes("Other") ? editForm.specialRequest : ""
         };
       } else if (targetCollection === "hotel_bookings") {
-        const start = new Date(editForm.checkIn);
-        const end = new Date(editForm.checkOut);
-        const calculatedNights = Math.round((end - start) / (1000 * 60 * 60 * 24));
-
         payload = {
           location: editForm.location,
           startDate: editForm.checkIn,
           endDate: editForm.checkOut,
-          nights: calculatedNights,
+          nights: nightsBetween(editForm.checkIn, editForm.checkOut),
           adults: Number(editForm.adults),
           children: Number(editForm.children),
           roomType: editForm.roomType,
@@ -536,283 +498,86 @@ export default function MyActivity({ targetCollection, onReorder }) {
           >
             <form onSubmit={handleSaveEdit} className="settings-group m-0 p-0 text-start mt-2">
               {targetCollection === "restaurant_bookings" && (
-                <div className="mb-4">
-                  <TextInput
-                    className="joinTop"
-                    type="text"
-                    placeholder="Date *"
-                    onFocus={(e) => (e.target.type = "date")}
-                    onBlur={(e) => {
-                      if (!e.target.value) e.target.type = "text";
-                    }}
-                    required
-                    min={today}
-                    value={editForm.dateBooked}
-                    onChange={(e) => setEditForm({ ...editForm, dateBooked: e.target.value })}
-                  />
-                  <TextInput
-                    className="joinMiddle"
-                    type="text"
-                    placeholder="Time *"
-                    onFocus={(e) => (e.target.type = "time")}
-                    onBlur={(e) => {
-                      if (!e.target.value) e.target.type = "text";
-                    }}
-                    required
-                    value={editForm.timeBooked}
-                    onChange={(e) => setEditForm({ ...editForm, timeBooked: e.target.value })}
-                  />
-                  <TextInput
-                    className="joinBottom"
+                <Fields>
+                  <Field half label="date" type="date" min={today} {...edit("dateBooked")} />
+                  <Field half label="time" type="time" {...edit("timeBooked")} />
+                  <Field
+                    label="how many people?"
                     type="number"
+                    inputMode="numeric"
                     min="1"
-                    max="8"
-                    placeholder="Number of Guests *"
-                    required
-                    value={editForm.peopleCount}
-                    onChange={(e) => setEditForm({ ...editForm, peopleCount: e.target.value })}
+                    max="20"
+                    {...edit("peopleCount")}
                   />
-                </div>
+                </Fields>
               )}
 
               {targetCollection === "breakfast_checkin" && (
                 <>
-                  <div className="mb-3">
-                    <TextInput
-                      className="joinTop"
-                      type="text"
-                      placeholder="Room Number *"
-                      required
-                      value={editForm.roomNo}
-                      onChange={(e) => setEditForm({ ...editForm, roomNo: e.target.value })}
-                    />
-                    <TextInput
-                      className="joinMiddle"
-                      type="text"
-                      placeholder="Date *"
-                      onFocus={(e) => (e.target.type = "date")}
-                      onBlur={(e) => {
-                        if (!e.target.value) e.target.type = "text";
-                      }}
-                      required
-                      min={today}
-                      value={editForm.dateBooked}
-                      onChange={(e) => setEditForm({ ...editForm, dateBooked: e.target.value })}
-                    />
-                    <TextInput
-                      className="joinBottom"
-                      type="text"
-                      placeholder="Time *"
-                      onFocus={(e) => (e.target.type = "time")}
-                      onBlur={(e) => {
-                        if (!e.target.value) e.target.type = "text";
-                      }}
-                      required
-                      value={editForm.timeBooked}
-                      onChange={(e) => setEditForm({ ...editForm, timeBooked: e.target.value })}
-                    />
-                  </div>
-                  <InfoBubble className="full m-0 mb-4 p-3 border-0">
-                    <label className="form-check-label mb-3 fw-bold">Breakfast Type *</label>
-                    <div className="d-flex flex-column gap-3 ms-1">
-                      {breakfastOptions.map((option) => (
-                        <div key={option} className="d-flex flex-column gap-1">
-                          <label className="d-flex align-items-center gap-2 m-0" style={{ cursor: "pointer" }}>
-                            <input
-                              type="checkbox"
-                              value={option}
-                              checked={editForm.breakfastType.includes(option)}
-                              onChange={() => handleCheckboxChange(option)}
-                              style={{ width: "20px", height: "20px", accentColor: "var(--primary)" }}
-                            />
-                            <span style={{ fontSize: "var(--text-body)" }}>{option}</span>
-                          </label>
-                          {option === "Other" && editForm.breakfastType.includes("Other") && (
-                            <TextInput
-                              className="full mt-2"
-                              type="text"
-                              placeholder="Specify request..."
-                              required
-                              value={editForm.specialRequest}
-                              onChange={(e) => setEditForm({ ...editForm, specialRequest: e.target.value })}
-                              style={{ width: "calc(100% - 30px)", marginLeft: "30px" }}
-                            />
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </InfoBubble>
+                  <Fields>
+                    <Field label="room number" {...edit("roomNo")} />
+                    <Field half label="date" type="date" min={today} {...edit("dateBooked")} />
+                    <Field half label="time" type="time" {...edit("timeBooked")} />
+                  </Fields>
+                  <Fields title="what would you like?">
+                    {BREAKFASTS.map((option) => (
+                      <CheckRow
+                        key={option}
+                        label={option}
+                        checked={editForm.breakfastType.includes(option)}
+                        onChange={() => handleCheckboxChange(option)}
+                      />
+                    ))}
+                    {editForm.breakfastType.includes("Other") && (
+                      <Field label="what can we make you?" {...edit("specialRequest")} />
+                    )}
+                  </Fields>
                 </>
               )}
 
               {targetCollection === "hotel_bookings" && (
-                <div className="mb-4">
-                  <Dropdown
-                    className="joinTop"
-                    options={locationOptions}
-                    value={editForm.location}
-                    onChange={(val) => setEditForm({ ...editForm, location: val })}
+                <Fields>
+                  <Field label="weB&B" options={BRANCHES} {...edit("location")} />
+                  <Field half label="check-in" type="date" min={today} {...edit("checkIn")} />
+                  <Field
+                    half
+                    label="check-out"
+                    type="date"
+                    min={dayAfter(editForm.checkIn || today)}
+                    {...edit("checkOut")}
                   />
-                  <TextInput
-                    className="joinMiddle"
-                    type="text"
-                    placeholder="Check-in Date *"
-                    onFocus={(e) => (e.target.type = "date")}
-                    onBlur={(e) => {
-                      if (!e.target.value) e.target.type = "text";
-                    }}
-                    required
-                    min={today}
-                    value={editForm.checkIn}
-                    onChange={(e) => setEditForm({ ...editForm, checkIn: e.target.value })}
-                  />
-                  <TextInput
-                    className="joinMiddle"
-                    type="text"
-                    placeholder="Check-out Date *"
-                    onFocus={(e) => (e.target.type = "date")}
-                    onBlur={(e) => {
-                      if (!e.target.value) e.target.type = "text";
-                    }}
-                    required
-                    min={editForm.checkIn || today}
-                    value={editForm.checkOut}
-                    onChange={(e) => setEditForm({ ...editForm, checkOut: e.target.value })}
-                  />
-                  <Dropdown
-                    className="joinMiddle"
-                    options={roomOptions}
-                    value={editForm.roomType}
-                    onChange={(val) => setEditForm({ ...editForm, roomType: val })}
-                  />
-                  <Dropdown
-                    className="joinMiddle"
-                    options={yesNoOptions}
-                    value={editForm.accessible}
-                    onChange={(val) => setEditForm({ ...editForm, accessible: val })}
-                  />
-                  <TextInput
-                    className="joinBottom"
-                    type="text"
-                    placeholder="Special Requests"
-                    value={editForm.specialRequest}
-                    onChange={(e) => setEditForm({ ...editForm, specialRequest: e.target.value })}
-                  />
-                </div>
+                  <Field half label="adults" type="number" min="1" max="4" {...edit("adults")} />
+                  <Field half label="children" type="number" min="0" max="4" {...edit("children")} />
+                  <Field label="room type" options={ROOM_TYPES} {...edit("roomType")} />
+                  <Field label="accessible room?" options={["No", "Yes"]} {...edit("accessible")} />
+                  <Field label="special requests" optional {...edit("specialRequest")} />
+                </Fields>
               )}
 
               {targetCollection === "hotel_checkin" && (
-                <div className="mb-4">
-                  <Dropdown
-                    className="joinTop"
-                    options={locationOptions}
-                    value={editForm.location}
-                    onChange={(val) => setEditForm({ ...editForm, location: val })}
-                  />
-                  <TextInput
-                    className="joinMiddle"
-                    type="text"
-                    placeholder="Arrival Date *"
-                    onFocus={(e) => (e.target.type = "date")}
-                    onBlur={(e) => {
-                      if (!e.target.value) e.target.type = "text";
-                    }}
-                    required
-                    min={today}
-                    value={editForm.dateBooked}
-                    onChange={(e) => setEditForm({ ...editForm, dateBooked: e.target.value })}
-                  />
-                  <TextInput
-                    className="joinMiddle"
-                    type="text"
-                    placeholder="Arrival Time *"
-                    onFocus={(e) => (e.target.type = "time")}
-                    onBlur={(e) => {
-                      if (!e.target.value) e.target.type = "text";
-                    }}
-                    required
-                    value={editForm.timeBooked}
-                    onChange={(e) => setEditForm({ ...editForm, timeBooked: e.target.value })}
-                  />
-                  <TextInput
-                    className="joinBottom"
-                    type="text"
-                    placeholder="Notes & Requests"
-                    value={editForm.specialRequest}
-                    onChange={(e) => setEditForm({ ...editForm, specialRequest: e.target.value })}
-                  />
-                </div>
+                <Fields>
+                  <Field label="weB&B" options={BRANCHES} {...edit("location")} />
+                  <Field half label="arrival date" type="date" min={today} {...edit("dateBooked")} />
+                  <Field half label="time" type="time" {...edit("timeBooked")} />
+                  <Field label="notes" optional {...edit("specialRequest")} />
+                </Fields>
               )}
 
               {targetCollection === "hotel_checkout" && (
-                <div className="mb-4">
-                  <Dropdown
-                    className="joinTop"
-                    options={locationOptions}
-                    value={editForm.location}
-                    onChange={(val) => setEditForm({ ...editForm, location: val })}
-                  />
-                  <TextInput
-                    className="joinMiddle"
-                    type="text"
-                    placeholder="Room Number *"
-                    required
-                    value={editForm.roomNo}
-                    onChange={(e) => setEditForm({ ...editForm, roomNo: e.target.value })}
-                  />
-                  <TextInput
-                    className="joinMiddle"
-                    type="text"
-                    placeholder="Departure Time *"
-                    onFocus={(e) => (e.target.type = "time")}
-                    onBlur={(e) => {
-                      if (!e.target.value) e.target.type = "text";
-                    }}
-                    required
-                    value={editForm.timeBooked}
-                    onChange={(e) => setEditForm({ ...editForm, timeBooked: e.target.value })}
-                  />
-                  <TextInput
-                    className="joinBottom"
-                    type="text"
-                    placeholder="Comments"
-                    value={editForm.specialRequest}
-                    onChange={(e) => setEditForm({ ...editForm, specialRequest: e.target.value })}
-                  />
-                </div>
+                <Fields>
+                  <Field label="weB&B" options={BRANCHES} {...edit("location")} />
+                  <Field half label="room number" {...edit("roomNo")} />
+                  <Field half label="leaving at" type="time" {...edit("timeBooked")} />
+                  <Field label="comments" optional {...edit("specialRequest")} />
+                </Fields>
               )}
 
               {targetCollection === "restaurant_orders" && (
-                <div className="mb-4">
-                  <TextInput
-                    className="joinTop"
-                    type="number"
-                    placeholder="Table Number *"
-                    required
-                    value={editForm.tableNumber}
-                    onChange={(e) => setEditForm({ ...editForm, tableNumber: e.target.value })}
-                  />
-                  <Dropdown
-                    className="joinMiddle"
-                    options={menuOptions}
-                    value={editForm.menu}
-                    onChange={(val) => setEditForm({ ...editForm, menu: val })}
-                  />
-                  <TextInput
-                    className="joinMiddle"
-                    type="text"
-                    placeholder="Food Items"
-                    value={editForm.foodItems}
-                    onChange={(e) => setEditForm({ ...editForm, foodItems: e.target.value })}
-                  />
-                  <TextInput
-                    className="joinBottom"
-                    type="text"
-                    placeholder="Drink Items"
-                    value={editForm.drinkItems}
-                    onChange={(e) => setEditForm({ ...editForm, drinkItems: e.target.value })}
-                  />
-                </div>
+                <Fields>
+                  <Field label="table number" type="number" min="1" {...edit("tableNumber")} />
+                  <Field label="food" optional {...edit("foodItems")} />
+                  <Field label="drinks" optional {...edit("drinkItems")} />
+                </Fields>
               )}
 
               <div className="d-flex gap-2 mt-2">
@@ -829,7 +594,7 @@ export default function MyActivity({ targetCollection, onReorder }) {
                 </RippleButton>
                 <RippleButton
                   type="submit"
-                  className="metro-list-btn flex-grow-1 m-0 joinRight justify-content-center"
+                  className="metro-list-btn flex-grow-1 m-0 joinRight justify-content-center hios-submit"
                 >
                   <span className="button-text">Save</span>
                 </RippleButton>

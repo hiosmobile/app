@@ -1,18 +1,11 @@
-// src/components/forms/restaurant/MenuBrowser.jsx
-import React, { useEffect, useMemo, useState } from "react";
+// components/forms/restaurant/MenuBrowser.jsx
+import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import {
-  Card,
-  Dropdown,
-  TextInput,
-  MenuActionBtn,
-  RippleButton,
-  InfoBubble,
-  Modal,
-  Row,
-  Col
-} from "../../HiMaterial";
+import { Card, MenuActionBtn, RippleButton, InfoBubble, Modal } from "../../HiMaterial";
+import { CheckRow, Field, Fields } from "../FormKit";
+import Stepper from "../../../src/features/ordering/Stepper";
+import { lineKeyFor, pounds } from "../../../src/features/ordering/cart";
 import { HIGHLAND_CAFE_MENU, MENU_SECTIONS } from "../../../src/data/HiCafeMenu";
 import {
   MENU_CATALOGS,
@@ -41,239 +34,237 @@ const PDF_LINKS = {
   }
 };
 
-export default function MenuBrowser({ cart, onAddItem, initialCatalog }) {
+const ITEMS = {
+  regular: HIGHLAND_CAFE_MENU,
+  barista: BARISTA_MENU,
+  worldwide: WORLDWIDE_MENU,
+  pizza: PIZZA_MENU,
+  gastro: GASTRO_MENU
+};
+
+// Remembers which menu each dish is from, as a search covers all of them
+const EVERYTHING = MENU_CATALOGS.flatMap((menu) =>
+  (ITEMS[menu.id] || []).map((item) => ({ item, menu }))
+);
+
+const labels = (list) => list.map((entry) => entry.label);
+const idOf = (list, label) => list.find((entry) => entry.label === label)?.id;
+
+// Plain words, so "creme brulee" finds "Crème brûlée"
+const plain = (text = "") =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f'’]/g, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+// Matches from the start of a word, so "latte" doesn't find "platter"
+const matches = (item, query) =>
+  [item.name, item.description, item.origin, item.category].some((text) =>
+    ` ${plain(text)}`.includes(` ${query}`)
+  );
+
+const hasOptions = (item) =>
+  [item.variants, item.choices, item.addons].some((list) => list?.length > 0);
+
+export default function MenuBrowser({ cart, onAddItem, onUpdateQty, initialCatalog }) {
   const navigate = useNavigate();
   const [activeCatalog, setActiveCatalog] = useState(initialCatalog || "regular");
-  const [activeRegularSection, setActiveRegularSection] = useState("breakfast");
-  const [activeCategory, setActiveCategory] = useState("all");
+  const [activeSection, setActiveSection] = useState("breakfast");
+  const [activeCourse, setActiveCourse] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const [configuringItem, setConfiguringItem] = useState(null);
-  const [selectedVariant, setSelectedVariant] = useState(null);
-  const [selectedChoices, setSelectedChoices] = useState([]);
-  const [selectedAddons, setSelectedAddons] = useState([]);
+  // The dish being customised: { item, menu, variant, choices, addons }
+  const [custom, setCustom] = useState(null);
 
-  useEffect(() => {
-    if (initialCatalog) {
-      setActiveCatalog(initialCatalog);
-      setActiveCategory("all");
-      setConfiguringItem(null);
-    }
-  }, [initialCatalog]);
+  const query = plain(searchQuery);
+  const isRegular = activeCatalog === "regular";
+  const activeMeta = MENU_CATALOGS.find((menu) => menu.id === activeCatalog);
+  const activePdf = PDF_LINKS[activeCatalog];
 
-  const catalogItems = useMemo(() => {
-    if (activeCatalog === "regular") {
-      return HIGHLAND_CAFE_MENU.filter((i) => i.section === activeRegularSection);
-    }
-    if (activeCatalog === "barista") return BARISTA_MENU;
-    if (activeCatalog === "worldwide") return WORLDWIDE_MENU;
-    if (activeCatalog === "pizza") return PIZZA_MENU;
-    if (activeCatalog === "gastro") return GASTRO_MENU;
-    return [];
-  }, [activeCatalog, activeRegularSection]);
+  const onThisMenu = useMemo(
+    () =>
+      EVERYTHING.filter(
+        ({ item, menu }) =>
+          menu.id === activeCatalog && (!isRegular || item.section === activeSection)
+      ),
+    [activeCatalog, activeSection, isRegular]
+  );
+  const courses = [...new Set(onThisMenu.map(({ item }) => item.category))];
 
-  const categories = useMemo(() => {
-    return ["all", ...Array.from(new Set(catalogItems.map((i) => i.category)))];
-  }, [catalogItems]);
+  const groups = useMemo(() => {
+    const shown = query
+      ? EVERYTHING.filter(({ item }) => matches(item, query))
+      : onThisMenu.filter(({ item }) => !activeCourse || item.category === activeCourse);
 
-  const groupedSections = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    const filtered = catalogItems.filter((item) => {
-      const matchesCat =
-        activeCategory === "all" || item.category.toLowerCase() === activeCategory.toLowerCase();
-      const matchesSearch =
-        !q ||
-        item.name.toLowerCase().includes(q) ||
-        (item.description && item.description.toLowerCase().includes(q)) ||
-        (item.origin && item.origin.toLowerCase().includes(q));
-      return matchesCat && matchesSearch;
+    const byTitle = new Map();
+    shown.forEach((entry) => {
+      const { item, menu } = entry;
+      const place =
+        MENU_SECTIONS.find((section) => section.id === item.section)?.label || menu.label;
+      const title = query ? `${item.category} (${place})` : item.category;
+      if (!byTitle.has(title)) byTitle.set(title, []);
+      byTitle.get(title).push(entry);
     });
+    return [...byTitle];
+  }, [query, onThisMenu, activeCourse]);
 
-    const groups = new Map();
-    filtered.forEach((item) => {
-      if (!groups.has(item.category)) groups.set(item.category, []);
-      groups.get(item.category).push(item);
-    });
-    return Array.from(groups.entries());
-  }, [catalogItems, activeCategory, searchQuery]);
-
-  const handleCatalogChange = (catalogId) => {
-    setActiveCatalog(catalogId);
-    setActiveCategory("all");
-    setConfiguringItem(null);
-  };
-
-  const handleSectionChange = (sectionId) => {
-    setActiveRegularSection(sectionId);
-    setActiveCategory("all");
-    setConfiguringItem(null);
-  };
-
-  const handleItemAction = (item) => {
-    const hasOptions =
-      (item.variants && item.variants.length > 0) ||
-      (item.choices && item.choices.length > 0) ||
-      (item.addons && item.addons.length > 0);
-
-    if (!hasOptions) {
-      onAddItem(item, activeCatalog, null, [], []);
+  const add = ({ item, menu }) => {
+    if (!hasOptions(item)) {
+      onAddItem(item, menu.id, null, [], []);
       return;
     }
-
-    setConfiguringItem(item);
-    setSelectedVariant(item.variants ? item.variants[0] : null);
-    setSelectedChoices([]);
-    setSelectedAddons([]);
+    setCustom({ item, menu, variant: item.variants?.[0] || null, choices: [], addons: [] });
   };
 
-  const toggleChoice = (choice, limit = 1) => {
-    if (limit === 1) {
-      setSelectedChoices([choice]);
-      return;
-    }
-    setSelectedChoices((prev) => {
-      if (prev.includes(choice)) return prev.filter((c) => c !== choice);
-      if (prev.length >= limit) return [...prev.slice(1), choice];
-      return [...prev, choice];
+  const change = (changes) => setCustom((prev) => ({ ...prev, ...changes }));
+
+  const limit = custom?.variant?.limit || custom?.item.multiSelectLimit || 1;
+  const needsChoice = custom?.item.choices?.length > 0 && custom.choices.length === 0;
+  const customPrice = custom
+    ? (custom.variant ? custom.variant.price : custom.item.price) +
+      custom.addons.reduce((sum, addon) => sum + addon.price, 0)
+    : 0;
+
+  const toggleChoice = (choice) => {
+    const { choices } = custom;
+    if (limit === 1) change({ choices: [choice] });
+    else if (choices.includes(choice)) change({ choices: choices.filter((c) => c !== choice) });
+    else change({ choices: [...choices, choice].slice(-limit) });
+  };
+
+  const toggleAddon = (addon) =>
+    change({
+      addons: custom.addons.includes(addon)
+        ? custom.addons.filter((a) => a !== addon)
+        : [...custom.addons, addon]
     });
-  };
 
-  const toggleAddon = (addon) => {
-    setSelectedAddons((prev) =>
-      prev.some((a) => a.id === addon.id)
-        ? prev.filter((a) => a.id !== addon.id)
-        : [...prev, addon]
+  const renderDish = ({ item, menu }) => {
+    const lines = cart.filter((line) => line.itemId === item.id);
+    const qty = lines.reduce((sum, line) => sum + line.qty, 0);
+    const plainKey = lineKeyFor(item, null);
+
+    const details = [
+      item.origin,
+      item.badge,
+      ...(item.tags || []),
+      hasOptions(item) && qty > 0 && `${qty} in your order`
+    ].filter(Boolean);
+
+    return (
+      <li key={item.id} className="hios-dish">
+        <div className="hios-dish-text">
+          <strong>{item.name}</strong>
+          <span className="hios-dish-price">
+            {item.price === 0 ? (item.note || "included").toLowerCase() : pounds(item.price)}
+          </span>
+          {details.length > 0 && ` · ${details.join(" · ").toLowerCase()}`}
+          {item.description && <p>{item.description}</p>}
+        </div>
+
+        {qty > 0 && !hasOptions(item) ? (
+          <Stepper
+            name={item.name}
+            qty={qty}
+            onChange={(delta) => onUpdateQty(plainKey, delta)}
+          />
+        ) : (
+          <button
+            type="button"
+            className="hios-dish-add"
+            aria-label={`Add ${item.name} to your order`}
+            onClick={() => add({ item, menu })}
+          >
+            <span className="material-symbols-sharp" aria-hidden="true">
+              add
+            </span>
+          </button>
+        )}
+      </li>
     );
   };
 
-  const activeMeta = MENU_CATALOGS.find((c) => c.id === activeCatalog);
-  const activePdf = PDF_LINKS[activeCatalog];
-
-  const catalogOptions = MENU_CATALOGS.map((c) => ({
-    label: `Menu: ${c.label}`,
-    value: c.id
-  }));
-
-  const sectionOptions = MENU_SECTIONS.map((s) => ({
-    label: `Section: ${s.label}`,
-    value: s.id
-  }));
-
-  const categoryOptions = categories.map((cat) => ({
-    label: cat === "all" ? "Course: All" : `Course: ${cat}`,
-    value: cat
-  }));
-
-  const animationKey = `${activeCatalog}-${activeRegularSection}-${activeCategory}`;
-
-  const modalLivePrice = configuringItem
-    ? (
-        (selectedVariant ? selectedVariant.price : configuringItem.price) +
-        selectedAddons.reduce((sum, a) => sum + a.price, 0)
-      ).toFixed(2)
-    : "0.00";
-
   return (
     <>
-      {/* Filter & Search Card */}
-      <Card className="joinMiddle metro-anim-list-item delay-3">
-        <Dropdown
-          className="joinTop"
-          options={catalogOptions}
-          value={activeCatalog}
-          onChange={handleCatalogChange}
-        />
-
-        {activeCatalog === "regular" && (
-          <Dropdown
-            className="joinMiddle"
-            options={sectionOptions}
-            value={activeRegularSection}
-            onChange={handleSectionChange}
+      <Card className="joinMiddle hios-menu-filters metro-anim-list-item delay-3">
+        <div className={`hios-fields ${isRegular ? "" : "is-three"}`}>
+          <Field
+            half
+            label="menu"
+            options={labels(MENU_CATALOGS)}
+            prompt={null}
+            value={activeMeta?.label}
+            onChange={(label) => {
+              setActiveCatalog(idOf(MENU_CATALOGS, label));
+              setActiveCourse("");
+              setSearchQuery("");
+            }}
           />
-        )}
-
-        <Dropdown
-          className="joinMiddle"
-          options={categoryOptions}
-          value={activeCategory}
-          onChange={(val) => setActiveCategory(val)}
-        />
-
-        <TextInput
-          type="search"
-          className="joinBottom"
-          placeholder={`Search ${activeMeta?.label} menu...`}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
+          {isRegular && (
+            <Field
+              half
+              label="section"
+              options={labels(MENU_SECTIONS)}
+              prompt={null}
+              value={MENU_SECTIONS.find((section) => section.id === activeSection)?.label}
+              onChange={(label) => {
+                setActiveSection(idOf(MENU_SECTIONS, label));
+                setActiveCourse("");
+                setSearchQuery("");
+              }}
+            />
+          )}
+          <Field
+            half
+            label="course"
+            options={courses}
+            prompt="all"
+            optional
+            hideOptional
+            value={activeCourse}
+            onChange={(course) => {
+              setActiveCourse(course);
+              setSearchQuery("");
+            }}
+          />
+          <Field
+            half={isRegular}
+            label="search all menus"
+            type="search"
+            optional
+            hideOptional
+            value={searchQuery}
+            onChange={setSearchQuery}
+          />
+        </div>
       </Card>
 
-      {/* Animated Category Cards */}
-      <div key={animationKey}>
-        {groupedSections.map(([categoryName, items], sectionIdx) => {
-          const delayClass = `delay-${Math.min(sectionIdx + 4, 10)}`;
-          const isLastSectionWithoutPdf = !activePdf && sectionIdx === groupedSections.length - 1;
-
-          return (
-            <Card
-              key={categoryName}
-              className={`${isLastSectionWithoutPdf ? "joinBottom" : "joinMiddle"} metro-anim-list-item ${delayClass}`}
-              title={categoryName.toLowerCase()}
-            >
-              <Row className="g-2">
-                {items.map((item) => {
-                  const qtyInCart = cart
-                    .filter((line) => line.itemId === item.id)
-                    .reduce((sum, line) => sum + line.qty, 0);
-
-                  const priceText =
-                    item.price === 0
-                      ? (item.note || "included").toLowerCase()
-                      : `£${item.price.toFixed(2)}`;
-
-                  const metaParts = [
-                    priceText,
-                    item.origin?.toLowerCase(),
-                    item.badge?.toLowerCase(),
-                    ...(item.tags || []).map((t) => t.toLowerCase())
-                  ].filter(Boolean);
-
-                  return (
-                    <Col key={item.id} size={12} md={6}>
-                      <div className="d-flex flex-column h-100">
-                        <InfoBubble
-                          className="joinTop m-0 flex-grow-1 text-start"
-                          title={item.name}
-                        >
-                          <div className="fw-semibold" style={{ color: "var(--primary)" }}>
-                            {metaParts.join(" · ")}
-                          </div>
-                          {item.description && (
-                            <div className="mt-1 opacity-75">{item.description}</div>
-                          )}
-                        </InfoBubble>
-
-                        <MenuActionBtn
-                          icon={qtyInCart > 0 ? "check_circle" : "add_circle"}
-                          text={qtyInCart > 0 ? `in order (${qtyInCart}) · add` : "add to order"}
-                          className="joinBottom m-0"
-                          onClick={() => handleItemAction(item)}
-                        />
-                      </div>
-                    </Col>
-                  );
-                })}
-              </Row>
-            </Card>
-          );
-        })}
-
-        {/* Bottom Card for Printable PDF */}
-        {activePdf && (
+      {/* The key replays the entrance when the menu changes, but not while typing */}
+      <div key={query ? "search" : `${activeCatalog}-${activeSection}-${activeCourse}`}>
+        {groups.map(([title, entries], index) => (
           <Card
-            className={`joinBottom metro-anim-list-item delay-${Math.min(groupedSections.length + 4, 10)}`}
-            title="printable pdf"
+            key={title}
+            className={`joinMiddle metro-anim-list-item delay-${Math.min(index + 4, 7)}`}
+            title={title}
+          >
+            <ul className="hios-dishes is-menu">{entries.map(renderDish)}</ul>
+          </Card>
+        ))}
+
+        {groups.length === 0 && (
+          <Card className="joinMiddle">
+            <InfoBubble className="full m-0" icon="search_off" title="nothing found">
+              there's no “{searchQuery.trim()}” on any of our menus. try another word.
+            </InfoBubble>
+          </Card>
+        )}
+
+        {activePdf && !query && (
+          <Card
+            className={`joinBottom metro-anim-list-item delay-${Math.min(groups.length + 4, 7)}`}
+            title="printable menu"
           >
             <MenuActionBtn
               icon="picture_as_pdf"
@@ -285,163 +276,95 @@ export default function MenuBrowser({ cart, onAddItem, initialCatalog }) {
         )}
       </div>
 
-      {/* Customisation Modal */}
-      {typeof document !== "undefined" &&
-        createPortal(
-          <Modal
-            isOpen={!!configuringItem}
-            onClose={() => setConfiguringItem(null)}
-            appName="hi cafe"
-            title={configuringItem?.name || "Customise Item"}
-          >
-            {configuringItem && (
-              <div className="text-start mt-2">
-                {configuringItem.description && (
-                  <p className="opacity-75 mb-3">{configuringItem.description}</p>
-                )}
+      {createPortal(
+        <Modal
+          isOpen={!!custom}
+          onClose={() => setCustom(null)}
+          appName="hi cafe"
+          title={custom?.item.name || "Customise"}
+        >
+          {custom && (
+            <div className="text-start mt-2">
+              {custom.item.description && <p className="mb-3">{custom.item.description}</p>}
 
-                {configuringItem.variants && (
-                  <InfoBubble className="full m-0 mb-2 text-start" title="choose option">
-                    <div className="d-flex flex-column gap-2 mt-2">
-                      {configuringItem.variants.map((v) => {
-                        const active = selectedVariant?.id === v.id;
-                        return (
-                          <label
-                            key={v.id}
-                            className="d-flex align-items-center justify-content-between gap-2 m-0"
-                            style={{ cursor: "pointer" }}
-                          >
-                            <span className="d-flex align-items-center gap-2">
-                              <input
-                                type="radio"
-                                name="item-variant"
-                                checked={active}
-                                onChange={() => {
-                                  setSelectedVariant(v);
-                                  setSelectedChoices([]);
-                                }}
-                                style={{ width: "18px", height: "18px", accentColor: "var(--primary)", flexShrink: 0 }}
-                              />
-                              <span>{v.label.toLowerCase()}</span>
-                            </span>
-                            <span className="fw-semibold" style={{ color: "var(--primary)" }}>
-                              £{v.price.toFixed(2)}
-                            </span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </InfoBubble>
-                )}
+              {custom.item.variants && (
+                <Fields title="choose one">
+                  {custom.item.variants.map((variant) => (
+                    <CheckRow
+                      key={variant.id}
+                      type="radio"
+                      name="item-variant"
+                      label={variant.label}
+                      extra={pounds(variant.price)}
+                      checked={custom.variant?.id === variant.id}
+                      onChange={() => change({ variant, choices: [] })}
+                    />
+                  ))}
+                </Fields>
+              )}
 
-                {configuringItem.choices && (
-                  <InfoBubble
-                    className="full m-0 mb-2 text-start"
-                    title={
-                      (selectedVariant?.limit || configuringItem.multiSelectLimit || 1) > 1
-                        ? `choose up to ${selectedVariant?.limit || configuringItem.multiSelectLimit}`
-                        : "choose flavour / style"
-                    }
-                  >
-                    <div className="d-flex flex-column gap-2 mt-2">
-                      {configuringItem.choices.map((choice) => {
-                        const limit =
-                          selectedVariant?.limit || configuringItem.multiSelectLimit || 1;
-                        const active = selectedChoices.includes(choice);
-                        return (
-                          <label
-                            key={choice}
-                            className="d-flex align-items-center gap-2 m-0"
-                            style={{ cursor: "pointer" }}
-                          >
-                            <input
-                              type={limit > 1 ? "checkbox" : "radio"}
-                              name="item-choice"
-                              checked={active}
-                              onChange={() => toggleChoice(choice, limit)}
-                              style={{ width: "18px", height: "18px", accentColor: "var(--primary)", flexShrink: 0 }}
-                            />
-                            <span style={{ lineHeight: 1.35 }}>{choice.toLowerCase()}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </InfoBubble>
-                )}
+              {custom.item.choices && (
+                <Fields title={limit > 1 ? `choose up to ${limit}` : "how would you like it?"}>
+                  {custom.item.choices.map((choice) => (
+                    <CheckRow
+                      key={choice}
+                      type={limit > 1 ? "checkbox" : "radio"}
+                      name="item-choice"
+                      label={choice}
+                      checked={custom.choices.includes(choice)}
+                      onChange={() => toggleChoice(choice)}
+                    />
+                  ))}
+                </Fields>
+              )}
 
-                {configuringItem.addons && (
-                  <InfoBubble className="full m-0 mb-3 text-start" title="extras">
-                    <div className="d-flex flex-column gap-2 mt-2">
-                      {configuringItem.addons.map((addon) => {
-                        const active = selectedAddons.some((a) => a.id === addon.id);
-                        return (
-                          <label
-                            key={addon.id}
-                            className="d-flex align-items-start justify-content-between gap-2 m-0"
-                            style={{ cursor: "pointer" }}
-                          >
-                            <span className="d-flex align-items-start gap-2">
-                              <input
-                                type="checkbox"
-                                checked={active}
-                                onChange={() => toggleAddon(addon)}
-                                style={{
-                                  width: "18px",
-                                  height: "18px",
-                                  marginTop: "2px",
-                                  accentColor: "var(--primary)",
-                                  flexShrink: 0
-                                }}
-                              />
-                              <span style={{ lineHeight: 1.35 }}>{addon.name.toLowerCase()}</span>
-                            </span>
-                            <span
-                              className="fw-semibold"
-                              style={{ color: "var(--primary)", whiteSpace: "nowrap" }}
-                            >
-                              +£{addon.price.toFixed(2)}
-                            </span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </InfoBubble>
-                )}
+              {custom.item.addons && (
+                <Fields title="extras">
+                  {custom.item.addons.map((addon) => (
+                    <CheckRow
+                      key={addon.id}
+                      label={addon.name.replace(/^\+\s*/, "")}
+                      extra={`+${pounds(addon.price)}`}
+                      checked={custom.addons.includes(addon)}
+                      onChange={() => toggleAddon(addon)}
+                    />
+                  ))}
+                </Fields>
+              )}
 
-                <div className="d-flex gap-1 mt-3">
-                  <RippleButton
-                    type="button"
-                    className="metro-list-btn flex-grow-1 m-0 joinLeft justify-content-center"
-                    style={{
-                      backgroundColor: "var(--secondaryContainer)",
-                      color: "var(--onSecondaryContainer)"
-                    }}
-                    onClick={() => setConfiguringItem(null)}
-                  >
-                    <span className="button-text">cancel</span>
-                  </RippleButton>
-                  <RippleButton
-                    type="button"
-                    className="metro-list-btn flex-grow-1 m-0 joinRight justify-content-center"
-                    onClick={() => {
-                      onAddItem(
-                        configuringItem,
-                        activeCatalog,
-                        selectedVariant,
-                        selectedChoices,
-                        selectedAddons
-                      );
-                      setConfiguringItem(null);
-                    }}
-                  >
-                    <span className="button-text">add (£{modalLivePrice})</span>
-                  </RippleButton>
-                </div>
+              <div className="d-flex gap-1">
+                <RippleButton
+                  type="button"
+                  className="metro-list-btn flex-grow-1 m-0 joinLeft justify-content-center"
+                  onClick={() => setCustom(null)}
+                >
+                  <span className="button-text">cancel</span>
+                </RippleButton>
+                <RippleButton
+                  type="button"
+                  className="metro-list-btn flex-grow-1 m-0 joinRight justify-content-center hios-submit"
+                  disabled={needsChoice}
+                  onClick={() => {
+                    onAddItem(
+                      custom.item,
+                      custom.menu.id,
+                      custom.variant,
+                      custom.choices,
+                      custom.addons
+                    );
+                    setCustom(null);
+                  }}
+                >
+                  <span className="button-text">
+                    {needsChoice ? "choose first" : `add ${pounds(customPrice)}`}
+                  </span>
+                </RippleButton>
               </div>
-            )}
-          </Modal>,
-          document.body
-        )}
+            </div>
+          )}
+        </Modal>,
+        document.body
+      )}
     </>
   );
 }

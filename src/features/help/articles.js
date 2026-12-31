@@ -35,8 +35,8 @@ export const TOPICS = [
         keywords: "menu basket kitchen allergy allergies allergens drink nothing reorder again",
         steps: [
           "Go to **Eat**, choose **The Highland Cafe**, then **Browse**.",
-          "Choose a menu and tap **Add to order** on anything you fancy. Some dishes ask you to pick a size or extras.",
-          "Tap **Review & send order** to open your basket.",
+          "Choose a menu, or search all of them, and tap **+** on anything you fancy. Some dishes ask you to pick a size or extras.",
+          "Tap **Review order** to open your basket.",
           "Choose your branch, then add a name and your table number.",
           "Tell us whether anyone has allergies, and what they are. Then send your order.",
         ],
@@ -177,7 +177,7 @@ export const TOPICS = [
         keywords: "hirewards redeem discount money off use",
         steps: [
           "Fill your basket. It needs to come to at least £5.",
-          "In the basket, find your HiRewards balance under your items and tick **Use**.",
+          "In the basket, tick **Use 100 points for £5 off** under your items.",
           "Check the new total, then send your order.",
         ],
         notes: ["You still earn points on what's left to pay."],

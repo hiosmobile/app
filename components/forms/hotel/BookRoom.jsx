@@ -1,171 +1,167 @@
-import React, { useState, useRef } from "react";
-import { TextInput, Dropdown, MenuActionBtn, InfoBubble, Card } from "../../../components/HiMaterial";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+// components/forms/hotel/BookRoom.jsx
+import React from "react";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { Field, Fields, FormDone, FormError, SubmitBtn } from "../FormKit";
+import { BRANCHES } from "../../../src/data/branches";
+import { ROOM_TYPES } from "../../../src/data/stays";
 import { db } from "../../../src/firebase";
 import { useAuth } from "../../../src/AuthContext";
 import { useDraft } from "../../../src/hooks/useDraft";
+import { useSendForm } from "../../../src/hooks/useSendForm";
+import { dayAfter, longDate, nightsBetween, todayIso } from "../../../src/utils/dates";
 
-export default function BookRoom() {
+export default function BookRoom({ onSent }) {
   const { currentUser } = useAuth();
-  const [status, setStatus] = useDraft("bookRoom.status", "idle");
-  const [errorMessage, setErrorMessage] = useState("");
-  const isSubmitting = useRef(false);
+  const { done, startAgain, sending, error, setError, send } = useSendForm("bookRoom");
 
-  const [currentPage, setCurrentPage] = useDraft("bookRoom.currentPage", 1);
+  const [firstName = "", ...lastNames] = (currentUser?.displayName || "").split(" ");
+  const emptyForm = {
+    location: "",
+    checkIn: "",
+    checkOut: "",
+    adults: "",
+    children: "0",
+    roomType: "",
+    accessible: "",
+    firstName,
+    lastName: lastNames.join(" "),
+    email: currentUser?.email || "",
+    phone: "",
+    requests: "",
+  };
+  const [form, setForm] = useDraft("bookRoom.formData", emptyForm);
 
-  const defaultFirstName = currentUser?.displayName?.split(" ")[0] || "";
-  const defaultLastName = currentUser?.displayName?.split(" ").slice(1).join(" ") || "";
-
-  const [formData, setFormData] = useDraft("bookRoom.formData", {
-    location: "", checkIn: "", checkOut: "", adults: "", children: "",
-    roomType: "", accessible: "", firstName: defaultFirstName,
-    lastName: defaultLastName, email: currentUser?.email || "", phone: "",
-    anythingElse: "", tellUs: ""
-  });
-
-  const today = new Date().toISOString().split("T")[0];
-
-  // Injected Placeholder Options
-  const locationOptions = [{ label: "Select weB&B Location *", value: "" }, ...[
-    "Aberdeen", "Manchester", "Edinburgh", "Glasgow", "Southampton",
-    "Northampton", "Lancaster", "Inverness", "Mojácar", "Pyongyang",
-    "Las Vegas", "Los Angeles", "Phoenix", "New York"
-  ].map(loc => ({ label: loc, value: loc }))];
-
-  const roomOptions = [{ label: "Select Room Type *", value: "" }, ...["Single En-suite", "Double En-suite", "Twin En-suite", "Family En-suite"].map(type => ({ label: type, value: type }))];
-  const accessibleOptions = [{ label: "Require Accessible Room? *", value: "" }, { label: "No", value: "No" }, { label: "Yes", value: "Yes" }];
-  const requestsOptions = [{ label: "Any special requests? *", value: "" }, { label: "No", value: "No" }, { label: "Yes", value: "Yes" }];
-
-  const handleChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-    setErrorMessage("");
+  const set = (field) => (value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setError("");
   };
 
-  const handleBack = () => {
-    if (currentPage > 1) {
-      setErrorMessage(""); setCurrentPage(prev => prev - 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
+  const nights =
+    form.checkIn && form.checkOut ? nightsBetween(form.checkIn, form.checkOut) : 0;
 
-  const handleNextOrSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-
-    if (currentPage === 1) {
-      if (!formData.location || !formData.checkIn || !formData.checkOut || !formData.adults || !formData.children) {
-        setErrorMessage("Please fill in all required fields."); return;
-      }
-      if (formData.checkOut <= formData.checkIn) {
-        setErrorMessage("Check-out date must be after check-in date."); return;
-      }
-      setErrorMessage(""); setCurrentPage(2);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-
-    } else if (currentPage === 2) {
-      if (!formData.roomType || !formData.accessible) {
-        setErrorMessage("Please complete your room selection."); return;
-      }
-      setErrorMessage(""); setCurrentPage(3);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-
-    } else if (currentPage === 3) {
-      if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.anythingElse) {
-        setErrorMessage("Please fill in all required contact details."); return;
-      }
-      if (formData.anythingElse === "Yes" && !formData.tellUs.trim()) {
-        setErrorMessage("Please specify your special request."); return;
-      }
-
-      if (isSubmitting.current) return;
-      isSubmitting.current = true; setStatus("submitting"); setErrorMessage("");
-
-      const start = new Date(formData.checkIn);
-      const end = new Date(formData.checkOut);
-      const calculatedNights = Math.round((end - start) / (1000 * 60 * 60 * 24));
-
-      try {
-        await addDoc(collection(db, "hotel_bookings"), {
-          location: formData.location, customerName: `${formData.firstName} ${formData.lastName}`,
-          firstName: formData.firstName, lastName: formData.lastName, email: formData.email,
-          phone: formData.phone, startDate: formData.checkIn, endDate: formData.checkOut,
-          nights: calculatedNights, adults: Number(formData.adults), children: Number(formData.children),
-          roomType: formData.roomType, accessibleRoom: formData.accessible,
-          additionalNotes: formData.anythingElse === "Yes" ? formData.tellUs : "",
-          createdAt: serverTimestamp(), status: "pending"
-        });
-
-        setStatus("success"); window.scrollTo({ top: 0, behavior: "smooth" });
-        setFormData({
-          location: "", checkIn: "", checkOut: "", adults: "", children: "", roomType: "", accessible: "",
-          firstName: defaultFirstName, lastName: defaultLastName, email: currentUser?.email || "", phone: "", anythingElse: "", tellUs: ""
-        });
-        setCurrentPage(1);
-      } catch {
-        setStatus("error"); setErrorMessage("Network error. Please try again.");
-      } finally {
-        isSubmitting.current = false;
-      }
+    if (nights < 1) {
+      setError("Your check-out needs to be after your check-in.");
+      return;
     }
+
+    send(async () => {
+      await addDoc(collection(db, "hotel_bookings"), {
+        location: form.location,
+        customerName: `${form.firstName} ${form.lastName}`,
+        firstName: form.firstName,
+        lastName: form.lastName,
+        email: form.email,
+        phone: form.phone,
+        startDate: form.checkIn,
+        endDate: form.checkOut,
+        nights,
+        adults: Number(form.adults),
+        children: Number(form.children),
+        roomType: form.roomType,
+        accessibleRoom: form.accessible,
+        additionalNotes: form.requests,
+        createdAt: serverTimestamp(),
+        status: "pending",
+      });
+
+      const { location, checkIn } = form;
+      setForm(emptyForm);
+      onSent?.();
+      return { location, checkIn, nights };
+    });
   };
 
-  if (status === "success") {
+  if (done) {
     return (
-      <InfoBubble className="full text-center m-0 p-4">
-        <span className="material-symbols-sharp imageIcon mb-2" style={{ color: "var(--primary)" }}>check_circle</span>
-        <h3 className="card-title text-center mb-2">booking received!</h3>
-        <p className="subtitle mb-3">We look forward to hosting your stay at weB&B {formData.location}.</p>
-        <MenuActionBtn icon="add_circle" text="New Booking" className="full m-0 mt-3" onClick={() => setStatus("idle")} />
-      </InfoBubble>
+      <FormDone icon="bed" title="booking received!" againText="New booking" onAgain={startAgain}>
+        {done.nights} {done.nights === 1 ? "night" : "nights"} at weB&B {done.location}, from{" "}
+        {longDate(done.checkIn)}. We look forward to having you.
+      </FormDone>
     );
   }
 
   return (
-    <form onSubmit={handleNextOrSubmit} className="settings-group m-0 p-0 text-start">
-      <span className="opacity-75 fw-bold ms-1" style={{ fontSize: "var(--text-note)", textTransform: "uppercase" }}>Step {currentPage} of 3</span>
-      <h4 className="blue-h3 mb-3 ms-1" style={{ fontSize: "var(--text-control)" }}>
-        {currentPage === 1 ? "Your Stay" : (currentPage === 2 ? "Room Selection" : "Guest Details")}
-      </h4>
-
-      {/* --- PAGE 1 --- */}
-      <div style={{ display: currentPage === 1 ? "block" : "none" }} className="metro-anim-list-item delay-1 mb-4">
-        <Dropdown className="joinTop" options={locationOptions} value={formData.location} onChange={(val) => handleChange("location", val)} />
-        <TextInput className="joinMiddle" type="text" placeholder="Check-in Date *" onFocus={(e) => e.target.type = "date"} onBlur={(e) => { if (!e.target.value) e.target.type = "text"; }} required={currentPage === 1} min={today} value={formData.checkIn} onChange={(e) => handleChange("checkIn", e.target.value)} />
-        <TextInput className="joinMiddle" type="text" placeholder="Check-out Date *" onFocus={(e) => e.target.type = "date"} onBlur={(e) => { if (!e.target.value) e.target.type = "text"; }} required={currentPage === 1} min={formData.checkIn || today} value={formData.checkOut} onChange={(e) => handleChange("checkOut", e.target.value)} />
-        <TextInput className="joinMiddle" type="number" placeholder="Adults *" min="1" max="4" required={currentPage === 1} value={formData.adults} onChange={(e) => handleChange("adults", e.target.value)} />
-        <TextInput className="joinBottom" type="number" placeholder="Children *" min="0" max="4" required={currentPage === 1} value={formData.children} onChange={(e) => handleChange("children", e.target.value)} />
-      </div>
-
-      {/* --- PAGE 2 --- */}
-      <div style={{ display: currentPage === 2 ? "block" : "none" }} className="metro-anim-list-item delay-1 mb-4">
-        <Dropdown className="joinTop" options={roomOptions} value={formData.roomType} onChange={(val) => handleChange("roomType", val)} />
-        <Dropdown className="joinBottom" options={accessibleOptions} value={formData.accessible} onChange={(val) => handleChange("accessible", val)} />
-      </div>
-
-      {/* --- PAGE 3 --- */}
-      <div style={{ display: currentPage === 3 ? "block" : "none" }} className="metro-anim-list-item delay-1 mb-4">
-        <TextInput className="joinTop" type="text" placeholder="First Name *" required={currentPage === 3} value={formData.firstName} onChange={(e) => handleChange("firstName", e.target.value)} />
-        <TextInput className="joinMiddle" type="text" placeholder="Last Name *" required={currentPage === 3} value={formData.lastName} onChange={(e) => handleChange("lastName", e.target.value)} />
-        <TextInput className="joinMiddle" type="email" placeholder="Email Address *" required={currentPage === 3} value={formData.email} onChange={(e) => handleChange("email", e.target.value)} />
-        <TextInput className="joinMiddle" type="tel" placeholder="Contact Number *" required={currentPage === 3} value={formData.phone} onChange={(e) => handleChange("phone", e.target.value)} />
-
-        {/* Dynamic Joining based on Special Requests */}
-        <Dropdown className={formData.anythingElse === "Yes" ? "joinMiddle" : "joinBottom"} options={requestsOptions} value={formData.anythingElse} onChange={(val) => handleChange("anythingElse", val)} />
-        {formData.anythingElse === "Yes" && (
-          <TextInput className="joinBottom" type="text" placeholder="Specify requests..." required={currentPage === 3} value={formData.tellUs} onChange={(e) => handleChange("tellUs", e.target.value)} />
-        )}
-      </div>
-
-      {errorMessage && <div className="infoBubble red mt-2 mb-3">{errorMessage}</div>}
-
-      <div className="d-flex flex-column mt-2">
-        <MenuActionBtn
-          type="submit" className={currentPage > 1 ? "joinTop m-0" : "full m-0"} icon={currentPage === 3 ? "bed" : "arrow_forward"}
-          text={currentPage === 3 ? (status === "submitting" ? "Sending..." : "Confirm Booking") : "Next"} disabled={status === "submitting"}
+    <form onSubmit={handleSubmit}>
+      <Fields title={nights > 0 ? `your stay: ${nights} ${nights === 1 ? "night" : "nights"}` : "your stay"}>
+        <Field label="weB&B" options={BRANCHES} value={form.location} onChange={set("location")} />
+        <Field
+          half
+          label="check-in"
+          type="date"
+          min={todayIso()}
+          value={form.checkIn}
+          onChange={set("checkIn")}
         />
-        {currentPage > 1 && (
-          <MenuActionBtn type="button" className="joinBottom m-0" icon="arrow_back" text="Back" onClick={handleBack} />
-        )}
-      </div>
+        <Field
+          half
+          label="check-out"
+          type="date"
+          min={dayAfter(form.checkIn || todayIso())}
+          value={form.checkOut}
+          onChange={set("checkOut")}
+        />
+        <Field
+          half
+          label="adults"
+          type="number"
+          inputMode="numeric"
+          min="1"
+          max="4"
+          value={form.adults}
+          onChange={set("adults")}
+        />
+        <Field
+          half
+          label="children"
+          type="number"
+          inputMode="numeric"
+          min="0"
+          max="4"
+          value={form.children}
+          onChange={set("children")}
+        />
+      </Fields>
+
+      <Fields title="your room">
+        <Field label="room type" options={ROOM_TYPES} value={form.roomType} onChange={set("roomType")} />
+        <Field
+          label="accessible room?"
+          options={["No", "Yes"]}
+          value={form.accessible}
+          onChange={set("accessible")}
+        />
+      </Fields>
+
+      <Fields title="your details">
+        <Field
+          half
+          label="first name"
+          autoComplete="given-name"
+          value={form.firstName}
+          onChange={set("firstName")}
+        />
+        <Field
+          half
+          label="last name"
+          autoComplete="family-name"
+          value={form.lastName}
+          onChange={set("lastName")}
+        />
+        <Field
+          label="email"
+          type="email"
+          autoComplete="email"
+          value={form.email}
+          onChange={set("email")}
+        />
+        <Field label="phone" type="tel" autoComplete="tel" value={form.phone} onChange={set("phone")} />
+        <Field label="special requests" optional value={form.requests} onChange={set("requests")} />
+      </Fields>
+
+      <FormError>{error}</FormError>
+      <SubmitBtn icon="bed" sending={sending} text="Confirm booking" />
     </form>
   );
 }

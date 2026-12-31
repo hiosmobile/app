@@ -1,6 +1,7 @@
 // src/features/liveTiles/MetroLiveTiles.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import { TileFace, TileCube } from "../../../components/HiMaterial";
+import { REDEEM_POINTS, REDEEM_POUNDS } from "../ordering/cart";
 import { useOffers } from "../../hooks/useOffers";
 import { useUsualOrder } from "../../hooks/useUsualOrder";
 import {
@@ -193,7 +194,8 @@ export default function MetroLiveTile({
     userProfile?.rewardPoints ??
     userProfile?.hiRewardsPoints ??
     0;
-  const cafeValue = (points * 0.05).toFixed(2);
+  // Checkout takes £5 off for every 100 points, never part of it
+  const pointsWorth = `£${Math.floor(points / REDEEM_POINTS) * REDEEM_POUNDS}`;
 
   const cube = {
     turned: isAltFace && !editMode,
@@ -373,15 +375,15 @@ export default function MetroLiveTile({
           <TileFace
             metric={points}
             unit="pts"
-            sub={`≈ £${cafeValue} cafe value`}
+            sub={`${pointsWorth} off at hicafe™`}
             title="HiRewards"
-            count={`£${cafeValue}`}
+            count={pointsWorth}
           />
         }
         back={
           <TileFace
-            metric={`£${cafeValue}`}
-            sub="available in hicafe™"
+            metric={pointsWorth}
+            sub={`off, £${REDEEM_POUNDS} an order`}
             title="HiCafe™"
             count={`${points} pts`}
           />

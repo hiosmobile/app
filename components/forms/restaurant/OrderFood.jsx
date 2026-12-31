@@ -1,27 +1,32 @@
-// src/components/forms/restaurant/OrderFood.jsx
-import React, { useEffect, useState, useRef } from "react";
+// components/forms/restaurant/OrderFood.jsx
+import React, { useEffect, useState } from "react";
 import {
-  TextInput,
-  Dropdown,
-  MenuActionBtn,
-  InfoBubble
-} from "../../../components/HiMaterial";
-import {
-  collection,
   addDoc,
-  serverTimestamp,
-  updateDoc,
-  increment,
+  collection,
   doc,
-  getDoc
+  getDoc,
+  increment,
+  serverTimestamp,
+  updateDoc
 } from "firebase/firestore";
+import { InfoBubble, MenuActionBtn } from "../../HiMaterial";
+import { CheckRow, Field, Fields, FormDone, FormError, SubmitBtn } from "../FormKit";
+import Stepper from "../../../src/features/ordering/Stepper";
+import {
+  REDEEM_POINTS,
+  REDEEM_POUNDS,
+  basketTotals,
+  lineExtras,
+  lineText,
+  pounds
+} from "../../../src/features/ordering/cart";
+import { BRANCHES } from "../../../src/data/branches";
 import { db } from "../../../src/firebase";
 import { useAuth } from "../../../src/AuthContext";
 import { useDraft } from "../../../src/hooks/useDraft";
+import { useSendForm } from "../../../src/hooks/useSendForm";
 
 const BRANCH_STORAGE_KEY = "hicafe_last_branch";
-const REDEEM_COST_PTS = 100;
-const REDEEM_VALUE_GBP = 5.0;
 
 export default function OrderFood({
   cart,
@@ -31,344 +36,162 @@ export default function OrderFood({
   onOrderSubmitted
 }) {
   const { currentUser } = useAuth();
-  const [status, setStatus] = useDraft("orderFood.status", "idle");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [earnedPoints, setEarnedPoints] = useDraft("orderFood.earnedPoints", 0);
-  const [submittedTable, setSubmittedTable] = useDraft("orderFood.submittedTable", "");
-  const [availablePoints, setAvailablePoints] = useState(0);
-  const [redeemPoints, setRedeemPoints] = useDraft("orderFood.redeemPoints", false);
-  const isSubmitting = useRef(false);
+  const uid = currentUser?.uid;
+  const { done, startAgain, sending, error, setError, send } = useSendForm("orderFood");
+  const [points, setPoints] = useState(0);
+  const [usePoints, setUsePoints] = useDraft("orderFood.redeemPoints", false);
 
-  const [formData, setFormData] = useDraft("orderFood.formData", () => ({
+  const emptyForm = () => ({
     branch: localStorage.getItem(BRANCH_STORAGE_KEY) || "",
     orderName: currentUser?.displayName || "",
     tableNumber: "",
     hasAllergens: "",
     allergenDetails: "",
     notes: ""
-  }));
+  });
+  const [form, setForm] = useDraft("orderFood.formData", emptyForm);
 
   useEffect(() => {
+    if (!uid) return;
     let cancelled = false;
-    const loadPoints = async () => {
-      if (!currentUser?.uid) return;
-      try {
-        const snap = await getDoc(doc(db, "users", currentUser.uid));
-        if (!cancelled && snap.exists()) {
-          setAvailablePoints(Number(snap.data().rewardPoints || 0));
-        }
-      } catch {
-        // ignore if user doc doesn't exist yet
-      }
-    };
-    loadPoints();
+    getDoc(doc(db, "users", uid))
+      .then((snap) => {
+        if (!cancelled) setPoints(Number(snap.data()?.rewardPoints || 0));
+      })
+      .catch(() => {}); // the order can still be sent without them
     return () => {
       cancelled = true;
     };
-  }, [currentUser]);
+  }, [uid, done]);
 
-  const locationOptions = [
-    { label: "Select Branch *", value: "" },
-    ...[
-      "Aberdeen", "Manchester", "Edinburgh", "Glasgow", "Southampton", "Northampton",
-      "Lancaster", "Inverness", "Mojácar", "Pyongyang", "Las Vegas", "Los Angeles", "Phoenix", "New York"
-    ].map((loc) => ({ label: loc, value: loc }))
-  ];
-
-  const allergenOptions = [
-    { label: "Any allergies? *", value: "" },
-    { label: "No", value: "No" },
-    { label: "Yes", value: "Yes" }
-  ];
-
-  const handleChange = (field, value) => {
-    if (field === "branch") {
-      try {
-        localStorage.setItem(BRANCH_STORAGE_KEY, value);
-      } catch {
-        // ignore
-      }
-    }
-    setFormData((prev) => ({ ...prev, [field]: value }));
-    setErrorMessage("");
+  const set = (field) => (value) => {
+    if (field === "branch") localStorage.setItem(BRANCH_STORAGE_KEY, value);
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setError("");
   };
 
-  const subtotal = cart.reduce((sum, line) => sum + line.unitPrice * line.qty, 0);
-  const canRedeem = availablePoints >= REDEEM_COST_PTS && subtotal >= REDEEM_VALUE_GBP;
-  const activeDiscount = canRedeem && redeemPoints ? REDEEM_VALUE_GBP : 0;
-  const finalTotal = Math.max(0, Number((subtotal - activeDiscount).toFixed(2)));
-  const projectedPoints = cart.length > 0 ? Math.max(10, Math.round(finalTotal * 2)) : 0;
+  const { subtotal, canRedeem, discount, total, earns } = basketTotals(cart, points, usePoints);
+  const food = cart.filter((line) => !line.isDrink);
+  const drinks = cart.filter((line) => line.isDrink);
 
-  const hasFood = cart.some((line) => !line.isDrink);
-  const hasDrink = cart.some((line) => line.isDrink);
-  const missingDrinkWarning = hasFood && !hasDrink;
-
-  const formatLineText = (line) => {
-    const extras = [
-      line.variantLabel,
-      ...(line.choices || []),
-      ...(line.addons || []).map((a) => a.name)
-    ].filter(Boolean);
-    return `${line.qty}x ${line.name}${extras.length ? ` (${extras.join(", ")})` : ""}`;
-  };
-
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    if (isSubmitting.current) return;
-
     if (cart.length === 0) {
-      setErrorMessage("Please add at least one item from the menu.");
-      return;
-    }
-    if (!formData.branch || !formData.orderName.trim() || !formData.tableNumber) {
-      setErrorMessage("Please select a branch, name, and table number.");
-      return;
-    }
-    if (!formData.hasAllergens) {
-      setErrorMessage("Please select an allergy option.");
-      return;
-    }
-    if (formData.hasAllergens === "Yes" && !formData.allergenDetails.trim()) {
-      setErrorMessage("Please specify your allergies.");
+      setError("Your basket is empty. Add something from the menu first.");
       return;
     }
 
-    isSubmitting.current = true;
-    setStatus("submitting");
-    setErrorMessage("");
-
-    const foodSummary = cart.filter((l) => !l.isDrink).map(formatLineText).join(", ") || "None";
-    const drinkSummary = cart.filter((l) => l.isDrink).map(formatLineText).join(", ") || "None";
-    const menusUsed = Array.from(new Set(cart.map((l) => l.menu))).join(", ");
-
-    try {
+    send(async () => {
       await addDoc(collection(db, "restaurant_orders"), {
         email: currentUser?.email || "Unknown Guest",
-        restaurant: formData.branch,
-        customerName: formData.orderName,
-        tableNumber: formData.tableNumber,
-        menu: menusUsed,
-        foodItems: foodSummary,
-        drinkItems: drinkSummary,
+        restaurant: form.branch,
+        customerName: form.orderName,
+        tableNumber: form.tableNumber,
+        menu: [...new Set(cart.map((line) => line.menu))].join(", "),
+        foodItems: food.map(lineText).join(", ") || "None",
+        drinkItems: drinks.map(lineText).join(", ") || "None",
         items: cart,
-        subtotal: Number(subtotal.toFixed(2)),
-        discountApplied: activeDiscount,
-        totalPrice: finalTotal,
-        allergens: formData.hasAllergens === "Yes" ? formData.allergenDetails : "None",
-        additionalNotes: formData.notes,
+        subtotal,
+        discountApplied: discount,
+        totalPrice: total,
+        allergens: form.hasAllergens === "Yes" ? form.allergenDetails : "None",
+        additionalNotes: form.notes,
         createdAt: serverTimestamp(),
         status: "pending"
       });
 
-      if (currentUser?.uid) {
-        const netPointsDelta = projectedPoints - (activeDiscount > 0 ? REDEEM_COST_PTS : 0);
-        const userRef = doc(db, "users", currentUser.uid);
-        await updateDoc(userRef, {
-          rewardPoints: increment(netPointsDelta)
-        });
-        setEarnedPoints(projectedPoints);
-        setAvailablePoints((prev) => Math.max(0, prev + netPointsDelta));
+      // The order is in by now. If only the points fail, saying "try again"
+      // would have people order twice.
+      let earned = 0;
+      if (uid) {
+        try {
+          await updateDoc(doc(db, "users", uid), {
+            rewardPoints: increment(earns - (discount > 0 ? REDEEM_POINTS : 0))
+          });
+          earned = earns;
+        } catch (err) {
+          console.error("Couldn't update points:", err);
+        }
       }
 
-      setSubmittedTable(formData.tableNumber);
-      setStatus("success");
-      setRedeemPoints(false);
+      const table = form.tableNumber;
+      setForm(emptyForm());
+      setUsePoints(false);
       onClearCart();
       onOrderSubmitted?.();
-      setFormData((prev) => ({
-        branch: prev.branch,
-        orderName: currentUser?.displayName || "",
-        tableNumber: "",
-        hasAllergens: "",
-        allergenDetails: "",
-        notes: ""
-      }));
-    } catch {
-      setStatus("error");
-      setErrorMessage("Network error. Please try again.");
-    } finally {
-      isSubmitting.current = false;
-    }
+      return { table, earned };
+    });
   };
 
-  if (status === "success") {
+  if (done) {
     return (
-      <InfoBubble className="full text-center m-0 p-4">
-        <span className="material-symbols-sharp imageIcon mb-2" style={{ color: "var(--primary)" }}>
-          room_service
-        </span>
-        <h3 className="card-title text-center mb-2">Order received!</h3>
-        <p className="subtitle mb-3">
-          Your food is being prepared. We will bring it to Table {submittedTable} shortly.
-        </p>
-
-        {earnedPoints > 0 && (
-          <div
-            className="badge rounded-0 mb-3 px-3 py-2"
-            style={{
-              backgroundColor: "var(--primaryContainer)",
-              color: "var(--onPrimaryContainer)",
-              fontSize: "var(--text-body)"
-            }}
-          >
-            <span
-              className="material-symbols-sharp"
-              style={{ fontSize: "var(--icon-small)", verticalAlign: "middle", marginRight: "6px" }}
-            >
-              stars
-            </span>
-            You earned {earnedPoints} HiRewards points!
-          </div>
-        )}
-
-        <MenuActionBtn
-          icon="add_circle"
-          text="New Order"
-          className="full m-0 mt-3"
-          onClick={() => {
-            setStatus("idle");
-            setEarnedPoints(0);
-          }}
-        />
-      </InfoBubble>
+      <FormDone
+        icon="room_service"
+        title="order received!"
+        points={done.earned}
+        againText="New order"
+        onAgain={startAgain}
+      >
+        We're making it now, and we'll bring it to table {done.table}.
+      </FormDone>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="settings-group m-0 p-0 text-start">
+    <form onSubmit={handleSubmit}>
       {cart.length === 0 ? (
-        <InfoBubble className="full m-0 mb-3" title="your basket is empty">
-          tap <strong>add to order</strong> on any item from the menu to start your order.
+        <InfoBubble className="full m-0 mb-4" title="your basket is empty">
+          go to <strong>browse</strong> and tap + on anything you fancy.
         </InfoBubble>
       ) : (
-        <div className="mb-3">
-          {cart.map((line, idx) => {
-            const extras = [
-              line.variantLabel,
-              ...(line.choices || []),
-              ...(line.addons || []).map((a) => a.name)
-            ].filter(Boolean);
-
-            const lineJoin = idx === 0 ? "joinTop" : "joinMiddle";
-
-            return (
-              <InfoBubble key={line.lineKey} className={`${lineJoin} m-0 text-start`}>
-                <div className="d-flex align-items-center justify-content-between gap-2">
-                  <div>
-                    <div className="fw-semibold" style={{ fontSize: "var(--text-body)" }}>
-                      {line.name.toLowerCase()}
-                    </div>
-                    <div className="small fw-semibold" style={{ color: "var(--primary)" }}>
-                      £{(line.unitPrice * line.qty).toFixed(2)}
-                      {extras.length > 0 ? ` · ${extras.join(" · ").toLowerCase()}` : ""}
-                    </div>
+        <>
+          <ul className="hios-dishes">
+            {cart.map((line) => {
+              const extras = lineExtras(line);
+              return (
+                <li key={line.lineKey} className="hios-dish">
+                  <div className="hios-dish-text">
+                    <strong>{line.name}</strong>
+                    <span className="hios-dish-price">{pounds(line.unitPrice * line.qty)}</span>
+                    {extras.length > 0 && ` · ${extras.join(" · ").toLowerCase()}`}
                   </div>
+                  <Stepper
+                    name={line.name}
+                    qty={line.qty}
+                    onChange={(delta) => onUpdateQty(line.lineKey, delta)}
+                  />
+                </li>
+              );
+            })}
+          </ul>
 
-                  <div
-                    className="d-inline-flex align-items-center gap-1 px-2 py-1"
-                    style={{
-                      backgroundColor: "var(--primaryContainer)",
-                      color: "var(--onPrimaryContainer)",
-                      flexShrink: 0
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onUpdateQty(line.lineKey, -1)}
-                      aria-label="Decrease quantity"
-                      style={{
-                        border: "none",
-                        background: "transparent",
-                        color: "inherit",
-                        fontWeight: 700,
-                        width: "26px",
-                        height: "26px",
-                        cursor: "pointer",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center"
-                      }}
-                    >
-                      −
-                    </button>
-                    <span className="fw-bold px-1" style={{ minWidth: "18px", textAlign: "center" }}>
-                      {line.qty}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onUpdateQty(line.lineKey, 1)}
-                      aria-label="Increase quantity"
-                      style={{
-                        border: "none",
-                        background: "transparent",
-                        color: "inherit",
-                        fontWeight: 700,
-                        width: "26px",
-                        height: "26px",
-                        cursor: "pointer",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center"
-                      }}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              </InfoBubble>
-            );
-          })}
-
-          {currentUser && (
-            <InfoBubble className="joinMiddle m-0 text-start">
-              <div className="d-flex align-items-center justify-content-between gap-2">
-                <div>
-                  <div className="fw-semibold" style={{ fontSize: "var(--text-body)" }}>
-                    hirewards ({availablePoints} pts available)
-                  </div>
-                  <div className="small opacity-75">
-                    {canRedeem
-                      ? `redeem ${REDEEM_COST_PTS} pts for £${REDEEM_VALUE_GBP.toFixed(2)} off`
-                      : `earn +${projectedPoints} pts on this order`}
-                  </div>
-                </div>
-
-                {canRedeem && (
-                  <label className="d-flex align-items-center gap-2 m-0" style={{ cursor: "pointer" }}>
-                    <input
-                      type="checkbox"
-                      checked={redeemPoints}
-                      onChange={(e) => setRedeemPoints(e.target.checked)}
-                      style={{ width: "20px", height: "20px", accentColor: "var(--primary)" }}
-                    />
-                    <span className="small fw-semibold">use</span>
-                  </label>
-                )}
-              </div>
-            </InfoBubble>
+          {canRedeem && (
+            <div className="mt-1">
+              <CheckRow
+                label={`use ${REDEEM_POINTS} points for £${REDEEM_POUNDS} off`}
+                note={`you have ${points}`}
+                checked={usePoints}
+                onChange={(e) => setUsePoints(e.target.checked)}
+              />
+            </div>
           )}
 
-          <InfoBubble className="joinBottom m-0 text-start">
-            <div className="d-flex align-items-center justify-content-between">
-              <span className="fw-semibold">
-                {activeDiscount > 0 ? `total (saved £${activeDiscount.toFixed(2)})` : "total"}
-              </span>
-              <span className="fw-bold" style={{ color: "var(--primary)", fontSize: "var(--text-title)" }}>
-                £{finalTotal.toFixed(2)}
-              </span>
-            </div>
-            {currentUser && canRedeem && (
-              <div className="small opacity-75 mt-1">
-                you will earn +{projectedPoints} hirewards points
-              </div>
-            )}
-          </InfoBubble>
-        </div>
+          <div className="hios-basket-total">
+            <span>
+              total
+              <small>
+                {discount > 0 && `${pounds(discount)} off · `}
+                {uid && `earns ${earns} points`}
+              </small>
+            </span>
+            <strong>{pounds(total)}</strong>
+          </div>
+        </>
       )}
 
-      {missingDrinkWarning && (
-        <div className="mb-3">
-          <InfoBubble className="joinTop m-0 text-start" title="no drink selected">
+      {food.length > 0 && drinks.length === 0 && (
+        <div className="mb-4">
+          <InfoBubble className="joinTop m-0" title="no drink selected">
             we charge extra for having no drink because we want you to pay us for a drink with your meal!
           </InfoBubble>
           <MenuActionBtn
@@ -381,69 +204,43 @@ export default function OrderFood({
         </div>
       )}
 
-      <div className="mb-3">
-        <Dropdown
-          className="joinTop"
-          options={locationOptions}
-          value={formData.branch}
-          onChange={(val) => handleChange("branch", val)}
-        />
-        <TextInput
-          className="joinMiddle"
-          type="text"
-          required
-          placeholder="Name for order *"
-          value={formData.orderName}
-          onChange={(e) => handleChange("orderName", e.target.value)}
-        />
-        <TextInput
-          className="joinMiddle"
+      <Fields title="where to bring it">
+        <Field label="branch" options={BRANCHES} value={form.branch} onChange={set("branch")} />
+        <Field half label="name" autoComplete="name" value={form.orderName} onChange={set("orderName")} />
+        <Field
+          half
+          label="table number"
           type="number"
-          required
+          inputMode="numeric"
           min="1"
-          placeholder="Table Number *"
-          value={formData.tableNumber}
-          onChange={(e) => handleChange("tableNumber", e.target.value)}
+          value={form.tableNumber}
+          onChange={set("tableNumber")}
         />
-        <Dropdown
-          className="joinMiddle"
-          options={allergenOptions}
-          value={formData.hasAllergens}
-          onChange={(val) => handleChange("hasAllergens", val)}
+      </Fields>
+
+      <Fields title="for the kitchen">
+        <Field
+          label="any allergies?"
+          options={["No", "Yes"]}
+          value={form.hasAllergens}
+          onChange={set("hasAllergens")}
         />
-        {formData.hasAllergens === "Yes" && (
-          <TextInput
-            className="joinMiddle red"
-            type="text"
-            required
-            placeholder="Specify Allergens *"
-            value={formData.allergenDetails}
-            onChange={(e) => handleChange("allergenDetails", e.target.value)}
+        {form.hasAllergens === "Yes" && (
+          <Field
+            label="what are they?"
+            className="red"
+            value={form.allergenDetails}
+            onChange={set("allergenDetails")}
           />
         )}
-        <TextInput
-          className="joinBottom"
-          type="text"
-          placeholder="Additional Notes (Optional)"
-          value={formData.notes}
-          onChange={(e) => handleChange("notes", e.target.value)}
-        />
-      </div>
+        <Field label="notes" optional value={form.notes} onChange={set("notes")} />
+      </Fields>
 
-      {errorMessage && <div className="infoBubble red mt-2 mb-3">{errorMessage}</div>}
-
-      <MenuActionBtn
-        type="submit"
-        className="full m-0"
+      <FormError>{error}</FormError>
+      <SubmitBtn
         icon="room_service"
-        text={
-          status === "submitting"
-            ? "Sending..."
-            : cart.length > 0
-            ? `Send Order (£${finalTotal.toFixed(2)})`
-            : "Send Order"
-        }
-        disabled={status === "submitting"}
+        sending={sending}
+        text={cart.length > 0 ? `Send order (${pounds(total)})` : "Send order"}
       />
     </form>
   );
