@@ -5,9 +5,7 @@ import {
   collection,
   doc,
   getDoc,
-  increment,
-  serverTimestamp,
-  updateDoc
+  serverTimestamp
 } from "firebase/firestore";
 import { InfoBubble, MenuActionBtn } from "../../HiMaterial";
 import { CheckRow, Field, Fields, FormDone, FormError, SubmitBtn } from "../FormKit";
@@ -25,6 +23,7 @@ import { db } from "../../../src/firebase";
 import { useAuth } from "../../../src/AuthContext";
 import { useDraft } from "../../../src/hooks/useDraft";
 import { useSendForm } from "../../../src/hooks/useSendForm";
+import { STARTING_POINTS, addPoints } from "../../../src/services/points";
 
 const BRANCH_STORAGE_KEY = "hicafe_last_branch";
 
@@ -56,7 +55,7 @@ export default function OrderFood({
     let cancelled = false;
     getDoc(doc(db, "users", uid))
       .then((snap) => {
-        if (!cancelled) setPoints(Number(snap.data()?.rewardPoints || 0));
+        if (!cancelled) setPoints(Number(snap.data()?.rewardPoints ?? STARTING_POINTS));
       })
       .catch(() => {}); // the order can still be sent without them
     return () => {
@@ -105,9 +104,7 @@ export default function OrderFood({
       let earned = 0;
       if (uid) {
         try {
-          await updateDoc(doc(db, "users", uid), {
-            rewardPoints: increment(earns - (discount > 0 ? REDEEM_POINTS : 0))
-          });
+          await addPoints(uid, earns - (discount > 0 ? REDEEM_POINTS : 0));
           earned = earns;
         } catch (err) {
           console.error("Couldn't update points:", err);

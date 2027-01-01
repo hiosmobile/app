@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useLocation } from "react-router-dom";
 import {
   Card,
   Pivot,
@@ -7,6 +6,7 @@ import {
   Col,
 } from "../../components/HiMaterial";
 
+import { useStartTab } from "../hooks/useStartTab";
 import BookRoom from "../../components/forms/hotel/BookRoom";
 
 import MyActivity from "../../components/forms/restaurant/MyActivity";
@@ -14,10 +14,8 @@ import HotelCheckin from "../../components/forms/hotel/HotelCheckin";
 import HotelCheckout from "../../components/forms/hotel/HotelCheckout";
 
 export default function HotelActivities() {
-  const location = useLocation();
-  const [activeMainTab, setActiveMainTab] = useState(
-    location.state?.initialTab || "book"
-  );
+  const startTab = useStartTab(["book", "checkin", "checkout"]);
+  const [activeMainTab, setActiveMainTab] = useState(startTab || "book");
 
   const [historyKey, setHistoryKey] = useState(0);
   const refreshHistory = () => setHistoryKey((key) => key + 1);

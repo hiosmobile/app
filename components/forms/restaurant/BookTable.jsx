@@ -1,12 +1,13 @@
 // components/forms/restaurant/BookTable.jsx
 import React from "react";
-import { addDoc, collection, doc, increment, serverTimestamp, updateDoc } from "firebase/firestore";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { Field, Fields, FormDone, FormError, SubmitBtn } from "../FormKit";
 import { BRANCHES } from "../../../src/data/branches";
 import { db } from "../../../src/firebase";
 import { useAuth } from "../../../src/AuthContext";
 import { useDraft } from "../../../src/hooks/useDraft";
 import { useSendForm } from "../../../src/hooks/useSendForm";
+import { addPoints } from "../../../src/services/points";
 import { isPast, longDate, todayIso } from "../../../src/utils/dates";
 
 const BOOKING_POINTS = 20;
@@ -55,9 +56,7 @@ export default function BookTable({ onSent }) {
       let earned = 0;
       if (currentUser?.uid) {
         try {
-          await updateDoc(doc(db, "users", currentUser.uid), {
-            rewardPoints: increment(BOOKING_POINTS),
-          });
+          await addPoints(currentUser.uid, BOOKING_POINTS);
           earned = BOOKING_POINTS;
         } catch (err) {
           console.error("Couldn't add points:", err);

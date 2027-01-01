@@ -39,14 +39,13 @@ export default function Gateway({ initialTab = "login" }) {
     setForm((prev) => ({ ...prev, password: "" }));
   };
 
-  // Once signed in, the app takes over from this screen by itself
+  // Once signed in, the app shows the page at this address by itself
   const run = async (kind, action) => {
     if (busy) return;
     setBusy(kind);
     setError("");
     try {
       await action();
-      navigate("/");
     } catch (err) {
       console.error(`${kind} error:`, err);
       setError(getAuthErrorMessage(err, kind));

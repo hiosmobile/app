@@ -13,15 +13,15 @@ import BookTable from "../../../components/forms/restaurant/BookTable";
 import MyActivity from "../../../components/forms/restaurant/MyActivity";
 import MenuBrowser from "../../../components/forms/restaurant/MenuBrowser";
 import OrderFood from "../../../components/forms/restaurant/OrderFood";
+import { useStartTab } from "../../hooks/useStartTab";
 import { basketTotals, lineKeyFor, pounds } from "../../features/ordering/cart";
 
 const CART_STORAGE_KEY = "hicafe_cart";
 
 export default function HiCafe() {
   const location = useLocation();
-  const [activeMainTab, setActiveMainTab] = useState(
-    location.state?.initialTab || "book"
-  );
+  const startTab = useStartTab(["book", "menu", "order"]);
+  const [activeMainTab, setActiveMainTab] = useState(startTab || "book");
   const [historyKey, setHistoryKey] = useState(0);
   const refreshHistory = () => setHistoryKey((key) => key + 1);
 
@@ -43,10 +43,10 @@ export default function HiCafe() {
   }, [cart]);
 
   useEffect(() => {
-    if (location.state?.initialTab) {
-      setActiveMainTab(location.state.initialTab);
+    if (startTab) {
+      setActiveMainTab(startTab);
     }
-  }, [location.state]);
+  }, [startTab, location.key]);
 
   const { count: totalItems, subtotal } = basketTotals(cart);
 

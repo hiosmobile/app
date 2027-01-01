@@ -33,9 +33,9 @@ import {
   hasOfferEnded,
   parseOfferExpiryMs,
 } from "../services/offers";
+import { STARTING_POINTS } from "../services/points";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const STARTING_POINTS = 50;
 const EXPIRED_AT_FIRST = 5;
 
 const usedIds = (data) =>
@@ -97,8 +97,10 @@ export default function Rewards() {
     );
   }, [uid, membershipCode]);
 
-  // The offers tile goes straight to the offers, which are further down on a phone
-  const fromOffers = location.state?.from === "offers";
+  // The offers tile and links to ?tab=offers go straight to the offers, which
+  // are further down on a phone
+  const fromOffers =
+    location.state?.from === "offers" || location.search === "?tab=offers";
   useEffect(() => {
     if (!fromOffers || window.innerWidth >= 768) return;
     // Waits for the nav bar, which scrolls each new page to the top

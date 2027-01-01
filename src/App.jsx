@@ -70,8 +70,8 @@ function AppRoutes() {
         <Route path="/login" element={<Gateway key="login" />} />
         <Route path="/forgot-password" element={<TopBarWrapper icon="login" title="Log-in"><ForgotPassword /></TopBarWrapper>} />
         <Route path="/signup" element={<Gateway key="signup" initialTab="signup" />} />
-        {/* Redirect any unknown route back to Gateway */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* Logs in at the address they asked for, so its page opens afterwards */}
+        <Route path="*" element={<Gateway />} />
       </Routes>
     );
   }
