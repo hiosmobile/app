@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import "./pageStyles.js";
 import App from "./App.jsx";
 import "../components/navigation.css";
 import "../components/layout.css";

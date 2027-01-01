@@ -1,5 +1,6 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { ProgressDots } from "./HiMaterial";
 
 // The nav bar's mirror image: a square to go back, then where you are
 export default function TopBarWrapper({ icon, title, children }) {
@@ -33,7 +34,9 @@ export default function TopBarWrapper({ icon, title, children }) {
         </div>
       </header>
 
-      <div className="main-content">{children}</div>
+      <div className="main-content">
+        <Suspense fallback={<ProgressDots />}>{children}</Suspense>
+      </div>
     </div>
   );
 }
