@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { offlineWorker } from "./scripts/offlineWorker.js";
 
 const { version } = JSON.parse(readFileSync("./package.json", "utf8"));
 const built = new Date().toISOString();
@@ -31,7 +32,7 @@ const versionFile = () => {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), versionFile()],
+  plugins: [react(), versionFile(), offlineWorker()],
   base: "./",
   build: {
     cssMinify: false,

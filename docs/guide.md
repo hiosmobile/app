@@ -18,6 +18,7 @@ Merging doesn't publish anything.
 - Only files ending in `Db.js` talk to the database. If you save something new, add it to [database.md](database.md), and check that [firestore.rules](firestore.rules) allows it.
 - Build pages from `design/HiMaterial.jsx` and `design/FormKit.jsx`.
 - Use the text and icon sizes in `design/styles/tokens.css`, not new ones.
+- After using a new icon, run `npm run icons`. It rebuilds the small icon font, and the tests fail if one is missing.
 - Keep the list in `design/style.css` in order. Later files override earlier ones.
 - Check new pages in high contrast, and with glass turned off.
 
@@ -51,3 +52,9 @@ Some compare against a saved copy, in a `__snapshots__` folder. If one fails, ch
 4. Open the [live app](https://hiosmobile.github.io/app) and check it.
 
 `npm run deploy` publishes whatever is on your computer, so make sure it's up to date first.
+
+## How updates reach people
+
+The app is saved on each device by `app/offline/worker.js`, so it opens quickly and works offline. After you publish, people still see the old version the first time they open it. The new one downloads behind it, and opens once the app has been fully closed, or straight away with **Update now** on the Updates page.
+
+It only runs in the built app, not with `npm run dev`.
