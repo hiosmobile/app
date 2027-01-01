@@ -10,6 +10,9 @@ import {
   useBookings,
   whenLabel,
 } from "../../hooks/useBookings";
+import { useWeather } from "../weather/useWeather";
+import { degrees } from "../weather/weather";
+import { reducedMotion } from "../../utils/motion";
 
 const PIN_TILES = {
   pinVisit: { icon: "dining", title: "HiCafe visit" },
@@ -21,32 +24,8 @@ const PIN_TILES = {
   pinHelp: { icon: "help", title: "Help" },
 };
 
-const reducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
 function randomBetween(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-function getWeatherDetails(code, isDay) {
-  if (code === 0) {
-    return { icon: isDay ? "light_mode" : "dark_mode", text: "clear sky" };
-  }
-  if (code >= 1 && code <= 3) {
-    return {
-      icon: isDay ? "partly_cloudy_day" : "partly_cloudy_night",
-      text: "partly cloudy",
-    };
-  }
-  if (code === 45 || code === 48) return { icon: "foggy", text: "fog" };
-  if (code >= 51 && code <= 65) return { icon: "rainy", text: "rain" };
-  if (code >= 71 && code <= 77) return { icon: "cloudy_snowing", text: "snow" };
-  if (code >= 80 && code <= 82) return { icon: "rainy", text: "rain showers" };
-  if (code >= 95 && code <= 99) {
-    return { icon: "thunderstorm", text: "thunderstorm" };
-  }
-  return { icon: "cloud", text: "cloudy" };
 }
 
 // Today and the six days after it, so next week's bookings show too
@@ -71,8 +50,7 @@ export default function MetroLiveTile({
   showSmallLabel = false,
   hint = false, // greeting only: say how to edit, until they have
 }) {
-  const [weather, setWeather] = useState(null);
-  const [locationName, setLocationName] = useState("Montrose");
+  const { place, forecast } = useWeather(tile.id === "weather");
   const [isAltFace, setIsAltFace] = useState(false);
   const [boldFace, setBoldFace] = useState({ front: false, back: false });
 
@@ -127,52 +105,6 @@ export default function MetroLiveTile({
       window.clearTimeout(timeoutId);
     };
   }, [isStatic, isSmall, editMode]);
-
-  useEffect(() => {
-    if (tile.id !== "weather") return;
-    let active = true;
-
-    const loadWeather = async () => {
-      let lat = 56.708;
-      let lon = -2.467;
-      let name = "Montrose";
-
-      try {
-        const saved = localStorage.getItem("hios_weather_pref");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed?.lat && parsed?.lon) {
-            lat = parsed.lat;
-            lon = parsed.lon;
-            name = (parsed.name || name).split(",")[0];
-          }
-        }
-      } catch {
-        // use default
-      }
-
-      if (active) setLocationName(name);
-
-      try {
-        const res = await fetch(
-          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`
-        );
-        const data = await res.json();
-        if (active && data?.current_weather) {
-          setWeather(data.current_weather);
-        }
-      } catch {
-        // keep fallback
-      }
-    };
-
-    loadWeather();
-    window.addEventListener("hiosWeatherUpdated", loadWeather);
-    return () => {
-      active = false;
-      window.removeEventListener("hiosWeatherUpdated", loadWeather);
-    };
-  }, [tile.id]);
 
   const now = new Date();
   const weekday = now
@@ -324,12 +256,9 @@ export default function MetroLiveTile({
   }
 
   if (tile.id === "weather") {
-    const info = weather
-      ? getWeatherDetails(weather.weathercode, weather.is_day)
-      : { icon: "partly_cloudy_day", text: "loading..." };
-    const temperature = weather
-      ? `${Math.round(weather.temperature)}°`
-      : "--";
+    const info = forecast?.now || { icon: "partly_cloudy_day", text: "loading..." };
+    const temperature = degrees(info.temperature);
+    const locationName = place.name;
 
     if (isSmall) return <TileFace icon={info.icon} centred />;
 
@@ -354,11 +283,11 @@ export default function MetroLiveTile({
         }
         back={
           <TileFace
-            metric={weather ? weather.windspeed : "--"}
+            metric={info.wind ?? "--"}
             unit="km/h"
             sub={`wind · ${info.text}`}
             title={`${locationName} weather`}
-            count={weather ? temperature : undefined}
+            count={forecast ? temperature : undefined}
           />
         }
       />

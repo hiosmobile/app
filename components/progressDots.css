@@ -42,3 +42,15 @@
     animation: none;
   }
 }
+
+/* The same, for "Reduce motion" in Ease of access */
+body.reduce-motion .hios-progress {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+body.reduce-motion .hios-progress span {
+  position: static;
+  animation: none !important;
+}

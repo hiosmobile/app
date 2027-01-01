@@ -14,6 +14,8 @@ import { useOffers } from "../src/hooks/useOffers";
 import { useUsualOrder } from "../src/hooks/useUsualOrder";
 import { offersOnCard, timeLeft } from "../src/features/rewards/cardOffers";
 import { useMemberQr } from "../src/hooks/useMemberQr";
+import { useWeather } from "../src/features/weather/useWeather";
+import { degrees } from "../src/features/weather/weather";
 import { useAuth } from "../src/AuthContext";
 import { db } from "../src/firebase";
 import { doc, getDoc, setDoc, onSnapshot } from "firebase/firestore";
@@ -503,510 +505,12 @@ export function ProgressWidget({ className = "" }) {
 // =========================================
 // 3. WEATHER WIDGET
 // =========================================
-export function WeatherWidget({ className = "", isExpanded = false }) {
-  const [weather, setWeather] = useState(null);
-  const [daily, setDaily] = useState(null);
-  const [locationName, setLocationName] = useState("Loading...");
-  const [loading, setLoading] = useState(true);
-  const [isEditing, setIsEditing] = useState(false);
-  const [searchInput, setSearchInput] = useState("");
-  const [searchResults, setSearchResults] = useState([]);
-  const [isSearching, setIsSearching] = useState(false);
-  const [error, setError] = useState(null);
-
-  const getWeatherDetails = (code, isDay) => {
-    if (code === 0) return { icon: isDay ? "light_mode" : "dark_mode", text: "clear sky" };
-    if (code >= 1 && code <= 3) return { icon: isDay ? "partly_cloudy_day" : "partly_cloudy_night", text: "partly cloudy" };
-    if (code === 45 || code === 48) return { icon: "foggy", text: "fog" };
-    if (code >= 51 && code <= 55) return { icon: "rainy", text: "drizzle" };
-    if (code >= 61 && code <= 65) return { icon: "rainy", text: "rain" };
-    if (code >= 71 && code <= 77) return { icon: "cloudy_snowing", text: "snow" };
-    if (code >= 80 && code <= 82) return { icon: "rainy", text: "rain showers" };
-    if (code >= 95 && code <= 99) return { icon: "thunderstorm", text: "thunderstorms" };
-    return { icon: "cloud", text: "unknown" };
-  };
-
-  const fetchWeather = async (lat, lon, name) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=temperature_2m_max,temperature_2m_min&timezone=auto`
-      );
-      const data = await res.json();
-      setWeather(data.current_weather);
-      setDaily(data.daily || null);
-      setLocationName(name);
-    } catch {
-      setError("Failed to fetch weather.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSearch = async (e) => {
-    e.preventDefault();
-    if (!searchInput.trim()) return;
-
-    try {
-      setIsSearching(true);
-      setError(null);
-      setSearchResults([]);
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(searchInput)}&format=json&limit=5`
-      );
-      const data = await res.json();
-      if (data && data.length > 0) setSearchResults(data);
-      else setError("No locations found.");
-    } catch {
-      setError("Failed to search location.");
-    } finally {
-      setIsSearching(false);
-    }
-  };
-
-  const selectLocation = async (lat, lon, displayName) => {
-    const nameParts = displayName.split(", ");
-    const shortName =
-      nameParts.length > 1
-        ? `${nameParts[0]}, ${nameParts[nameParts.length - 1]}`
-        : nameParts[0];
-
-    localStorage.setItem(
-      "hios_weather_pref",
-      JSON.stringify({ lat, lon, name: shortName })
-    );
-    setSearchResults([]);
-    setSearchInput("");
-    setIsEditing(false);
-    window.dispatchEvent(new Event("hiosWeatherUpdated"));
-  };
-
-  const getUserLocation = () => {
-    if ("geolocation" in navigator) {
-      setLoading(true);
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          const { latitude, longitude } = position.coords;
-          try {
-            const res = await fetch(
-              `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`
-            );
-            const data = await res.json();
-            const city =
-              data.address.city ||
-              data.address.town ||
-              data.address.village ||
-              "Current Location";
-            localStorage.setItem(
-              "hios_weather_pref",
-              JSON.stringify({ lat: latitude, lon: longitude, name: city })
-            );
-            setIsEditing(false);
-            window.dispatchEvent(new Event("hiosWeatherUpdated"));
-          } catch {
-            fetchWeather(latitude, longitude, "Current Location");
-          }
-        },
-        () => fetchWeather(56.462, -2.9707, "Dundee, United Kingdom")
-      );
-    } else {
-      fetchWeather(56.462, -2.9707, "Dundee, United Kingdom");
-    }
-  };
-
-  useEffect(() => {
-    const loadSavedWeather = () => {
-      const savedLocation = localStorage.getItem("hios_weather_pref");
-      if (savedLocation) {
-        const { lat, lon, name } = JSON.parse(savedLocation);
-        fetchWeather(lat, lon, name);
-      } else {
-        getUserLocation();
-      }
-    };
-    loadSavedWeather();
-    window.addEventListener("hiosWeatherUpdated", loadSavedWeather);
-    return () =>
-      window.removeEventListener("hiosWeatherUpdated", loadSavedWeather);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
+// The dashboard card; tapping it opens the full weather page
+export function WeatherWidget({ className = "" }) {
+  const { place, forecast, failed } = useWeather();
+  const now = forecast?.now;
   const wrapperClass = `w-100 h-100 text-start d-flex flex-column ${className}`.trim();
 
-  // 1. EDIT LOCATION VIEW (Inside Modal)
-  if (isEditing && isExpanded) {
-    return (
-      <div className={wrapperClass}>
-        <div className="d-flex flex-column" style={{ gap: "8px" }}>
-          <form
-            onSubmit={handleSearch}
-            className="d-flex align-items-center"
-            style={{ gap: "8px" }}
-          >
-            <input
-              type="text"
-              className="form-control full"
-              placeholder="search city..."
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              style={{
-                flexGrow: 1,
-                margin: 0,
-                padding: "10px 20px",
-                height: "48px",
-                background: "color-mix(in srgb, var(--onSurface) 7%, transparent)",
-                border: "1px solid var(--primary)",
-                color: "var(--onBackground)",
-              }}
-              autoFocus
-            />
-            <button
-              type="button"
-              className="nav-icon-btn metro-tile-btn"
-              onClick={() => setIsEditing(false)}
-              style={{
-                color: "var(--onBackground)",
-                backgroundColor: "color-mix(in srgb, var(--onSurface) 7%, transparent)",
-                width: "48px",
-                height: "48px",
-              }}
-            >
-              <i className="material-symbols-sharp" style={{ fontSize: "var(--icon-small)" }}>
-                close
-              </i>
-            </button>
-          </form>
-
-          <button onClick={getUserLocation} className="metro-list-btn">
-            <i className="material-symbols-sharp">my_location</i>
-            <span className="button-text">use current location</span>
-          </button>
-
-          {isSearching && (
-            <div className="d-flex justify-content-center p-4">
-              <i
-                className="material-symbols-sharp"
-                style={{
-                  animation: "pulse 1.5s infinite",
-                  fontSize: "var(--icon-tile-small)",
-                  color: "var(--primary)",
-                }}
-              >
-                sync
-              </i>
-            </div>
-          )}
-
-          {searchResults.length > 0 && (
-            <div
-              className="d-flex flex-column"
-              style={{ gap: "3px", marginTop: "4px" }}
-            >
-              {searchResults.map((result, idx) => {
-                const joinCls =
-                  searchResults.length === 1
-                    ? "full"
-                    : idx === 0
-                    ? "joinTop"
-                    : idx === searchResults.length - 1
-                    ? "joinBottom"
-                    : "joinMiddle";
-                return (
-                  <button
-                    key={result.place_id}
-                    className={`metro-tile-btn ${joinCls}`}
-                    onClick={() =>
-                      selectLocation(result.lat, result.lon, result.display_name)
-                    }
-                    style={{
-                      backgroundColor:
-                        "color-mix(in srgb, var(--onSurface) 7%, transparent)",
-                      padding: "14px 18px",
-                      color: "var(--onBackground)",
-                      textAlign: "left",
-                      cursor: "pointer",
-                      fontSize: "var(--text-body)",
-                      border: "none",
-                    }}
-                  >
-                    {result.display_name}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // 2. EXPANDED MODAL VIEW (Structured Join Tiles like ProgressWidget)
-  if (isExpanded) {
-    const details = weather
-      ? getWeatherDetails(weather.weathercode, weather.is_day)
-      : { icon: "cloud", text: "loading" };
-
-    const highTemp =
-      daily?.temperature_2m_max?.[0] !== undefined
-        ? `${Math.round(daily.temperature_2m_max[0])}°`
-        : "--";
-    const lowTemp =
-      daily?.temperature_2m_min?.[0] !== undefined
-        ? `${Math.round(daily.temperature_2m_min[0])}°`
-        : "--";
-
-    return (
-      <div className={wrapperClass}>
-        {/* Main Hero Tile (joinTop) */}
-        <div
-          className="joinTop"
-          style={{
-            backgroundColor:
-              "color-mix(in srgb, var(--primaryContainer) 65%, var(--surface) 35%)",
-            padding: "20px",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            border: "0.5px solid var(--outline)",
-          }}
-        >
-          {/* Location & Edit Button */}
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <div className="d-flex align-items-center" style={{ gap: "6px" }}>
-              <i
-                className="material-symbols-sharp"
-                style={{ fontSize: "var(--icon-small)", color: "var(--primary)" }}
-              >
-                location_on
-              </i>
-              <span
-                style={{
-                  fontSize: "var(--text-title)",
-                  fontWeight: "400",
-                  color: "var(--onPrimaryContainer)",
-                  textTransform: "lowercase",
-                  letterSpacing: "-0.5px",
-                }}
-              >
-                {locationName}
-              </span>
-            </div>
-
-            <button
-              onClick={() => setIsEditing(true)}
-              className="metro-tile-btn"
-              style={{
-                backgroundColor:
-                  "color-mix(in srgb, var(--surface) 55%, transparent)",
-                border: "none",
-                borderRadius: "0px",
-                padding: "6px 14px",
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                color: "var(--onPrimaryContainer)",
-                cursor: "pointer",
-                fontSize: "var(--text-small)",
-                fontWeight: "500",
-                textTransform: "lowercase",
-              }}
-            >
-              <i
-                className="material-symbols-sharp"
-                style={{ fontSize: "var(--icon-small)" }}
-              >
-                edit
-              </i>
-              change
-            </button>
-          </div>
-
-          {error && (
-            <div
-              className="mb-2"
-              style={{ color: "var(--error)", fontSize: "var(--text-note)" }}
-            >
-              {error}
-            </div>
-          )}
-
-          {/* Big Temp & Big Weather Icon */}
-          {loading ? (
-            <div className="py-4 d-flex justify-content-center">
-              <i
-                className="material-symbols-sharp"
-                style={{
-                  animation: "pulse 1.5s infinite",
-                  fontSize: "var(--icon-large)",
-                  color: "var(--primary)",
-                }}
-              >
-                sync
-              </i>
-            </div>
-          ) : weather ? (
-            <div className="d-flex justify-content-between align-items-end mt-2">
-              <div className="d-flex flex-column text-start">
-                <span
-                  style={{
-                    fontSize: "var(--text-display)",
-                    fontWeight: "200",
-                    lineHeight: "0.85",
-                    color: "var(--onPrimaryContainer)",
-                    letterSpacing: "-3px",
-                  }}
-                >
-                  {Math.round(weather.temperature)}°C
-                </span>
-                <span
-                  style={{
-                    fontSize: "var(--text-title)",
-                    fontWeight: "500",
-                    color: "var(--primary)",
-                    textTransform: "lowercase",
-                    marginTop: "10px",
-                  }}
-                >
-                  {details.text}
-                </span>
-              </div>
-
-              <i
-                className="material-symbols-sharp"
-                style={{
-                  fontSize: "var(--text-display)",
-                  color: "var(--primary)",
-                  fontVariationSettings: "'FILL' 1, 'wght' 400, 'opsz' 20",
-                  lineHeight: "0.85",
-                }}
-              >
-                {details.icon}
-              </i>
-            </div>
-          ) : null}
-        </div>
-
-        {/* Bottom Split Stat Tiles */}
-        {weather && !loading && (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "3px",
-            }}
-          >
-            <div
-              className="joinBottomLeft"
-              style={{
-                backgroundColor:
-                  "color-mix(in srgb, var(--tertiaryContainer) 45%, transparent)",
-                borderRadius: "0px",
-                padding: "14px 16px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                border: "0.5px solid var(--outline)",
-              }}
-            >
-              <div className="d-flex justify-content-between align-items-center">
-                <span
-                  style={{
-                    fontSize: "var(--text-small)",
-                    fontWeight: "600",
-                    textTransform: "lowercase",
-                    opacity: 0.65,
-                    color: "var(--onBackground)",
-                  }}
-                >
-                  wind speed
-                </span>
-                <i
-                  className="material-symbols-sharp"
-                  style={{
-                    fontSize: "var(--icon-small)",
-                    color: "var(--primary)",
-                    fontWeight: "200",
-                  }}
-                >
-                  air
-                </i>
-              </div>
-              <div className="text-start mt-2">
-                <span
-                  style={{
-                    fontSize: "var(--text-heading)",
-                    fontWeight: "200",
-                    color: "var(--onBackground)",
-                    lineHeight: "1",
-                  }}
-                >
-                  {weather.windspeed}
-                  <span style={{ fontSize: "var(--text-body)", opacity: 0.55 }}> km/h</span>
-                </span>
-              </div>
-            </div>
-
-            <div
-              className="joinBottomRight"
-              style={{
-                backgroundColor:
-                  "color-mix(in srgb, var(--tertiaryContainer) 45%, transparent)",
-                borderRadius: "0px",
-                padding: "14px 16px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                border: "0.5px solid var(--outline)",
-              }}
-            >
-              <div className="d-flex justify-content-between align-items-center">
-                <span
-                  style={{
-                    fontSize: "var(--text-small)",
-                    fontWeight: "600",
-                    textTransform: "lowercase",
-                    opacity: 0.65,
-                    color: "var(--onBackground)",
-                  }}
-                >
-                  high / low
-                </span>
-                <i
-                  className="material-symbols-sharp"
-                  style={{
-                    fontSize: "var(--icon-small)",
-                    color: "var(--primary)",
-                    fontWeight: "200",
-                  }}
-                >
-                  thermostat
-                </i>
-              </div>
-              <div className="text-start mt-2">
-                <span
-                  style={{
-                    fontSize: "var(--text-heading)",
-                    fontWeight: "200",
-                    color: "var(--onBackground)",
-                    lineHeight: "1",
-                  }}
-                >
-                  {highTemp}
-                  <span style={{ fontSize: "var(--text-title)", opacity: 0.55 }}>
-                    {" "}
-                    / {lowTemp}
-                  </span>
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // 3. COMPACT DASHBOARD TILE VIEW
   return (
     <div
       className={wrapperClass}
@@ -1028,11 +532,11 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
             zIndex: 2,
           }}
         >
-          {locationName}
+          {place.name}
         </span>
       </div>
 
-      {error && (
+      {failed && (
         <div
           className="mt-2"
           style={{
@@ -1042,7 +546,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
             position: "relative",
           }}
         >
-          {error}
+          The weather didn't load.
         </div>
       )}
 
@@ -1055,7 +559,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
           zIndex: 2,
         }}
       >
-        {loading ? (
+        {!now && !failed ? (
           <i
             className="material-symbols-sharp"
             style={{
@@ -1066,7 +570,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
           >
             sync
           </i>
-        ) : weather ? (
+        ) : now ? (
           <div className="d-flex justify-content-between align-items-end w-100">
             <div className="d-flex flex-column text-start">
               <span
@@ -1078,17 +582,17 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                   letterSpacing: "-2px",
                 }}
               >
-                {Math.round(weather.temperature)}°C
+                {degrees(now.temperature)}C
               </span>
               <div
                 className="d-flex flex-column mt-2"
                 style={{ color: "var(--onBackground)" }}
               >
                 <span style={{ fontSize: "var(--text-body)", fontWeight: "400" }}>
-                  {getWeatherDetails(weather.weathercode, weather.is_day).text}
+                  {now.text}
                 </span>
                 <span style={{ fontSize: "var(--text-note)", opacity: 0.8 }}>
-                  wind: {weather.windspeed} km/h
+                  wind: {now.wind} km/h
                 </span>
               </div>
             </div>
@@ -1101,7 +605,7 @@ export function WeatherWidget({ className = "", isExpanded = false }) {
                 lineHeight: "0.9",
               }}
             >
-              {getWeatherDetails(weather.weathercode, weather.is_day).icon}
+              {now.icon}
             </i>
           </div>
         ) : null}

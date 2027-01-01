@@ -5,11 +5,12 @@ import FabMenu from "./FabMenu";
 import TopBarWrapper from "./TopBarWrapper";
 import "./layout.css";
 
-const TILE_PAGE_TITLES = {
-  "/restaurant": "Eat",
-  "/hotelactivities": "Stay",
-  "/hirewards": "Rewards",
-  "/profile": "Profile",
+// The same icons and names as the nav bar
+const TILE_PAGES = {
+  "/restaurant": { icon: "restaurant", title: "Eat" },
+  "/hotelactivities": { icon: "hotel", title: "Stay" },
+  "/hirewards": { icon: "award_star", title: "Rewards" },
+  "/profile": { icon: "account_circle", title: "Profile" },
 };
 
 export default function Layout() {
@@ -17,10 +18,10 @@ export default function Layout() {
   const setIsMenuOpen = useState(false);
 
   // Opened from a Home tile: the same back button as every other tile's page
-  const tileTitle = state?.from && TILE_PAGE_TITLES[pathname];
-  if (tileTitle) {
+  const tilePage = state?.from && TILE_PAGES[pathname];
+  if (tilePage) {
     return (
-      <TopBarWrapper title={tileTitle}>
+      <TopBarWrapper {...tilePage}>
         <Outlet />
       </TopBarWrapper>
     );

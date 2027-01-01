@@ -2917,6 +2917,32 @@ input:checked + .slider:before {
     transform: translateX(36px);
 }
 
+/* === SEC: EASE OF ACCESS === */
+.switch input:focus-visible + .slider {
+    outline: 2px solid var(--onSurface);
+    outline-offset: 2px;
+}
+
+body.bold-text *:not(.material-symbols-sharp) {
+    font-weight: 650 !important;
+}
+
+body.underline-links main a {
+    text-decoration: underline !important;
+}
+
+/* Jumps to the end of each movement, so nothing waits for one that never runs */
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+}
+
 /* === SEC: HIGH CONTRAST & GOOGLE SIGN-IN === */
 body.high-contrast {
     --background: #ffffff !important;

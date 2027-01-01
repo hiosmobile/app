@@ -1,6 +1,7 @@
 // src/features/liveTiles/LiveTileBoard.jsx
 import React, {
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -20,6 +21,9 @@ import {
 } from "./tileRegistry";
 import MetroLiveTile from "./MetroLiveTiles";
 import TileMenu from "./TileMenu";
+import { ThemeContext } from "../../../components/ThemeContext";
+import { textScale } from "../../utils/accessibility";
+import { reducedMotion } from "../../utils/motion";
 import "./liveTiles.css";
 
 const GAP = 4;
@@ -164,7 +168,9 @@ export default function LiveTileBoard({
 
   useEffect(() => () => clearTimeout(pressRef.current?.timer), []);
 
-  const breakpoint = getBreakpointForWidth(gridWidth);
+  // Bigger text needs bigger tiles, so fewer across
+  const { access } = useContext(ThemeContext);
+  const breakpoint = getBreakpointForWidth(gridWidth / textScale(access.textSize));
   const cols = BREAKPOINT_COLS[breakpoint];
   const cellSize = (gridWidth - GAP * (cols - 1)) / cols;
   // The small grid reflows the tablet arrangement until it's edited itself
@@ -201,7 +207,7 @@ export default function LiveTileBoard({
     if (drag || !gridRef.current) return;
     const last = positionsRef.current;
     const sameGrid = last.cellSize === cellSize;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = reducedMotion();
     const tiles = new Map();
 
     gridRef.current.querySelectorAll("[data-tile-id]").forEach((el) => {

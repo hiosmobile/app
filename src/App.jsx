@@ -30,7 +30,9 @@ import HotelActivities from "./pages/HotelActivities";
 import HiRewards from "./pages/HiRewards.jsx";
 import Profile from "./pages/Profile.jsx";
 import MemberPass from "./pages/MemberPass.jsx";
-import { CalendarPage, UsualPage, WeatherPage } from "./pages/TilePages.jsx";
+import { CalendarPage, UsualPage } from "./pages/TilePages.jsx";
+import WeatherPage from "./features/weather/WeatherPage.jsx";
+import { usePlaceSync } from "./features/weather/placeSync";
 
 import Settings from "./pages/Settings";
 import Sync from "./pages/settings/Sync.jsx";
@@ -56,6 +58,7 @@ import HiRota from "./pages/HiRota.jsx";
 
 function AppRoutes() {
   const { currentUser } = useAuth();
+  usePlaceSync();
 
   // =========================================
   // UNAUTHENTICATED FLOW
@@ -65,7 +68,7 @@ function AppRoutes() {
       <Routes>
         <Route path="/" element={<Gateway />} />
         <Route path="/login" element={<Gateway key="login" />} />
-        <Route path="/forgot-password" element={<TopBarWrapper title="Log-in"><ForgotPassword /></TopBarWrapper>} />
+        <Route path="/forgot-password" element={<TopBarWrapper icon="login" title="Log-in"><ForgotPassword /></TopBarWrapper>} />
         <Route path="/signup" element={<Gateway key="signup" initialTab="signup" />} />
         {/* Redirect any unknown route back to Gateway */}
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -96,7 +99,7 @@ function AppRoutes() {
       <Route
         path="/restaurant/hicafe"
         element={
-          <TopBarWrapper title="The Highland Cafe™">
+          <TopBarWrapper icon="dining" title="The Highland Cafe™">
             <HiCafe />
           </TopBarWrapper>
         }
@@ -105,7 +108,7 @@ function AppRoutes() {
       <Route
         path="/restaurant/cafefiesta"
         element={
-          <TopBarWrapper title="CafeFiesta">
+          <TopBarWrapper icon="coffee" title="CafeFiesta">
             <CafeFiesta />
           </TopBarWrapper>
         }
@@ -114,23 +117,23 @@ function AppRoutes() {
       <Route
         path="/restaurant/breakfast"
         element={
-          <TopBarWrapper title="Breakfast check-in">
+          <TopBarWrapper icon="egg_alt" title="Breakfast check-in">
             <Breakfast />
           </TopBarWrapper>
         }
       />
 
       {/* PAGES OPENED FROM HOME TILES */}
-      <Route path="/pass" element={<TopBarWrapper title="Member pass"><MemberPass /></TopBarWrapper>} />
-      <Route path="/calendar" element={<TopBarWrapper title="Calendar"><CalendarPage /></TopBarWrapper>} />
-      <Route path="/weather" element={<TopBarWrapper title="Weather"><WeatherPage /></TopBarWrapper>} />
-      <Route path="/usual" element={<TopBarWrapper title="My usual"><UsualPage /></TopBarWrapper>} />
+      <Route path="/pass" element={<TopBarWrapper icon="qr_code_2" title="Member pass"><MemberPass /></TopBarWrapper>} />
+      <Route path="/calendar" element={<TopBarWrapper icon="calendar_month" title="Calendar"><CalendarPage /></TopBarWrapper>} />
+      <Route path="/weather" element={<TopBarWrapper icon="partly_cloudy_day" title="Weather"><WeatherPage /></TopBarWrapper>} />
+      <Route path="/usual" element={<TopBarWrapper icon="local_cafe" title="My usual"><UsualPage /></TopBarWrapper>} />
 
       {/* TOP BAR LAYOUT (Settings & Help Center) */}
       <Route
         path="/settings"
         element={
-          <TopBarWrapper title="Settings">
+          <TopBarWrapper icon="settings" title="Settings">
             <Settings />
           </TopBarWrapper>
         }
@@ -138,7 +141,7 @@ function AppRoutes() {
       <Route
         path="/settings/sync"
         element={
-          <TopBarWrapper title="Backup and sync">
+          <TopBarWrapper icon="cloud_sync" title="Backup and sync">
             <Sync />
           </TopBarWrapper>
         }
@@ -146,7 +149,7 @@ function AppRoutes() {
       <Route
         path="/settings/appearance"
         element={
-          <TopBarWrapper title="Themes">
+          <TopBarWrapper icon="palette" title="Themes">
             <Appearance />
           </TopBarWrapper>
         }
@@ -154,7 +157,7 @@ function AppRoutes() {
       <Route
         path="/settings/accessibility"
         element={
-          <TopBarWrapper title="Ease of access">
+          <TopBarWrapper icon="accessibility" title="Ease of access">
             <Accessibility />
           </TopBarWrapper>
         }
@@ -162,7 +165,7 @@ function AppRoutes() {
       <Route
         path="/settings/updates"
         element={
-          <TopBarWrapper title="Updates">
+          <TopBarWrapper icon="system_update" title="Updates">
             <Updates />
           </TopBarWrapper>
         }
@@ -170,7 +173,7 @@ function AppRoutes() {
       <Route
         path="/whats-new"
         element={
-          <TopBarWrapper title="What's new">
+          <TopBarWrapper icon="new_releases" title="What's new">
             <WhatsNew />
           </TopBarWrapper>
         }
@@ -178,7 +181,7 @@ function AppRoutes() {
       <Route
         path="/settings/about"
         element={
-          <TopBarWrapper title="About">
+          <TopBarWrapper icon="info" title="About">
             <About />
           </TopBarWrapper>
         }
@@ -186,7 +189,7 @@ function AppRoutes() {
       <Route
         path="/settings/privacy"
         element={
-          <TopBarWrapper title="Privacy">
+          <TopBarWrapper icon="security" title="Privacy">
             <Privacy />
           </TopBarWrapper>
         }
@@ -194,7 +197,7 @@ function AppRoutes() {
       <Route
         path="/help"
         element={
-          <TopBarWrapper title="Help">
+          <TopBarWrapper icon="help" title="Help">
             <NewHelpCenter />
           </TopBarWrapper>
         }
@@ -202,7 +205,7 @@ function AppRoutes() {
       <Route
         path="/help/:articleId"
         element={
-          <TopBarWrapper title="Help">
+          <TopBarWrapper icon="help" title="Help">
             <HelpArticle />
           </TopBarWrapper>
         }
@@ -210,7 +213,7 @@ function AppRoutes() {
       <Route
         path="/help/legacy"
         element={
-          <TopBarWrapper title="Help Center (Legacy)">
+          <TopBarWrapper icon="help" title="Help Center (Legacy)">
             <Help />
           </TopBarWrapper>
         }
@@ -218,7 +221,7 @@ function AppRoutes() {
       <Route
         path="/help/tutorial"
         element={
-          <TopBarWrapper title="Tutorial">
+          <TopBarWrapper icon="school" title="Tutorial">
             <Tutorial />
           </TopBarWrapper>
         }
@@ -226,7 +229,7 @@ function AppRoutes() {
       <Route
         path="/help/food"
         element={
-          <TopBarWrapper title="Food">
+          <TopBarWrapper icon="restaurant" title="Food">
             <RestaurantHelp />
           </TopBarWrapper>
         }
@@ -234,7 +237,7 @@ function AppRoutes() {
       <Route
         path="/help/hotel"
         element={
-          <TopBarWrapper title="Hotel">
+          <TopBarWrapper icon="hotel" title="Hotel">
             <HotelHelp />
           </TopBarWrapper>
         }
@@ -242,7 +245,7 @@ function AppRoutes() {
       <Route
         path="/help/feedback"
         element={
-          <TopBarWrapper title="Send Feedback">
+          <TopBarWrapper icon="feedback" title="Send Feedback">
             <AppFeedback />
           </TopBarWrapper>
         }
@@ -251,7 +254,7 @@ function AppRoutes() {
       <Route
         path="/admin"
         element={
-          <TopBarWrapper title="Admin Dash">
+          <TopBarWrapper icon="admin_panel_settings" title="Admin Dash">
             <AdminDashboard />
           </TopBarWrapper>
         }

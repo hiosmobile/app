@@ -1,0 +1,253 @@
+/* src/features/weather/weather.css */
+.hios-weather {
+  text-align: left;
+}
+
+.hios-weather h3 {
+  margin: 0 0 16px;
+  font-size: var(--text-title);
+  font-weight: 300;
+}
+
+.hios-weather ol,
+.hios-weather ul,
+.hios-weather dl,
+.hios-weather dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hios-weather .col-md-6 > .card {
+  height: 100%;
+}
+
+/* Right now: a solid accent tile. The card itself keeps the glass. */
+.hios-weather-now .card-body {
+  background: var(--primary);
+  color: var(--onPrimary);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.hios-weather .hios-weather-now h2,
+.hios-weather .hios-weather-now p {
+  margin: 0;
+  color: inherit !important; /* headings in cards are usually the accent colour */
+  text-transform: lowercase;
+}
+
+body.high-contrast .hios-weather .hios-weather-now h2 {
+  color: var(--onPrimary) !important;
+  -webkit-text-fill-color: var(--onPrimary) !important;
+}
+
+.hios-weather-now h2 {
+  font-size: var(--text-heading);
+  font-weight: 200;
+  overflow-wrap: anywhere;
+}
+
+.hios-weather-big {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 32px;
+  font-size: var(--text-display);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.hios-weather-big .material-symbols-sharp {
+  font-size: inherit;
+  font-variation-settings: "FILL" 0, "wght" 200, "opsz" 48;
+  letter-spacing: 0;
+}
+
+.hios-weather .hios-weather-now .hios-weather-sky {
+  margin: 8px 0 4px;
+  font-size: var(--text-control);
+  font-weight: 300;
+}
+
+/* Details */
+.hios-weather-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  height: 100%;
+}
+
+.hios-weather-facts > div {
+  display: flex;
+  flex-direction: column;
+  min-height: 92px;
+  padding: 12px;
+  background: color-mix(in srgb, var(--onSurface) 8%, transparent);
+}
+
+.hios-weather-facts dt {
+  font-size: var(--text-note);
+  font-weight: 400;
+}
+
+.hios-weather-facts dd {
+  margin-top: auto;
+  font-size: var(--text-note);
+}
+
+.hios-weather-facts strong {
+  display: block;
+  font-size: var(--text-heading);
+  font-weight: 200;
+  line-height: 1.2;
+}
+
+.hios-weather-facts strong small {
+  font-size: var(--text-body);
+  font-weight: 400;
+}
+
+/* Hour by hour */
+.hios-weather .hios-weather-hours {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+}
+
+.hios-weather-hours:focus-visible {
+  outline: 2px solid currentColor;
+}
+
+.hios-weather-hours li {
+  display: flex;
+  flex: 1 0 56px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.hios-weather-bar {
+  width: 100%;
+  background: var(--primary);
+}
+
+.hios-weather-hours small,
+.hios-weather-hours strong {
+  font-size: var(--text-note);
+  font-weight: 400;
+}
+
+.hios-weather-hours li:first-child strong {
+  font-weight: 700;
+}
+
+.hios-weather .hios-weather-key {
+  margin: 12px 0 0;
+  font-size: var(--text-note);
+}
+
+.hios-weather .hios-weather-key a {
+  color: inherit;
+}
+
+/* The week */
+.hios-weather-week li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 2.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+}
+
+.hios-weather-week li + li {
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.hios-weather-week .material-symbols-sharp {
+  font-size: var(--icon-tile-small);
+}
+
+.hios-weather-day strong {
+  display: block;
+  font-size: var(--text-control);
+  font-weight: 300;
+  text-transform: lowercase;
+}
+
+.hios-weather-day span {
+  font-size: var(--text-note);
+}
+
+.hios-weather-low,
+.hios-weather-high {
+  font-size: var(--text-title);
+}
+
+.hios-weather-low {
+  text-align: right;
+}
+
+.hios-weather-range {
+  position: relative;
+  height: 8px;
+  background: color-mix(in srgb, var(--onSurface) 12%, transparent);
+}
+
+.hios-weather-range span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 8px;
+  background: var(--primary);
+}
+
+/* No room for the bar beside the day on a phone */
+@media (max-width: 575.98px) {
+  .hios-weather-week li {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .hios-weather-range {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+/* Places found */
+.hios-weather .hios-weather-places {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.hios-weather-places button {
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  background: color-mix(in srgb, var(--onSurface) 8%, transparent);
+  color: inherit;
+  text-align: left;
+}
+
+.hios-weather-places button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.hios-weather-places strong {
+  display: block;
+  font-size: var(--text-title);
+  font-weight: 400;
+}
+
+.hios-weather-places span {
+  font-size: var(--text-note);
+}

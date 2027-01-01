@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef, Children, cloneElement } from "react";
+import React, { useId, useState, useEffect, useRef, Children, cloneElement } from "react";
+import "./profileHeader.css";
 import { useNavigate } from "react-router-dom";
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
@@ -193,6 +194,7 @@ export const SubNavPills = ({ tabs, activeTab, setActiveTab }) => {
  * Dropdown
  */
 export const Dropdown = ({
+  label, // read out by screen readers
   value,
   onChange,
   options,
@@ -202,6 +204,7 @@ export const Dropdown = ({
   return (
     <select
       className={`form-select ${className}`}
+      aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       disabled={disabled}
@@ -349,6 +352,8 @@ export const Switch = ({
   disabled = false,
   className = "",
 }) => {
+  const id = useId();
+
   // We handle the event here so the parent doesn't have to
   const handleChange = (e) => {
     if (onChange) {
@@ -359,11 +364,12 @@ export const Switch = ({
   return (
     <div className={`switchContainer p-3 ${className}`}>
       <div style={{ display: "flex", alignItems: "center" }}>
-        <label className="form-check-label" style={{ marginRight: "auto" }}>
+        <label htmlFor={id} className="form-check-label" style={{ marginRight: "auto" }}>
           {label}
         </label>
         <label className="switch" style={{ marginLeft: "auto" }}>
           <input
+            id={id}
             type="checkbox"
             checked={checked}
             onChange={handleChange} // Use the local handler
@@ -547,68 +553,67 @@ export function Modal({
 /**
  * ProfileHeader
  */
-export const ProfileHeader = ({ name, email, photoURL, onPfpClick, isUploading, className = "", children }) => {
-  const avatarSrc = photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "HiOSMobile User")}&background=random&color=fff&size=200`;
+const initials = (name) =>
+  (name || "HiOSMobile User")
+    .trim()
+    .split(/\s+/)
+    .map((word) => word[0])
+    .filter((_, i, all) => i === 0 || i === all.length - 1)
+    .join("")
+    .toUpperCase();
+
+// `actions` are the small tiles underneath: { icon, text, onClick }
+export const ProfileHeader = ({
+  name,
+  email,
+  photoURL,
+  onPfpClick,
+  isUploading,
+  actions = [],
+  className = "",
+}) => {
+  const photo = photoURL ? (
+    <img src={photoURL} alt="" style={{ opacity: isUploading ? 0.5 : 1 }} />
+  ) : (
+    <strong aria-hidden="true">{initials(name)}</strong>
+  );
 
   return (
-    <Card
-      className={`text-center ${className}`.trim()}
-      bodyClass="p-0"
-      style={{ overflow: "hidden" }}
-    >
-      <div
-        style={{
-          height: "100px", backgroundColor: "var(--primary)", opacity: 0.15,
-          width: "100%", position: "absolute", top: 0, left: 0, zIndex: 0,
-        }}
-      ></div>
-
-      <div className="card-body position-relative z-1 pt-4 pb-4">
-        {/* Bigger 120px Container */}
-        <div style={{ position: "relative", width: "120px", margin: "0 auto 15px" }}>
-
-          <div
-            style={{
-              width: "120px", height: "120px", borderRadius: "50%",
-              backgroundColor: "var(--surface)", border: "4px solid var(--primaryContainer)",
-              boxShadow: "0 4px 12px rgba(0,0,0,0.1)", position: "relative",
-              zIndex: 2, overflow: "hidden", cursor: "pointer"
-            }}
+    <Card className={className}>
+      <div className="hios-profile">
+        {onPfpClick ? (
+          <button
+            type="button"
+            className="hios-profile-photo"
+            aria-label="Change your picture"
             onClick={onPfpClick}
           >
-            <img
-              src={avatarSrc}
-              alt="Profile"
-              style={{ width: "100%", height: "100%", objectFit: "cover", opacity: isUploading ? 0.5 : 1, transition: "opacity 0.2s" }}
-            />
-          </div>
-
-          {/* Free-floating Pencil Icon (No Container) */}
-          {onPfpClick && (
-            <span
-              className="material-symbols-sharp"
-              style={{
-                position: "absolute", bottom: "4px", right: "4px",
-                backgroundColor: "var(--primary)",
-                padding: "5px",
-                color: "var(--onPrimary)",
-                zIndex: 3, pointerEvents: "none", // Lets the click pass through to the image circle
-              }}
-            >
+            {photo}
+            <span className="material-symbols-sharp" aria-hidden="true">
               {isUploading ? "sync" : "edit"}
             </span>
-          )}
+          </button>
+        ) : (
+          <div className="hios-profile-photo">{photo}</div>
+        )}
+        <div className="hios-profile-name">
+          <h2>{name || "HiOSMobile User"}</h2>
+          <p>{email}</p>
         </div>
-
-        <h2 className="card-title mb-1 text-center" style={{ fontSize: "var(--text-heading)", fontWeight: "bold" }}>
-          {name || "HiOSMobile User"}
-        </h2>
-        <p className="mb-0" style={{ opacity: 0.7, fontSize: "var(--text-body)" }}>
-          {email}
-        </p>
-
-        {children && <div className="mt-4">{children}</div>}
       </div>
+
+      {actions.length > 0 && (
+        <div className="hios-profile-actions">
+          {actions.map(({ icon, text, onClick }) => (
+            <RippleButton key={text} type="button" onClick={onClick}>
+              <span className="material-symbols-sharp" aria-hidden="true">
+                {icon}
+              </span>
+              {text}
+            </RippleButton>
+          ))}
+        </div>
+      )}
     </Card>
   );
 };

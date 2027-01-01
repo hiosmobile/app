@@ -1,6 +1,7 @@
 // src/features/liveTiles/openTile.js
 // Grows a tile until it fills the screen, then shows the page behind it.
 // Going back to Home shrinks the page into the tile it came from.
+import { reducedMotion } from "../../utils/motion";
 import "./openTile.css";
 
 const GROW_MS = 250;
@@ -11,9 +12,6 @@ const EASING = "cubic-bezier(0.1, 0.9, 0.2, 1)";
 
 let busy = false;
 let last = null; // the tile Home was left by
-
-const reducedMotion = () =>
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 const findTile = (id) =>
   document.querySelector(`[data-tile-id="${id}"], [data-widget-id="${id}"]`);

@@ -29,6 +29,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import FabMenu from "../../components/FabMenu";
 import EditBar from "../features/liveTiles/EditBar";
 import LiveTileBoard from "../features/liveTiles/LiveTileBoard";
+import { isSynced } from "../features/sync/syncPrefs";
 import {
   cameFromTile,
   closeToTile,
@@ -420,6 +421,7 @@ export default function Home() {
         if (!snap.exists()) return;
         const data = snap.data();
         setUserProfile(data);
+        if (!isSynced("home")) return;
 
         let nextWidgets = widgets;
         if (data.dashboardLayout) {
@@ -453,7 +455,7 @@ export default function Home() {
   }, [currentUser]);
 
   const persistUserPatch = (patch) => {
-    if (!currentUser) return;
+    if (!currentUser || !isSynced("home")) return;
     const docRef = doc(db, "users", currentUser.uid);
     setDoc(docRef, patch, { merge: true }).catch((err) =>
       console.error("Failed to save dashboard config:", err)
@@ -622,7 +624,7 @@ export default function Home() {
               className={`${combinedClass} h-100 border-0`}
               bodyClass="p-0 h-100 border-0"
             >
-              <WeatherWidget isExpanded={false} />
+              <WeatherWidget />
             </Card>
           </div>
         );

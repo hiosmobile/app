@@ -287,55 +287,79 @@ body.theme-dark.background-off .app-container {
     }
 }
 
-/* Top App Bar Styling */
+/* Back bar: the desktop nav bar the other way round, with its square first */
+.top-bar-dock {
+    position: fixed;
+    top: calc(10px + var(--statusbar-pad));
+    left: 50%;
+    z-index: 1000;
+    display: flex;
+    gap: 4px;
+    width: calc(100% - 16px);
+    max-width: 1108px;
+    transform: translateX(-50%);
+}
+
 .top-app-bar {
-    background-color: color-mix(in srgb, var(--surface) 85%, transparent);
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    height: 50px;
+    padding: 0 14px;
+    border: 1px solid var(--glass-border);
+    background-color: var(--glass-tint);
     backdrop-filter: blur(24px) saturate(180%);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
+    color: var(--onSurface);
+    isolation: isolate;
+}
+
+.top-app-bar > .material-symbols-sharp {
     color: var(--primary);
-    display: flex;
-    align-items: center;
-    border: 1px solid var(--glass-border);
-    z-index: 1000;
-    flex-shrink: 0;
-    transition: all 0.3s ease;
-}
-
-.back-button {
-    background-color: var(--primary);
-    border: none;
-    color: var(--onPrimary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 0px;
-    transition: all 0.2s ease;
-}
-
-.back-button:hover {
-    background-color: var(--secondary);
-
-    .material-symbols-sharp {
-        color: var(--onSecondary);
-    }
-}
-
-.back-button:active {
-    transform: scale(0.9);
-}
-
-.back-button .material-symbols-sharp {
-    margin-left: 10px; /* Optically centers the back arrow */
 }
 
 .top-bar-title {
-    font-size: var(--text-title);
-    font-weight: 400; /* Bolder, premium look */
-    color: var(--primary); /* Ties into your app's theme */
     margin: 0;
+    overflow: hidden;
+    color: inherit;
+    font-size: var(--text-title);
+    font-weight: 300;
+    text-overflow: ellipsis;
+    text-transform: lowercase;
+    white-space: nowrap;
+}
+
+.top-app-bar.back-button {
+    flex: 0 0 50px;
+    padding: 4px;
+    cursor: pointer;
+    transition: transform 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.back-button > .material-symbols-sharp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background-color: var(--primary);
+    color: var(--onPrimary);
+}
+
+.back-button:hover > .material-symbols-sharp {
+    background-color: color-mix(in srgb, var(--primary) 85%, var(--onPrimary));
+}
+
+.back-button:active {
+    transform: scale(0.95);
+}
+
+.back-button:focus-visible {
+    outline: 2px solid var(--onSurface);
+    outline-offset: 2px;
 }
 
 .top-bar-wrapper-container {
@@ -358,31 +382,6 @@ body.theme-dark.background-off .app-container {
 
     .top-bar-wrapper-container {
         padding-top: calc(40px + var(--statusbar-pad));
-    }
-
-    .top-app-bar {
-        position: fixed;
-        top: calc(
-            10px + var(--statusbar-pad)
-        ); /* Slightly more top breathing room */
-        left: 50%;
-        transform: translateX(-50%);
-        height: 50px; /* Fixed height for uniformity */
-        width: calc(100% - 12px);
-        padding: 0 24px;
-        justify-content: center;
-        border-radius: 0px;
-        z-index: 1000;
-    }
-
-    .top-app-bar > * {
-        z-index: 1;
-    }
-
-    .top-bar-wrapper-container .back-button {
-        position: absolute;
-        left: 4px;
-        margin: 0;
     }
 
     .main-content,
@@ -419,32 +418,20 @@ body.theme-dark.background-off .app-container {
         padding-top: 0 !important;
     }
 
-    .top-bar-wrapper-container .top-app-bar {
-        position: fixed;
+    .top-bar-dock {
         top: calc(12px + var(--statusbar-pad));
-        left: 50%;
-        transform: translateX(-50%);
-        height: 50px;
         width: calc(100% - 32px);
-        max-width: 1108px;
-        padding: 0 24px;
-        justify-content: center;
-        border-radius: 0px;
-        z-index: 1000;
-    }
-
-    .top-bar-wrapper-container .top-app-bar > * {
-        z-index: 1;
-    }
-
-    .top-bar-wrapper-container .back-button {
-        position: absolute;
-        left: 4px;
-        margin: 0;
     }
 
     .top-bar-wrapper-container .main-content {
         padding-top: 0;
+    }
+}
+
+/* The nav bar is wider here too */
+@media (min-width: 600px) and (max-width: 767px) {
+    .top-bar-dock {
+        width: calc(100% - 20px);
     }
 }
 

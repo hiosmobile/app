@@ -187,22 +187,6 @@ export default function Profile() {
 
   const isAdmin = currentUser?.email === "jefaar80@gmail.com";
 
-  // Chunky Segmented Block Style (Removed internal border-radius so the joins work natively)
-  const chunkyChipStyle = {
-    backgroundColor: "var(--primary)",
-    color: "var(--onPrimary)",
-    border: "none",
-    height: "40px",
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: "2px",
-    fontSize: "var(--text-small)",
-    fontWeight: "bold",
-    textTransform: "lowercase",
-  };
-
   return (
     <>
       <main className="container mt-4 mb-5">
@@ -232,37 +216,12 @@ export default function Profile() {
               onPfpClick={() => !isLoading && fileInputRef.current.click()}
               isUploading={isLoading}
               className="joinMiddle metro-anim-list-item delay-2"
-            >
-              {/* Perfectly joined primary-colored chips */}
-              <div className="d-flex w-100 px-4 mt-2 gap-1">
-                <RippleButton
-                  type="button"
-                  className="ripple-button flex-grow-1 m-0 joinLeft"
-                  style={chunkyChipStyle}
-                  onClick={() => setActiveModal("name")}
-                >
-                  <span className="material-symbols-sharp">badge</span>
-                </RippleButton>
-
-                <RippleButton
-                  type="button"
-                  className="flex-grow-1 m-0 joinMiddle"
-                  style={{ ...chunkyChipStyle, borderLeft: "1px solid rgba(0,0,0,0.15)" }} // Subtle divider
-                  onClick={() => setActiveModal("password")}
-                >
-                  <span className="material-symbols-sharp">password</span>
-                </RippleButton>
-
-                <RippleButton
-                  type="button"
-                  className="flex-grow-1 m-0 joinRight"
-                  style={{ ...chunkyChipStyle, borderLeft: "1px solid rgba(0,0,0,0.15)" }}
-                  onClick={handleLogout}
-                >
-                  <span className="material-symbols-sharp">logout</span>
-                </RippleButton>
-              </div>
-            </ProfileHeader>
+              actions={[
+                { icon: "badge", text: "Change name", onClick: () => setActiveModal("name") },
+                { icon: "password", text: "Change password", onClick: () => setActiveModal("password") },
+                { icon: "logout", text: "Log out", onClick: handleLogout },
+              ]}
+            />
 
             <Card className="joinBottomLeft  metro-anim-list-item delay-3" title="Your experience">
               <div className="text-start mt-1">
@@ -362,7 +321,6 @@ export default function Profile() {
               crop={crop}
               zoom={zoom}
               aspect={1} // Forces a perfect square crop
-              cropShape="round" // Gives the user a visual circular guide
               showGrid={false}
               onCropChange={setCrop}
               onCropComplete={onCropComplete}
