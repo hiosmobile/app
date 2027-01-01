@@ -3,8 +3,7 @@
 // only ever saves over it after reading it, so one that was offline can't
 // put its old settings back onto everything else.
 import { useEffect, useRef, useState } from "react";
-import { doc, getDoc, setDoc } from "firebase/firestore";
-import { db } from "../firebase";
+import { readUser, saveUser } from "../userDb";
 
 // Only the settings this version knows about, always in the same order
 export const pickKnown = (value, saved) =>
@@ -24,10 +23,10 @@ export function useAccountCopy({ uid, on, field, value, read, apply }) {
   useEffect(() => {
     if (!uid || !on) return;
     let active = true;
-    getDoc(doc(db, "users", uid))
-      .then((snap) => {
+    readUser(uid)
+      .then((data) => {
         if (!active) return;
-        const saved = latest.current.read(snap.data() || {});
+        const saved = latest.current.read(data || {});
         inAccount.current = "";
         if (saved) {
           const next = pickKnown(latest.current.value, saved);
@@ -47,7 +46,7 @@ export function useAccountCopy({ uid, on, field, value, read, apply }) {
   useEffect(() => {
     if (!uid || !on || loadedFor !== uid || json === inAccount.current) return;
     inAccount.current = json;
-    setDoc(doc(db, "users", uid), { [field]: JSON.parse(json) }, { merge: true }).catch(
+    saveUser(uid, { [field]: JSON.parse(json) }).catch(
       (err) => console.error(`Couldn't save ${field} to the account:`, err)
     );
   }, [uid, on, loadedFor, field, json]);

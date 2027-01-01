@@ -1,9 +1,8 @@
 import React from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { Field, Fields, FormDone, FormError, SubmitBtn } from "../../design/FormKit";
 import { BRANCHES } from "../../shared/branches";
 import { ROOM_TYPES } from "./stays";
-import { db } from "../../shared/firebase";
+import { bookRoom } from "./staysDb";
 import { useAuth } from "../../shared/AuthContext";
 import { useDraft } from "../../shared/useDraft";
 import { useSendForm } from "../../shared/useSendForm";
@@ -46,24 +45,7 @@ export default function BookRoom({ onSent }) {
     }
 
     send(async () => {
-      await addDoc(collection(db, "hotel_bookings"), {
-        location: form.location,
-        customerName: `${form.firstName} ${form.lastName}`,
-        firstName: form.firstName,
-        lastName: form.lastName,
-        email: form.email,
-        phone: form.phone,
-        startDate: form.checkIn,
-        endDate: form.checkOut,
-        nights,
-        adults: Number(form.adults),
-        children: Number(form.children),
-        roomType: form.roomType,
-        accessibleRoom: form.accessible,
-        additionalNotes: form.requests,
-        createdAt: serverTimestamp(),
-        status: "pending",
-      });
+      await bookRoom(form);
 
       const { location, checkIn } = form;
       setForm(emptyForm);

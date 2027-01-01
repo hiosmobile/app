@@ -2,8 +2,7 @@ import { showMessage } from "../../design/MessageDialog";
 import React, { useState, useEffect } from "react";
 import "./myActivity.css";
 import { createPortal } from "react-dom";
-import { collection, query, where, getDocs, doc, updateDoc, deleteDoc } from "firebase/firestore";
-import { db } from "../../shared/firebase";
+import { cancelRecord, changeRecord, readMine } from "./bookingsDb";
 import { useAuth } from "../../shared/AuthContext";
 import {
   Card,
@@ -17,7 +16,7 @@ import {
 import { CheckRow, Field, Fields } from "../../design/FormKit";
 import { BRANCHES } from "../../shared/branches";
 import { BREAKFASTS, ROOM_TYPES } from "../stays/stays";
-import { dayAfter, nightsBetween, todayIso } from "../../shared/dates";
+import { dayAfter, todayIso } from "../../shared/dates";
 
 const PAST_PAGE = 3;
 
@@ -177,12 +176,8 @@ export default function MyActivity({ targetCollection, onReorder }) {
     if (!currentUser || !targetCollection) return;
     setLoading(true);
     try {
-      const q = query(collection(db, targetCollection), where("email", "==", currentUser.email));
-      const snapshot = await getDocs(q);
-      const fetched = [];
-      snapshot.forEach((document) => {
-        fetched.push({ id: document.id, type: targetCollection, ...document.data() });
-      });
+      const records = await readMine(targetCollection, currentUser.email);
+      const fetched = records.map((record) => ({ type: targetCollection, ...record }));
       fetched.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
       setActivities(fetched);
     } catch (err) {
@@ -200,7 +195,7 @@ export default function MyActivity({ targetCollection, onReorder }) {
   const confirmCancel = async () => {
     if (!cancelingItem) return;
     try {
-      await deleteDoc(doc(db, targetCollection, cancelingItem.id));
+      await cancelRecord(targetCollection, cancelingItem.id);
       setActivities((prev) => prev.filter((a) => a.id !== cancelingItem.id));
       setCancelingItem(null);
     } catch {
@@ -222,63 +217,7 @@ export default function MyActivity({ targetCollection, onReorder }) {
   const handleSaveEdit = async (e) => {
     e.preventDefault();
     try {
-      const docRef = doc(db, targetCollection, editingItem.id);
-      let payload = {};
-
-      if (targetCollection === "restaurant_bookings") {
-        // Both sets of names, so every screen shows the change
-        payload = {
-          date: editForm.dateBooked,
-          dateBooked: editForm.dateBooked,
-          time: editForm.timeBooked,
-          timeBooked: editForm.timeBooked,
-          partySize: Number(editForm.peopleCount),
-          peopleCount: Number(editForm.peopleCount)
-        };
-      } else if (targetCollection === "restaurant_orders") {
-        payload = {
-          menu: editForm.menu,
-          foodItems: editForm.foodItems,
-          drinkItems: editForm.drinkItems,
-          tableNumber: editForm.tableNumber
-        };
-      } else if (targetCollection === "breakfast_checkin") {
-        payload = {
-          date: editForm.dateBooked,
-          time: editForm.timeBooked,
-          roomNumber: editForm.roomNo,
-          breakfastType: editForm.breakfastType,
-          additionalNotes: editForm.breakfastType.includes("Other") ? editForm.specialRequest : ""
-        };
-      } else if (targetCollection === "hotel_bookings") {
-        payload = {
-          location: editForm.location,
-          startDate: editForm.checkIn,
-          endDate: editForm.checkOut,
-          nights: nightsBetween(editForm.checkIn, editForm.checkOut),
-          adults: Number(editForm.adults),
-          children: Number(editForm.children),
-          roomType: editForm.roomType,
-          accessibleRoom: editForm.accessible,
-          additionalNotes: editForm.specialRequest
-        };
-      } else if (targetCollection === "hotel_checkin") {
-        payload = {
-          location: editForm.location,
-          date: editForm.dateBooked,
-          time: editForm.timeBooked,
-          additionalNotes: editForm.specialRequest
-        };
-      } else if (targetCollection === "hotel_checkout") {
-        payload = {
-          location: editForm.location,
-          roomNumber: editForm.roomNo,
-          time: editForm.timeBooked,
-          additionalNotes: editForm.specialRequest
-        };
-      }
-
-      await updateDoc(docRef, payload);
+      await changeRecord(targetCollection, editingItem.id, editForm);
       setEditingItem(null);
       fetchMyActivity();
     } catch {

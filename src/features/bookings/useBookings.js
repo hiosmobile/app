@@ -1,8 +1,7 @@
 // The signed in user's upcoming bookings, from every booking collection, kept
 // up to date so an approval shows without reloading.
 import { useEffect, useState } from "react";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
-import { db } from "../../shared/firebase";
+import { watchMine } from "./bookingsDb";
 import { useAuth } from "../../shared/AuthContext";
 
 // Local calendar date as YYYY-MM-DD, the format the date inputs save
@@ -85,14 +84,13 @@ export function useBookings(enabled = true) {
   useEffect(() => {
     if (!enabled || !email) return;
     const stops = Object.keys(SOURCES).map((name) =>
-      onSnapshot(
-        query(collection(db, name), where("email", "==", email)),
-        (snapshot) => {
-          const events = [];
-          snapshot.forEach((doc) => {
-            const event = toEvent(name, doc.id, doc.data());
-            if (event) events.push(event);
-          });
+      watchMine(
+        name,
+        email,
+        (records) => {
+          const events = records
+            .map((record) => toEvent(name, record.id, record))
+            .filter(Boolean);
           setResults((all) => ({ ...all, [name]: { email, events } }));
         },
         (err) => {

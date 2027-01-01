@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Card } from "../../../design/HiMaterial";
-import { recordPunch, toIsoDate } from "../rotaService";
+import { recordPunch, toIsoDate } from "../rotaDb";
 
 function deriveState(punches) {
   const latest = punches[0]?.type;

@@ -1,12 +1,11 @@
 import React from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { Field, Fields, FormDone, FormError, SubmitBtn } from "../../design/FormKit";
 import { BRANCHES } from "../../shared/branches";
-import { db } from "../../shared/firebase";
 import { useAuth } from "../../shared/AuthContext";
 import { useDraft } from "../../shared/useDraft";
 import { useSendForm } from "../../shared/useSendForm";
-import { addPoints } from "../rewards/points";
+import { addPoints } from "../rewards/rewardsDb";
+import { bookTable } from "./orderingDb";
 import { isPast, longDate, todayIso } from "../../shared/dates";
 
 const BOOKING_POINTS = 20;
@@ -38,18 +37,7 @@ export default function BookTable({ onSent }) {
     }
 
     send(async () => {
-      await addDoc(collection(db, "restaurant_bookings"), {
-        email: currentUser?.email || "Unknown Guest",
-        userId: currentUser?.uid || "guest",
-        branch: form.branch,
-        customerName: form.name,
-        partySize: parseInt(form.partySize, 10),
-        date: form.date,
-        time: form.time,
-        notes: form.notes || "None",
-        createdAt: serverTimestamp(),
-        status: "pending",
-      });
+      await bookTable(currentUser, form);
 
       // The booking is in by now, so it still counts if only the points fail
       let earned = 0;

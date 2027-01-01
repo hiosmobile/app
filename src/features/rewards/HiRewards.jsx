@@ -1,15 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import {
-  arrayUnion,
-  doc,
-  increment,
-  onSnapshot,
-  runTransaction,
-  setDoc,
-} from "firebase/firestore";
-import { db } from "../../shared/firebase";
+import { watchUser } from "../../shared/userDb";
 import {
   Card,
   Col,
@@ -27,21 +19,10 @@ import { RewardsCodeWidget, PointsBalanceWidget } from "../home/Widgets";
 import { openFrom } from "../home/liveTiles/openTile";
 import OfferCard from "./OfferCard";
 import { useAuth } from "../../shared/AuthContext";
-import {
-  fetchOffersByLabel,
-  hasOfferEnded,
-  parseOfferExpiryMs,
-} from "./offers";
-import { STARTING_POINTS } from "./points";
+import { fetchOffersByLabel, hasOfferEnded } from "./offers";
+import { RedeemError, pointsIn, redeem, setUpRewards, usedIds } from "./rewardsDb";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const EXPIRED_AT_FIRST = 5;
-
-const usedIds = (data) =>
-  data.redeemedOfferIds || (data.redeemedOffers || []).map((o) => o.id);
-
-// Problems worth explaining, as opposed to the connection dropping
-class RedeemError extends Error {}
 
 export default function Rewards() {
   const navigate = useNavigate();
@@ -67,27 +48,15 @@ export default function Rewards() {
   // Listens, so points from an order or another device show up by themselves
   useEffect(() => {
     if (!uid) return;
-    const userRef = doc(db, "users", uid);
-
-    const fillGaps = async (data) => {
-      const updates = {};
-      if (data.rewardPoints === undefined) updates.rewardPoints = STARTING_POINTS;
-      if (!data.membershipCode) updates.membershipCode = membershipCode;
-      if (Object.keys(updates).length > 0) {
-        await setDoc(userRef, updates, { merge: true });
-      }
-    };
-
     let checked = false;
-    return onSnapshot(
-      userRef,
-      (snap) => {
-        const data = snap.exists() ? snap.data() : {};
+    return watchUser(
+      uid,
+      (data, { fromCache }) => {
         setProfile(data);
         // A cached copy can be missing things the server has, so wait for the real one
-        if (!checked && !snap.metadata.fromCache) {
+        if (!checked && !fromCache) {
           checked = true;
-          fillGaps(data).catch((err) =>
+          setUpRewards(uid, data, membershipCode).catch((err) =>
             console.error("Error setting up rewards:", err)
           );
         }
@@ -137,7 +106,7 @@ export default function Rewards() {
     loadOffers();
   };
 
-  const points = profile ? Number(profile.rewardPoints ?? STARTING_POINTS) : null;
+  const points = profile ? pointsIn(profile) : null;
   const used = new Set(profile ? usedIds(profile) : []);
 
   const isOnCard = (id) =>
@@ -176,43 +145,7 @@ export default function Rewards() {
     setRedeemError("");
 
     try {
-      const userRef = doc(db, "users", uid);
-
-      // Checks the saved balance, so two devices can't spend the same points
-      await runTransaction(db, async (transaction) => {
-        const snap = await transaction.get(userRef);
-        const data = snap.exists() ? snap.data() : {};
-        const balance = Number(data.rewardPoints ?? 0);
-
-        if (hasOfferEnded(redeemOffer)) {
-          throw new RedeemError("this offer has just ended.");
-        }
-        if (usedIds(data).includes(redeemOffer.id)) {
-          throw new RedeemError("you've already had this offer.");
-        }
-        if (balance < redeemOffer.points) {
-          throw new RedeemError(
-            `you need ${redeemOffer.points - balance} more points for this offer.`
-          );
-        }
-
-        const now = Date.now();
-        const offerEnds = parseOfferExpiryMs(redeemOffer.expiryInfo) ?? Infinity;
-
-        transaction.update(userRef, {
-          rewardPoints: increment(-redeemOffer.points),
-          redeemedOfferIds: arrayUnion(redeemOffer.id),
-          redeemedOffers: arrayUnion({
-            id: redeemOffer.id,
-            title: redeemOffer.title,
-            points: redeemOffer.points,
-            expiryInfo: redeemOffer.expiryInfo,
-            redeemedAt: new Date(now).toISOString(),
-            cardExpiresAt: new Date(Math.min(now + DAY_MS, offerEnds)).toISOString(),
-          }),
-        });
-      });
-
+      await redeem(uid, redeemOffer);
       setRedeemSuccess(true);
     } catch (err) {
       if (!(err instanceof RedeemError)) console.error("Redeem failed:", err);

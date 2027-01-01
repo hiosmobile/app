@@ -16,8 +16,8 @@ import { useMemberQr } from "../rewards/useMemberQr";
 import { useWeather } from "../weather/useWeather";
 import { degrees } from "../weather/weather";
 import { useAuth } from "../../shared/AuthContext";
-import { db } from "../../shared/firebase";
-import { doc, getDoc, setDoc, onSnapshot } from "firebase/firestore";
+import { readUser, saveUser, watchUser } from "../../shared/userDb";
+import { pointsIn } from "../rewards/rewardsDb";
 
 // =========================================
 // 1. REWARDS CODE WIDGET
@@ -52,9 +52,7 @@ export function RewardsCodeWidget({
 
     const loadPass = async () => {
       try {
-        const userRef = doc(db, "users", currentUser.uid);
-        const snap = await getDoc(userRef);
-        const data = snap.exists() ? snap.data() : {};
+        const data = (await readUser(currentUser.uid)) || {};
 
         const userCode =
           code || data.membershipCode || currentUser.uid.slice(0, 10).toUpperCase();
@@ -66,7 +64,7 @@ export function RewardsCodeWidget({
             : [];
 
         if (!data.membershipCode) {
-          await setDoc(userRef, { membershipCode: userCode }, { merge: true });
+          await saveUser(currentUser.uid, { membershipCode: userCode });
         }
 
         setResolvedCode(userCode);
@@ -216,22 +214,14 @@ export function PointsBalanceWidget({
 
   useEffect(() => {
     if (points !== undefined || !currentUser?.uid) return;
-    const userRef = doc(db, "users", currentUser.uid);
-    const unsub = onSnapshot(
-      userRef,
-      (snap) => {
-        if (snap.exists() && snap.data().rewardPoints !== undefined) {
-          setInternalPoints(Number(snap.data().rewardPoints));
-        } else {
-          setInternalPoints(50);
-        }
-      },
+    return watchUser(
+      currentUser.uid,
+      (data) => setInternalPoints(pointsIn(data)),
       (err) => {
         console.error("Error listening to points in PointsBalanceWidget:", err);
         setInternalPoints(0);
       }
     );
-    return () => unsub();
   }, [points, currentUser]);
 
   const loadedPoints = points !== undefined ? points : internalPoints;

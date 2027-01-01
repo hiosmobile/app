@@ -1,12 +1,10 @@
 import React from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { Field, Fields, FormDone, FormError, SubmitBtn } from "../../design/FormKit";
 import { BRANCHES } from "../../shared/branches";
-import { db } from "../../shared/firebase";
+import { checkOut } from "./staysDb";
 import { useAuth } from "../../shared/AuthContext";
 import { useDraft } from "../../shared/useDraft";
 import { useSendForm } from "../../shared/useSendForm";
-import { todayIso } from "../../shared/dates";
 
 export default function HotelCheckout({ onSent }) {
   const { currentUser } = useAuth();
@@ -30,22 +28,7 @@ export default function HotelCheckout({ onSent }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     send(async () => {
-      await addDoc(collection(db, "hotel_checkout"), {
-        location: form.location,
-        roomNumber: form.roomNumber,
-        lastName: form.lastName,
-        email: currentUser?.email || "Unknown",
-        date: todayIso(),
-        time: form.departureTime,
-        additionalNotes: [
-          `Rating: ${form.experience}`,
-          form.comments && `Feedback: ${form.comments}`,
-        ]
-          .filter(Boolean)
-          .join(" | "),
-        createdAt: serverTimestamp(),
-        status: "pending",
-      });
+      await checkOut(currentUser, form);
 
       setForm(emptyForm);
       onSent?.();

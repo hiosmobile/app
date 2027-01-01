@@ -97,6 +97,15 @@ async function writeAuditLog(orgId, actorUid, action, targetType, targetId, summ
   });
 }
 
+// Null for someone who isn't on the team yet
+export function subscribeMember(orgId, uid, cb, onError) {
+  return onSnapshot(
+    doc(orgCol(orgId, "members"), uid),
+    (snap) => cb(snap.exists() ? { id: snap.id, ...snap.data() } : null),
+    onError
+  );
+}
+
 export function subscribeMembers(orgId, cb) {
   return onSnapshot(orgCol(orgId, "members"), (snap) => {
     cb(snap.docs.map((d) => ({ id: d.id, ...d.data() })));

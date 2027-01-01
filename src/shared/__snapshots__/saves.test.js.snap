@@ -1,0 +1,356 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`what changing a booking saves > breakfast_checkin 1`] = `
+[
+  [
+    "update",
+    "breakfast_checkin/r1",
+    {
+      "additionalNotes": "jam",
+      "breakfastType": [
+        "Other",
+      ],
+      "date": "2030-03-08",
+      "roomNumber": "12",
+      "time": "19:00",
+    },
+  ],
+  [
+    "delete",
+    "breakfast_checkin/r1",
+  ],
+]
+`;
+
+exports[`what changing a booking saves > hotel_bookings 1`] = `
+[
+  [
+    "update",
+    "hotel_bookings/r1",
+    {
+      "accessibleRoom": "No",
+      "additionalNotes": "cot",
+      "adults": 2,
+      "children": 1,
+      "endDate": "2030-03-10",
+      "location": "Inverness",
+      "nights": 2,
+      "roomType": "Family En-suite",
+      "startDate": "2030-03-08",
+    },
+  ],
+  [
+    "delete",
+    "hotel_bookings/r1",
+  ],
+]
+`;
+
+exports[`what changing a booking saves > hotel_checkin 1`] = `
+[
+  [
+    "update",
+    "hotel_checkin/r1",
+    {
+      "additionalNotes": "late",
+      "date": "2030-03-08",
+      "location": "Inverness",
+      "time": "19:00",
+    },
+  ],
+  [
+    "delete",
+    "hotel_checkin/r1",
+  ],
+]
+`;
+
+exports[`what changing a booking saves > hotel_checkout 1`] = `
+[
+  [
+    "update",
+    "hotel_checkout/r1",
+    {
+      "additionalNotes": "ta",
+      "location": "Inverness",
+      "roomNumber": "12",
+      "time": "19:00",
+    },
+  ],
+  [
+    "delete",
+    "hotel_checkout/r1",
+  ],
+]
+`;
+
+exports[`what changing a booking saves > restaurant_bookings 1`] = `
+[
+  [
+    "update",
+    "restaurant_bookings/r1",
+    {
+      "date": "2030-03-08",
+      "dateBooked": "2030-03-08",
+      "partySize": 4,
+      "peopleCount": 4,
+      "time": "19:00",
+      "timeBooked": "19:00",
+    },
+  ],
+  [
+    "delete",
+    "restaurant_bookings/r1",
+  ],
+]
+`;
+
+exports[`what changing a booking saves > restaurant_orders 1`] = `
+[
+  [
+    "update",
+    "restaurant_orders/r1",
+    {
+      "drinkItems": "Tea",
+      "foodItems": "Toast",
+      "menu": "barista",
+      "tableNumber": "7",
+    },
+  ],
+  [
+    "delete",
+    "restaurant_orders/r1",
+  ],
+]
+`;
+
+exports[`what the account saves > adds an offer to the card 1`] = `
+[
+  [
+    "update",
+    "users/abcdef1234567",
+    {
+      "redeemedOfferIds": {
+        "<append>": "o1",
+      },
+      "redeemedOffers": {
+        "<append>": {
+          "cardExpiresAt": "2030-03-05T10:00:00.000Z",
+          "expiryInfo": "",
+          "id": "o1",
+          "points": 30,
+          "redeemedAt": "2030-03-04T10:00:00.000Z",
+          "title": "Free tea",
+        },
+      },
+      "rewardPoints": "<add -30>",
+    },
+  ],
+]
+`;
+
+exports[`what the account saves > sets up a new member's rewards 1`] = `
+[
+  [
+    "set",
+    "users/abcdef1234567",
+    {
+      "membershipCode": "ABCDEF1234",
+      "rewardPoints": 50,
+    },
+    {
+      "merge": true,
+    },
+  ],
+]
+`;
+
+exports[`what the account saves > shares a weather place 1`] = `
+[
+  [
+    "set",
+    "users/abcdef1234567",
+    {
+      "weatherPlace": {
+        "lat": 1,
+        "lon": 2,
+        "name": "Inverness",
+      },
+    },
+    {
+      "merge": true,
+    },
+  ],
+]
+`;
+
+exports[`what the forms save > books a room 1`] = `
+[
+  [
+    "add",
+    "hotel_bookings",
+    {
+      "accessibleRoom": "No",
+      "additionalNotes": "cot",
+      "adults": 2,
+      "children": 1,
+      "createdAt": "<now>",
+      "customerName": "Sam Lee",
+      "email": "guest@example.com",
+      "endDate": "2030-03-10",
+      "firstName": "Sam",
+      "lastName": "Lee",
+      "location": "Inverness",
+      "nights": 2,
+      "phone": "123",
+      "roomType": "Family En-suite",
+      "startDate": "2030-03-08",
+      "status": "pending",
+    },
+  ],
+]
+`;
+
+exports[`what the forms save > books a table and adds the points 1`] = `
+[
+  [
+    "add",
+    "restaurant_bookings",
+    {
+      "branch": "Inverness",
+      "createdAt": "<now>",
+      "customerName": "Sam Lee",
+      "date": "2030-03-08",
+      "email": "guest@example.com",
+      "notes": "None",
+      "partySize": 4,
+      "status": "pending",
+      "time": "19:00",
+      "userId": "abcdef1234567",
+    },
+  ],
+  [
+    "set",
+    "users/abcdef1234567",
+    {
+      "rewardPoints": 170,
+    },
+    {
+      "merge": true,
+    },
+  ],
+]
+`;
+
+exports[`what the forms save > checks in for breakfast 1`] = `
+[
+  [
+    "add",
+    "breakfast_checkin",
+    {
+      "additionalNotes": "jam",
+      "breakfastType": [
+        "Breakfast rolls",
+        "Other",
+      ],
+      "createdAt": "<now>",
+      "customerName": "Sam Lee",
+      "date": "2030-03-08",
+      "email": "guest@example.com",
+      "firstName": "Sam",
+      "lastName": "Lee",
+      "roomNumber": "12",
+      "status": "pending",
+      "time": "08:00",
+    },
+  ],
+]
+`;
+
+exports[`what the forms save > checks in to and out of a hotel 1`] = `
+[
+  [
+    "add",
+    "hotel_checkin",
+    {
+      "additionalNotes": "Booking Ref: R1 | Vehicle: AB1",
+      "createdAt": "<now>",
+      "date": "2030-03-08",
+      "email": "guest@example.com",
+      "lastName": "Lee",
+      "location": "Inverness",
+      "status": "pending",
+      "time": "15:00",
+    },
+  ],
+  [
+    "add",
+    "hotel_checkout",
+    {
+      "additionalNotes": "Rating: Good | Feedback: ta",
+      "createdAt": "<now>",
+      "date": "2030-03-04",
+      "email": "guest@example.com",
+      "lastName": "Lee",
+      "location": "Inverness",
+      "roomNumber": "12",
+      "status": "pending",
+      "time": "11:00",
+    },
+  ],
+]
+`;
+
+exports[`what the forms save > orders food and spends points 1`] = `
+[
+  [
+    "add",
+    "restaurant_orders",
+    {
+      "additionalNotes": "no ice",
+      "allergens": "nuts",
+      "createdAt": "<now>",
+      "customerName": "Sam",
+      "discountApplied": 5,
+      "drinkItems": "1x Tea",
+      "email": "guest@example.com",
+      "foodItems": "2x Toast",
+      "items": [
+        {
+          "id": "a",
+          "lineKey": "a",
+          "menu": "barista",
+          "name": "Toast",
+          "qty": 2,
+          "unitPrice": 10,
+        },
+        {
+          "id": "b",
+          "isDrink": true,
+          "lineKey": "b",
+          "menu": "barista",
+          "name": "Tea",
+          "qty": 1,
+          "unitPrice": 10,
+        },
+      ],
+      "menu": "barista",
+      "restaurant": "Inverness",
+      "status": "pending",
+      "subtotal": 30,
+      "tableNumber": "7",
+      "totalPrice": 25,
+    },
+  ],
+  [
+    "set",
+    "users/abcdef1234567",
+    {
+      "rewardPoints": 100,
+    },
+    {
+      "merge": true,
+    },
+  ],
+]
+`;

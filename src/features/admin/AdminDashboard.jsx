@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from "firebase/firestore";
-import { db } from "../../shared/firebase";
 import {
   Card,
   Modal,
@@ -16,6 +14,7 @@ import { showMessage } from "../../design/MessageDialog";
 import { useAuth } from "../../shared/AuthContext";
 import { pounds } from "../ordering/cart";
 import { shortDate, timeNow, todayIso } from "../../shared/dates";
+import { deleteRecord, setStatus, watchRecords } from "./adminDb";
 import "./adminDashboard.css";
 
 const ADMIN_EMAIL = "jefaar80@gmail.com";
@@ -244,30 +243,19 @@ export default function AdminDashboard() {
       return;
     }
 
-    const q = query(collection(db, activeTab), orderBy("createdAt", "desc"));
-
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        const fetchedData = [];
-        snapshot.forEach((document) => {
-          fetchedData.push({ id: document.id, ...document.data() });
-        });
-        setResult({ tab: activeTab, items: fetchedData });
-      },
+    return watchRecords(
+      activeTab,
+      (items) => setResult({ tab: activeTab, items }),
       (error) => {
         console.error(`Error fetching ${activeTab}: `, error);
         setResult({ tab: activeTab, items: [], failed: true });
       }
     );
-
-    return () => unsubscribe();
   }, [currentUser, activeTab]);
 
   const handleUpdateStatus = async (docId, newStatus) => {
     try {
-      const docRef = doc(db, activeTab, docId);
-      await updateDoc(docRef, { status: newStatus });
+      await setStatus(activeTab, docId, newStatus);
     } catch {
       showMessage("Network error. Could not update status.");
     }
@@ -276,7 +264,7 @@ export default function AdminDashboard() {
   const confirmDelete = async () => {
     if (!itemToDelete) return;
     try {
-      await deleteDoc(doc(db, activeTab, itemToDelete.id));
+      await deleteRecord(activeTab, itemToDelete.id);
       setItemToDelete(null);
     } catch {
       showMessage("Network error. Could not delete record.");

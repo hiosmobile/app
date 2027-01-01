@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { doc, onSnapshot } from "firebase/firestore";
 import { useAuth } from "../shared/AuthContext";
-import { db } from "../shared/firebase";
+import { watchUser } from "../shared/userDb";
 
 const primaryNavItems = [
   { id: "home", path: "/", icon: "home", label: "home" },
@@ -28,18 +27,11 @@ function useProfilePhoto() {
     if (!currentUser) return;
 
     const uid = currentUser.uid;
-    const unsubscribe = onSnapshot(
-      doc(db, "users", uid),
-      (userDoc) => {
-        const src = userDoc.exists() ? userDoc.data().photoString || null : null;
-        setFirestorePhoto({ uid, src });
-      },
-      (err) => {
-        console.error("Error listening to profile pic:", err);
-      },
+    return watchUser(
+      uid,
+      (data) => setFirestorePhoto({ uid, src: data.photoString || null }),
+      (err) => console.error("Error listening to profile pic:", err)
     );
-
-    return () => unsubscribe();
   }, [currentUser]);
 
   const fallbackPhoto = currentUser?.photoURL
