@@ -27,16 +27,16 @@ export default function HelpCenter() {
       <Row className="g-1">
         {/*Left col*/}
         <Col size={12} md={6}>
-          <Card title="How to use Harmony" className="metro-anim-list-item delay-2 joinMiddle">
+          <Card title="How to use HiOSMobile" className="metro-anim-list-item delay-2 joinMiddle">
             <MenuActionBtn
               icon="developer_guide"
-              text="Navigation tutorial"
+              text="Tutorial"
               className="joinTop"
               onClick={() => navigate("/help/tutorial")}
             />
             <InfoBubble
               icon="school"
-              title="Learn how to navigate Harmony."
+              title="Learn how to navigate HiOSMobile."
               className="joinBottom"
             >
               Are you a little lost or baffled by how beautiful this app is?
@@ -45,7 +45,7 @@ export default function HelpCenter() {
             </InfoBubble>
           </Card>
 
-          <Card className="joinBottom metro-anim-list-item delay-3" title="General">
+          <Card className="joinBottomLeft metro-anim-list-item delay-3" title="General">
             <MenuActionBtn
               icon="restaurant"
               text="Food"
@@ -78,7 +78,7 @@ export default function HelpCenter() {
 
         {/*Right col*/}
         <Col className="col-12 col-md-6">
-          <Card className="metro-anim-list-item delay-4" title="More">
+          <Card className="joinBottomRight-mobile metro-anim-list-item delay-4" title="More">
             <MenuActionBtn
               icon="support_agent"
               text="Customer Support"

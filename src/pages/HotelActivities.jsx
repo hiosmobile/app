@@ -1,93 +1,102 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Card,
-  RippleButton,
-  PageHeader,
+  Pivot,
   Row,
   Col,
-  MenuActionBtn,
-  InfoBubble,
 } from "../../components/HiMaterial";
-import ScrollTop from "../assets/buttons/scrolltop.bmp";
+
+import { useStartTab } from "../hooks/useStartTab";
+import BookRoom from "../../components/forms/hotel/BookRoom";
+
+import MyActivity from "../../components/forms/restaurant/MyActivity";
+import HotelCheckin from "../../components/forms/hotel/HotelCheckin";
+import HotelCheckout from "../../components/forms/hotel/HotelCheckout";
 
 export default function HotelActivities() {
-  const navigate = useNavigate();
+  const startTab = useStartTab(["book", "checkin", "checkout"]);
+  const [activeMainTab, setActiveMainTab] = useState(startTab || "book");
+
+  const [historyKey, setHistoryKey] = useState(0);
+  const refreshHistory = () => setHistoryKey((key) => key + 1);
+
+  const mainTabs = [
+    {
+      id: "book",
+      label: "Book",
+      description: "Pick a weB&B and we'll keep a bed warm.",
+    },
+    {
+      id: "checkin",
+      label: "Check-in",
+      description: "Tell us when you're arriving, so your room's ready.",
+    },
+    {
+      id: "checkout",
+      label: "Check-out",
+      description:
+        "Thanks for staying with us! Let us know you're off.",
+    },
+  ];
 
   return (
+    <>
     <main className="container mt-4 mb-5">
-      <Row>
-        <Col size={12}>
-          <PageHeader
-            title="Stay"
-            subtitle="Staying at weB&B? Select an option from below to get started."
-            className="pb-3 joinTop metro-anim-list-item delay-1"
-          />
-        </Col>
-      </Row>
+      <Pivot
+        tabs={mainTabs}
+        value={activeMainTab}
+        onChange={setActiveMainTab}
+        className="mt-1 joinTop metro-anim-list-item delay-1"
+      >
+        {activeMainTab === "book" && (
+        <div className="fade show active">
+          <Row className="g-1">
+                <Col size={12} md={6}>
+                  <Card className="joinBottomLeft metro-anim-list-item delay-3">
+                    <BookRoom onSent={refreshHistory} />
+                  </Card>
+                </Col>
 
-      <Row className="g-1">
-        <Col size={12} md={6}>
-          <Card className="metro-anim-list-item delay-2 joinMiddle" title="Book a room">
-            <MenuActionBtn
-              text="Open booking form"
-              icon="calendar_add_on"
-              className="joinTop"
-              onClick={() =>
-                navigate("/viewer", {
-                  state: {
-                    src: "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAYAABORJhBUNzlCNkROOVc3UzJCTFQ1UVpWQ0pHQk9YSS4u&embed=true",
-                    title: "Book a Room",
-                  },
-                })
-              }
-            />
-            <InfoBubble className="joinBottom" title="Wanting to stay with us?">
-              Book a room at weB&B below.
-            </InfoBubble>
-          </Card>
+                <Col size={12} md={6}>
+                  <MyActivity key={historyKey} targetCollection="hotel_bookings" />
+                </Col>
+          </Row>
+        </div>
+        )}
 
-          <Card className="metro-anim-list-item delay-3 joinMiddle-mobile" title="Check-in">
-            <MenuActionBtn
-              text="Open check-in form"
-              icon="input"
-              className="joinTop"
-              onClick={() =>
-                navigate("/viewer", {
-                  state: {
-                    src: "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAYAABORJhBUQkJBVkZFSDhCOVJDMjdBRFQ2Sjc3NEM5MS4u&embed=true",
-                    title: "Check-out",
-                  },
-                })
-              }
-            />
-            <InfoBubble className="joinBottom" title="Already booked a room?">
-              Welcome! Check in above. :)
-            </InfoBubble>
-          </Card>
-        </Col>
+        {activeMainTab === "checkin" && (
+          <div className="fade show ">
+            <Row className="g-1">
+              <Col size={12} md={6}>
+                <Card className="joinBottomLeft metro-anim-list-item delay-3">
+                  <HotelCheckin onSent={refreshHistory} />
+                </Card>
+              </Col>
 
-        <Col size={12} md={6}>
-          <Card title="Check-out" className="joinBottomRight-mobile metro-anim-list-item delay-4">
-            <MenuActionBtn
-              text="Open check-out form"
-              icon="output"
-              className="joinTop"
-              onClick={() =>
-                navigate("/viewer", {
-                  state: {
-                    src: "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAYAABORJhBUMjdUUDRPMzg2OE9GOTRaQlNMUjJSUFdONS4u&embed=true",
-                    title: "Check-out",
-                  },
-                })
-              }
-            />
-            <InfoBubble className="joinBottom" title="Leaving us?">
-              Thank you for staying with us! Check out below. :)
-            </InfoBubble>
-          </Card>
-        </Col>
-      </Row>
-    </main>
+              <Col size={12} md={6}>
+                <MyActivity key={historyKey} targetCollection="hotel_checkin" />
+              </Col>
+            </Row>
+          </div>
+        )}
+
+          {activeMainTab === "checkout" && (
+            <div className="fade show">
+              <Row className="g-1">
+                <Col size={12} md={6}>
+                  <Card className="joinBottomLeft metro-anim-list-item delay-3">
+                    <HotelCheckout onSent={refreshHistory} />
+                  </Card>
+                </Col>
+
+                <Col size={12} md={6}>
+                  <MyActivity key={historyKey} targetCollection="hotel_checkout" />
+                </Col>
+              </Row>
+            </div>
+          )}
+        </Pivot>
+      </main>
+    </>
   );
 }

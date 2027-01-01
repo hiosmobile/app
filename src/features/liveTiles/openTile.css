@@ -1,0 +1,32 @@
+/* src/features/liveTiles/openTile.css */
+/* The member pass uses the same colour, so its tile grows straight into it */
+.hios-splash,
+.hios-pass {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--primary) 55%, #000000);
+  color: #ffffff;
+}
+
+.hios-splash {
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hios-splash .material-symbols-sharp {
+  font-size: var(--text-display);
+}
+
+/* Coming back to Home: everything is already in place */
+.hios-no-entrance .metro-anim-list-item,
+.hios-no-entrance .hios-live-grid :is(.hios-live-tile, .hios-cube, .hios-cube-face) {
+  animation: none !important;
+  opacity: 1;
+}
+
+body.high-contrast :is(.hios-splash, .hios-pass) {
+  background: var(--background);
+  color: var(--onBackground);
+}

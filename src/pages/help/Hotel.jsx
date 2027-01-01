@@ -20,7 +20,7 @@ export default function Hotel() {
             <ol className="text-start">
               <li>
                 First, tap the{" "}
-                <span className="helpcenterIcons material-symbols-rounded">
+                <span className="helpcenterIcons material-symbols-sharp">
                   hotel
                 </span>{" "}
                 icon on the bottom or top navigation bar.
@@ -36,7 +36,7 @@ export default function Hotel() {
             <ol className="text-start">
               <li>
                 First, tap the{" "}
-                <span className="helpcenterIcons material-symbols-rounded">
+                <span className="helpcenterIcons material-symbols-sharp">
                   hotel
                 </span>{" "}
                 icon on the bottom or top navigation bar.
@@ -54,7 +54,7 @@ export default function Hotel() {
             <ol className="text-start">
               <li>
                 First, tap the{" "}
-                <span className="helpcenterIcons material-symbols-rounded">
+                <span className="helpcenterIcons material-symbols-sharp">
                   hotel
                 </span>{" "}
                 icon on the bottom or top navigation bar.

@@ -4,40 +4,29 @@ import {
   InfoBubble,
   Card,
   Switch,
+  Dropdown,
   Row,
   Col,
 } from "../../../components/HiMaterial";
 import { ThemeContext } from "../../../components/ThemeContext";
+import { TEXT_SIZES } from "../../utils/accessibility";
 
 export default function Accessibility() {
-  const {
-    highContrastEnabled,
-    setHighContrastEnabled,
-    backgroundEnabled,
-    setBackgroundEnabled,
-    acrylicEnabled,
-    setAcrylicEnabled,
-  } = useContext(ThemeContext);
+  const { access, setAccess, setBackgroundEnabled, setAcrylicEnabled } =
+    useContext(ThemeContext);
 
-  const handleHighContrastToggle = (isChecked) => {
-    setHighContrastEnabled(isChecked);
+  const change = (setting) => (value) =>
+    setAccess((now) => ({ ...now, [setting]: value }));
 
-    if (isChecked) {
-      // Backup current appearance settings before disabling them
-      localStorage.setItem("hiosBackupBackground", backgroundEnabled);
-      localStorage.setItem("hiosBackupAcrylic", acrylicEnabled);
-
-      // Turn off background and acrylic for high contrast mode
-      setBackgroundEnabled(false);
-      setAcrylicEnabled(false);
-    } else {
-      // Restore previous settings when turning high contrast off
-      const prevBackground =
-        localStorage.getItem("hiosBackupBackground") !== "false";
-      const prevAcrylic = localStorage.getItem("hiosBackupAcrylic") !== "false";
-
-      setBackgroundEnabled(prevBackground);
-      setAcrylicEnabled(prevAcrylic);
+  const changeContrast = (on) => {
+    change("highContrast")(on);
+    // High contrast used to turn the wallpaper and glass off itself. Give them
+    // back to anyone who turned it on before that changed.
+    if (!on && localStorage.getItem("hiosBackupBackground") !== null) {
+      setBackgroundEnabled(localStorage.getItem("hiosBackupBackground") !== "false");
+      setAcrylicEnabled(localStorage.getItem("hiosBackupAcrylic") !== "false");
+      localStorage.removeItem("hiosBackupBackground");
+      localStorage.removeItem("hiosBackupAcrylic");
     }
   };
 
@@ -47,47 +36,68 @@ export default function Accessibility() {
         <Col size={12}>
           <PageHeader
             title="Ease of access"
-            subtitle="Adjust the accessibility of Harmony below."
+            subtitle="Make HiOSMobile easier to see and use."
             className="pb-3 joinTop metro-anim-list-item delay-1"
           />
         </Col>
       </Row>
 
       <Row className="g-1">
-        {/* Left column */}
         <Col size={12} md={6}>
-          <Card title="Vision" className="joinBottom metro-anim-list-item delay-2">
-            <Switch
-              label="High-contrast UI"
-              checked={highContrastEnabled}
-              onChange={handleHighContrastToggle}
+          <Card title="Text" className="joinMiddle metro-anim-list-item delay-2">
+            <Dropdown
+              label="Text size"
+              value={access.textSize}
+              onChange={change("textSize")}
+              options={TEXT_SIZES}
               className="joinTop"
             />
-            <InfoBubble
-              icon="contrast"
-              title="Increase legibility across Harmony."
-              className="joinBottom"
-            >
-              This overrides theme colours with high-contrast alternatives and
-              disables materials like ZenGlass.
+            <Switch
+              label="Bold text"
+              checked={access.boldText}
+              onChange={change("boldText")}
+              className="joinMiddle"
+            />
+            <Switch
+              label="Underline links"
+              checked={access.underlineLinks}
+              onChange={change("underlineLinks")}
+              className="joinMiddle"
+            />
+            <InfoBubble icon="format_size" title="Easier to read." className="joinBottom">
+              Text size changes everything in the app. Bold text thickens the thin
+              letters used in titles and tiles.
             </InfoBubble>
           </Card>
         </Col>
 
-        {/* Right column */}
-        <div className="col-12 col-md-6">
-          <Card className="metro-anim-list-item delay-3">
-            <InfoBubble
-              icon="accessible_forward"
-              title="At nuggetdev, we like to cater for everyone."
-              className="full"
-            >
-              Not everyone has top notch vision. That's why we like to add stuff
-              like a high-contrast UI, so that as many people can use our apps
-              as physically possible.
+        <Col size={12} md={6}>
+          <Card title="Contrast" className="joinMiddle metro-anim-list-item delay-3">
+            <Switch
+              label="High-contrast UI"
+              checked={access.highContrast}
+              onChange={changeContrast}
+              className="joinTop"
+            />
+            <InfoBubble icon="contrast" title="Stronger colours." className="joinBottom">
+              Uses high-contrast colours and thicker borders, and hides your
+              wallpaper and glass until you turn it off.
             </InfoBubble>
           </Card>
-        </div>
+
+          <Card title="Movement" className="joinBottom mt-1 metro-anim-list-item delay-4">
+            <Switch
+              label="Reduce motion"
+              checked={access.reduceMotion}
+              onChange={change("reduceMotion")}
+              className="joinTop"
+            />
+            <InfoBubble icon="animation" title="Less moving about." className="joinBottom">
+              Stops live tiles turning over, and pages sliding and growing. If your
+              device already asks for less motion, this happens anyway.
+            </InfoBubble>
+          </Card>
+        </Col>
       </Row>
     </main>
   );

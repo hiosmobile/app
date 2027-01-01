@@ -1,117 +1,79 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  Card,
-  RippleButton,
-  Back,
-  PageHeader,
-  Row,
-  Col,
-  TextInput,
-  InfoBubble,
-} from "../../components/HiMaterial";
+import { useLocation } from "react-router-dom";
+import { Card, PageHeader, Row, Col, InfoBubble } from "../../components/HiMaterial";
+import { Field, Fields, FormDone, FormError, SubmitBtn } from "../../components/forms/FormKit";
 import { useAuth } from "../AuthContext";
+import { getAuthErrorMessage } from "../utils/authErrors";
+import "./auth.css";
 
 export default function ForgotPassword() {
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-
   const { resetPassword } = useAuth();
-  const navigate = useNavigate();
+  const location = useLocation();
+  const [email, setEmail] = useState(location.state?.email || "");
+  const [sentTo, setSentTo] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const handleReset = async (e) => {
     e.preventDefault();
+    if (busy) return;
     setError("");
-    setMessage("");
-    setIsLoading(true);
-
+    setBusy(true);
     try {
-      await resetPassword(email);
-      setMessage(
-        "Check your inbox! We have sent you a link to reset your password.",
-      );
+      await resetPassword(email.trim());
+      setSentTo(email.trim());
     } catch (err) {
-      setError("Failed to send link. Please ensure this email is registered.");
+      console.error("Reset password error:", err);
+      setError(getAuthErrorMessage(err, "resetPassword"));
     } finally {
-      setIsLoading(false);
+      setBusy(false);
     }
   };
 
   return (
-    <main className="container mt-4 mb-5">
-      <Row>
-        <Col size={12}>
-          <PageHeader
-            title="Forgot your password?"
-            subtitle="No worries, we'll help you out. Just follow the steps below."
-            className="joinTop pb-3 metro-anim-list-item delay-1"
-          />
-        </Col>
-      </Row>
+    <main className="container mt-4 mb-5 hios-auth">
+      <PageHeader
+        title="Forgot your password?"
+        subtitle="No worries, we'll email you a link to set a new one."
+        className="joinTop metro-anim-list-item delay-1"
+      />
 
       <Row className="g-1">
         <Col size={12} md={6}>
           <Card className="joinBottomLeft metro-anim-list-item delay-2">
-            {message && (
-              <div
-                className="infoBubble text-start"
-                style={{
-                  backgroundColor: "var(--primaryContainer)",
-                  color: "var(--onPrimaryContainer)",
-                }}
+            {sentTo ? (
+              <FormDone
+                icon="mark_email_unread"
+                title="check your inbox!"
+                againText="Send it again"
+                onAgain={() => setSentTo("")}
               >
-                {message}
-              </div>
+                If {sentTo} has a HiAccount, there's a link on its way. Look in your spam folder too.
+              </FormDone>
+            ) : (
+              <form onSubmit={handleReset}>
+                <Fields>
+                  <Field
+                    label="email address"
+                    type="email"
+                    autoComplete="username"
+                    value={email}
+                    onChange={(value) => {
+                      setEmail(value);
+                      setError("");
+                    }}
+                  />
+                </Fields>
+                <FormError>{error}</FormError>
+                <SubmitBtn icon="send" text="Send reset link" sending={busy} />
+              </form>
             )}
-
-            {error && (
-              <div
-                className="infoBubble text-start"
-                style={{
-                  backgroundColor: "var(--errorContainer)",
-                  color: "var(--onErrorContainer)",
-                }}
-              >
-                {error}
-              </div>
-            )}
-
-            <form
-              onSubmit={handleReset}
-              style={{ display: "flex", flexDirection: "column" }}
-            >
-              <TextInput
-                type="email"
-                className="joinTop"
-                placeholder="email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-
-              <RippleButton
-                className="metro-list-btn button roundedImage joinBottom"
-                type="submit"
-                disabled={isLoading}
-              >
-                <span className="material-symbols-rounded">send</span>
-                <span className="button-text">
-                  {isLoading ? "Sending..." : "Send Reset Link"}
-                </span>
-              </RippleButton>
-            </form>
           </Card>
         </Col>
 
         <Col size={12} md={6}>
           <Card className="joinBottomRight-mobile metro-anim-list-item delay-3">
-            <InfoBubble
-              icon="digital_wellbeing"
-              title="We've got your back."
-              className="full"
-            >
+            <InfoBubble icon="digital_wellbeing" title="We've got your back." className="full">
               We'll help you get your account back, and you'll be up and running
               again in no time.
             </InfoBubble>

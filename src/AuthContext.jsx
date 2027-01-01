@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { auth, storage } from "./firebase";
+import { auth } from "./firebase";
 import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
@@ -11,13 +11,11 @@ import {
   sendEmailVerification,
   GoogleAuthProvider,
   signInWithPopup,
-  signInWithCredential,
 } from "firebase/auth";
-import { Capacitor } from "@capacitor/core";
-import { GoogleSignIn } from "@capawesome/capacitor-google-sign-in";
 
 const AuthContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   return useContext(AuthContext);
 }
@@ -25,6 +23,7 @@ export function useAuth() {
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [, setRefreshes] = useState(0);
 
   const googleProvider = new GoogleAuthProvider();
 
@@ -32,20 +31,8 @@ export function AuthProvider({ children }) {
     return signInWithEmailAndPassword(auth, email, password);
   }
 
-  async function loginWithGoogle() {
-    if (Capacitor.isNativePlatform()) {
-      try {
-        const googleUser = await GoogleSignIn.signIn();
-        const idToken = googleUser.idToken;
-        const credential = GoogleAuthProvider.credential(idToken);
-        return await signInWithCredential(auth, credential);
-      } catch (error) {
-        console.error("Native Google Sign-In Error:", error);
-        throw error;
-      }
-    } else {
-      return signInWithPopup(auth, googleProvider);
-    }
+  function loginWithGoogle() {
+    return signInWithPopup(auth, googleProvider);
   }
 
   async function signup(email, password, name) {
@@ -63,6 +50,19 @@ export function AuthProvider({ children }) {
     return userCredential;
   }
 
+  // Firebase updates the same user object in place, so React has to be told
+  async function refreshUser() {
+    await auth.currentUser.reload();
+    const verified = auth.currentUser.emailVerified;
+    if (verified) await auth.currentUser.getIdToken(true);
+    setRefreshes((count) => count + 1);
+    return verified;
+  }
+
+  function resendVerification() {
+    return sendEmailVerification(auth.currentUser);
+  }
+
   function logout() {
     return signOut(auth);
   }
@@ -76,12 +76,6 @@ export function AuthProvider({ children }) {
   }
 
   useEffect(() => {
-    if (Capacitor.isNativePlatform()) {
-      GoogleSignIn.initialize({
-        clientId: "YOUR_WEB_CLIENT_ID_GOES_HERE.apps.googleusercontent.com",
-      });
-    }
-
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
       setLoading(false);
@@ -95,6 +89,8 @@ export function AuthProvider({ children }) {
     loginWithGoogle,
     signup,
     logout,
+    refreshUser,
+    resendVerification,
     changePassword,
     resetPassword,
   };

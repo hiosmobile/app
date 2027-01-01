@@ -1,256 +1,284 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+// src/pages/HiRewards.jsx
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+  arrayUnion,
+  doc,
+  increment,
+  onSnapshot,
+  runTransaction,
+  setDoc,
+} from "firebase/firestore";
+import { db } from "../firebase";
 import {
   Card,
-  RippleButton,
-  PageHeader,
-  Row,
   Col,
   InfoBubble,
+  JoinedList,
+  MenuActionBtn,
   Modal,
-  MenuActionBtn, // <-- Imported the new Modal component
+  PageHeader,
+  ProgressDots,
+  RippleButton,
+  Row,
+  SubNavPills,
 } from "../../components/HiMaterial";
-
-import { RewardsCodeWidget } from "../../components/Widgets";
-import frameImg from "../assets/media/frame.png";
+import { RewardsCodeWidget, PointsBalanceWidget } from "../../components/Widgets";
+import { openFrom } from "../features/liveTiles/openTile";
+import OfferCard from "../features/rewards/OfferCard";
 import { useAuth } from "../AuthContext";
+import {
+  fetchOffersByLabel,
+  hasOfferEnded,
+  parseOfferExpiryMs,
+} from "../services/offers";
+import { STARTING_POINTS } from "../services/points";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const EXPIRED_AT_FIRST = 5;
+
+const usedIds = (data) =>
+  data.redeemedOfferIds || (data.redeemedOffers || []).map((o) => o.id);
+
+// Problems worth explaining, as opposed to the connection dropping
+class RedeemError extends Error {}
 
 export default function Rewards() {
-  const [activeOffers, setActiveOffers] = useState([]);
-  const [expiredOffers, setExpiredOffers] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [activeTab, setActiveTab] = useState("active");
-
-  const [redeemOffer, setRedeemOffer] = useState(null);
-
-  const { currentUser } = useAuth();
   const navigate = useNavigate();
-
-  const firstName = currentUser?.displayName?.split(" ")[0] || "Member";
-  const membershipCode = currentUser?.uid
-    ? currentUser.uid.slice(0, 10).toUpperCase()
+  const location = useLocation();
+  const passRef = useRef(null);
+  const offersRef = useRef(null);
+  const { currentUser } = useAuth();
+  const uid = currentUser?.uid;
+  const membershipCode = uid
+    ? uid.slice(0, 10).toUpperCase()
     : "490020-384380-3842992-9";
 
-  const BLOG_ID = "8654667946288784337";
-  const API_KEY = import.meta.env.VITE_BLOGGER_API_KEY || "";
+  const [profile, setProfile] = useState(null); // null until it loads
+  const [offers, setOffers] = useState({ status: "loading", active: [], expired: [] });
+  const [activeTab, setActiveTab] = useState("active");
+  const [showAllExpired, setShowAllExpired] = useState(false);
 
+  const [redeemOffer, setRedeemOffer] = useState(null);
+  const [isRedeeming, setIsRedeeming] = useState(false);
+  const [redeemError, setRedeemError] = useState("");
+  const [redeemSuccess, setRedeemSuccess] = useState(false);
+
+  // Listens, so points from an order or another device show up by themselves
   useEffect(() => {
-    fetchOffers();
-  }, []);
+    if (!uid) return;
+    const userRef = doc(db, "users", uid);
 
-  const fetchOffers = async () => {
-    setIsLoading(true);
-    setError(null);
+    const fillGaps = async (data) => {
+      const updates = {};
+      if (data.rewardPoints === undefined) updates.rewardPoints = STARTING_POINTS;
+      if (!data.membershipCode) updates.membershipCode = membershipCode;
+      if (Object.keys(updates).length > 0) {
+        await setDoc(userRef, updates, { merge: true });
+      }
+    };
 
-    if (!API_KEY) {
-      setError("Please configure your Blogger API Key in your .env file.");
-      setIsLoading(false);
-      return;
-    }
+    let checked = false;
+    return onSnapshot(
+      userRef,
+      (snap) => {
+        const data = snap.exists() ? snap.data() : {};
+        setProfile(data);
+        // A cached copy can be missing things the server has, so wait for the real one
+        if (!checked && !snap.metadata.fromCache) {
+          checked = true;
+          fillGaps(data).catch((err) =>
+            console.error("Error setting up rewards:", err)
+          );
+        }
+      },
+      (err) => console.error("Error loading rewards:", err)
+    );
+  }, [uid, membershipCode]);
 
+  // The offers tile and links to ?tab=offers go straight to the offers, which
+  // are further down on a phone
+  const fromOffers =
+    location.state?.from === "offers" || location.search === "?tab=offers";
+  useEffect(() => {
+    if (!fromOffers || window.innerWidth >= 768) return;
+    // Waits for the nav bar, which scrolls each new page to the top
+    const timer = setTimeout(
+      () => offersRef.current?.scrollIntoView({ behavior: "instant" }),
+      30
+    );
+    return () => clearTimeout(timer);
+  }, [fromOffers]);
+
+  const loadOffers = useCallback(async () => {
     try {
-      const [activeData, expiredData] = await Promise.all([
+      const [active, expired] = await Promise.all([
         fetchOffersByLabel("active-offer"),
         fetchOffersByLabel("expired-offer"),
       ]);
-
-      setActiveOffers(sortOffersByDate(activeData));
-      setExpiredOffers(sortOffersByDate(expiredData));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const fetchOffersByLabel = async (label) => {
-    const url = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts?fetchBodies=true&labels=${label}&key=${API_KEY}`;
-    const response = await fetch(url);
-
-    if (response.ok) {
-      const data = await response.json();
-      const posts = data.items || [];
-      return posts.map(parseBloggerPost);
-    } else {
-      const errorData = await response.json().catch(() => ({}));
-      const errorMsg = errorData?.error?.message || response.statusText;
-      throw new Error(`Google API Error: ${errorMsg}`);
-    }
-  };
-
-  const parseBloggerPost = (post) => {
-    let rawContent = post.content || "";
-    let textWithNewlines = rawContent
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/div>/gi, "\n")
-      .replace(/<\/p>/gi, "\n\n");
-
-    const doc = new DOMParser().parseFromString(textWithNewlines, "text/html");
-    const cleanText = doc.body.textContent || "";
-
-    const parts = cleanText.split("===DETAILS===");
-    const description = parts[0].trim();
-    const detailsSection = parts.length > 1 ? parts[1].trim() : "";
-
-    let expiryInfo = "No expiry information.";
-    let points = null;
-    let postedDate = post.published ? new Date(post.published) : null;
-
-    if (detailsSection) {
-      const lines = detailsSection.split("\n");
-      lines.forEach((line) => {
-        const cleanLine = line.trim().toLowerCase();
-        if (cleanLine.startsWith("points:")) {
-          const val = parseInt(line.substring(7).trim(), 10);
-          if (!isNaN(val)) points = val;
-        } else if (cleanLine.startsWith("expires:")) {
-          expiryInfo = line.substring(8).trim();
-        }
+      // An offer can run out before anyone relabels its post
+      setOffers({
+        status: "ready",
+        active: active.filter((offer) => !hasOfferEnded(offer)),
+        expired: [...active.filter((offer) => hasOfferEnded(offer)), ...expired],
       });
+    } catch (err) {
+      console.error("Failed to load offers:", err);
+      setOffers({ status: "error", active: [], expired: [] });
     }
+  }, []);
 
-    return {
-      id: post.id,
-      title: post.title || "No Title",
-      description,
-      expiryInfo,
-      points,
-      postedDate,
-    };
+  useEffect(() => {
+    loadOffers();
+  }, [loadOffers]);
+
+  const retry = () => {
+    setOffers({ status: "loading", active: [], expired: [] });
+    loadOffers();
   };
 
-  const sortOffersByDate = (offers) => {
-    return [...offers].sort((a, b) => {
-      const timeA = a.postedDate ? a.postedDate.getTime() : 0;
-      const timeB = b.postedDate ? b.postedDate.getTime() : 0;
-      return timeB - timeA;
-    });
-  };
+  const points = profile ? Number(profile.rewardPoints ?? STARTING_POINTS) : null;
+  const used = new Set(profile ? usedIds(profile) : []);
 
-  const handleRedeem = (offer) => {
+  const isOnCard = (id) =>
+    (profile?.redeemedOffers || []).some(
+      (o) => o.id === id && Date.parse(o.cardExpiresAt) > Date.now()
+    );
+
+  // Ones you can still add come first
+  const activeOffers = [...offers.active].sort(
+    (a, b) => used.has(a.id) - used.has(b.id)
+  );
+  const nextOffer =
+    points === null
+      ? null
+      : offers.active
+          .filter((offer) => !used.has(offer.id) && offer.points > points)
+          .sort((a, b) => a.points - b.points)[0] || null;
+
+  const shownExpired = showAllExpired
+    ? offers.expired
+    : offers.expired.slice(0, EXPIRED_AT_FIRST);
+
+  const openRedeem = (offer) => {
     setRedeemOffer(offer);
+    setRedeemError("");
+    setRedeemSuccess(false);
   };
 
-  const closeRedeemModal = () => {
-    setRedeemOffer(null);
+  const closeRedeem = () => {
+    if (!isRedeeming) setRedeemOffer(null);
   };
 
-  const renderOfferCard = (offer, isExpired, isLast, index) => {
-    const showRedeemButton = offer.points !== null && !isExpired;
-    const formattedDate = offer.postedDate
-      ? offer.postedDate.toLocaleDateString("en-GB")
-      : "";
+  const confirmRedeem = async () => {
+    if (!redeemOffer || !uid || isRedeeming) return;
+    setIsRedeeming(true);
+    setRedeemError("");
 
-    const joinClass = isLast ? "joinBottom" : "joinMiddle";
-    const delayNum = index + 4;
-    const cardClass = `${joinClass} metro-anim-list-item delay-${delayNum}`;
+    try {
+      const userRef = doc(db, "users", uid);
 
-    return (
-      <Card key={offer.id} className={cardClass} bodyClass="p-3 text-start">
-        <div className="d-flex justify-content-between align-items-start mb-1">
-          <h2 className="blue-h3 m-0" style={{ fontSize: "1.5rem" }}>
-            {offer.title}
-          </h2>
-        </div>
+      // Checks the saved balance, so two devices can't spend the same points
+      await runTransaction(db, async (transaction) => {
+        const snap = await transaction.get(userRef);
+        const data = snap.exists() ? snap.data() : {};
+        const balance = Number(data.rewardPoints ?? 0);
 
-        <p
-          className="card-text mb-4 mt-2"
-          style={{ whiteSpace: "pre-line", fontSize: "1rem" }}
-        >
-          {offer.description}
-        </p>
+        if (hasOfferEnded(redeemOffer)) {
+          throw new RedeemError("this offer has just ended.");
+        }
+        if (usedIds(data).includes(redeemOffer.id)) {
+          throw new RedeemError("you've already had this offer.");
+        }
+        if (balance < redeemOffer.points) {
+          throw new RedeemError(
+            `you need ${redeemOffer.points - balance} more points for this offer.`
+          );
+        }
 
-        {/* Dynamic Action / Metadata Block */}
-        <div className="mt-2">
-          {isExpired ? (
-            /* --- EXPIRED LAYOUT (Split Columns) --- */
-            <Row className="g-1">
-              <Col size={6}>
-                <InfoBubble
-                  icon="calendar_today"
-                  title="Posted"
-                  className="joinLeft h-100 m-0"
-                >
-                  {formattedDate || "Unknown"}
-                </InfoBubble>
-              </Col>
-              <Col size={6}>
-                <InfoBubble
-                  icon="history"
-                  title="Expired"
-                  className="joinRight h-100 m-0"
-                >
-                  {offer.expiryInfo}
-                </InfoBubble>
-              </Col>
-            </Row>
-          ) : (
-            /* --- ACTIVE LAYOUT (Stacked) --- */
-            <>
-              <InfoBubble
-                icon="schedule"
-                title="Expiry Details"
-                className={showRedeemButton ? "joinTop m-0" : "full m-0"}
-              >
-                {offer.expiryInfo}
-              </InfoBubble>
+        const now = Date.now();
+        const offerEnds = parseOfferExpiryMs(redeemOffer.expiryInfo) ?? Infinity;
 
-              {showRedeemButton && (
-                <RippleButton
-                  className="button joinBottom"
-                  onClick={() => handleRedeem(offer)}
-                  style={{
-                    backgroundColor: "var(--primary)",
-                    color: "var(--onPrimary)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    border: "none",
-                    padding: "0 20px",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center" }}>
-                    <span
-                      className="material-symbols-rounded"
-                      style={{
-                        marginRight: "10px",
-                        fontSize: "24px",
-                        lineHeight: "60px",
-                      }}
-                    >
-                      local_activity
-                    </span>
-                    <span
-                      style={{
-                        fontSize: "18px",
-                        fontWeight: "bold",
-                        lineHeight: "60px",
-                      }}
-                    >
-                      Redeem
-                    </span>
-                  </div>
-                  <span
-                    style={{
-                      fontSize: "14px",
-                      fontWeight: "bold",
-                      backgroundColor: "rgba(0,0,0,0.15)",
-                      padding: "6px 12px",
-                      borderRadius: "16px",
-                      lineHeight: "normal",
-                    }}
-                  >
-                    {offer.points} pts
-                  </span>
-                </RippleButton>
-              )}
-            </>
+        transaction.update(userRef, {
+          rewardPoints: increment(-redeemOffer.points),
+          redeemedOfferIds: arrayUnion(redeemOffer.id),
+          redeemedOffers: arrayUnion({
+            id: redeemOffer.id,
+            title: redeemOffer.title,
+            points: redeemOffer.points,
+            expiryInfo: redeemOffer.expiryInfo,
+            redeemedAt: new Date(now).toISOString(),
+            cardExpiresAt: new Date(Math.min(now + DAY_MS, offerEnds)).toISOString(),
+          }),
+        });
+      });
+
+      setRedeemSuccess(true);
+    } catch (err) {
+      if (!(err instanceof RedeemError)) console.error("Redeem failed:", err);
+      setRedeemError(
+        err instanceof RedeemError
+          ? err.message
+          : "that didn't go through. check your connection and try again."
+      );
+    } finally {
+      setIsRedeeming(false);
+    }
+  };
+
+  const messageCard = (icon, title, text, action) => (
+    <Card className="joinMiddle text-center py-4 metro-anim-list-item delay-4">
+      <span className="material-symbols-sharp" style={{ fontSize: "var(--icon-large)" }}>
+        {icon}
+      </span>
+      <h2 className="card-title mt-3">{title}</h2>
+      <p className="card-text mb-0">{text}</p>
+      {action}
+    </Card>
+  );
+
+  const renderActive = () =>
+    activeOffers.length === 0
+      ? messageCard("local_offer", "no active offers", "check back later for new rewards!")
+      : activeOffers.map((offer, index) => (
+          <OfferCard
+            key={offer.id}
+            offer={offer}
+            points={points}
+            used={used.has(offer.id)}
+            onCard={isOnCard(offer.id)}
+            onAdd={openRedeem}
+            className={`joinMiddle metro-anim-list-item delay-${Math.min(index + 4, 7)}`}
+          />
+        ));
+
+  const renderExpired = () =>
+    offers.expired.length === 0 ? (
+      messageCard("history", "no expired offers", "they'll be listed here once they end.")
+    ) : (
+      <Card className="joinMiddle metro-anim-list-item delay-4">
+        <JoinedList>
+          {shownExpired.map((offer) => (
+            <InfoBubble key={offer.id} title={offer.title.toLowerCase()}>
+              {offer.description}
+              <div className="mt-2">ended {offer.expiryInfo}</div>
+            </InfoBubble>
+          ))}
+          {offers.expired.length > EXPIRED_AT_FIRST && (
+            <MenuActionBtn
+              icon={showAllExpired ? "expand_less" : "expand_more"}
+              text={
+                showAllExpired
+                  ? "show fewer"
+                  : `show ${offers.expired.length - EXPIRED_AT_FIRST} more`
+              }
+              onClick={() => setShowAllExpired(!showAllExpired)}
+            />
           )}
-        </div>
+        </JoinedList>
       </Card>
     );
-  };
 
   return (
     <>
@@ -259,147 +287,175 @@ export default function Rewards() {
           <Col size={12}>
             <PageHeader
               title="Rewards"
-              subtitle={`Get rewarded for visiting and spending money at our awesome brands!`}
-              className="pb-3 joinTop metro-anim-list-item delay-1"
+              subtitle="Get rewarded for visiting and spending money at our awesome brands!"
+              className="joinTop metro-anim-list-item delay-1"
             />
           </Col>
         </Row>
 
         <Row>
           <Col size={12}>
-            <RewardsCodeWidget
-              code={membershipCode}
-              imageSrc={frameImg}
-              className="joinBottom metro-anim-list-item delay-2"
+            <PointsBalanceWidget
+              points={points}
+              nextOffer={nextOffer}
+              className="joinMiddle metro-anim-list-item delay-2"
             />
           </Col>
         </Row>
 
-        <Row className="g-2">
-          <Col size={12}>
+        <Row className="g-1">
+          <Col size={12} md={6}>
+            <div ref={passRef}>
+              <RewardsCodeWidget
+                code={profile?.membershipCode || membershipCode}
+                redeemedOffers={profile?.redeemedOffers || []}
+                className="joinBottomLeft metro-anim-list-item delay-3"
+                onOpen={() =>
+                  openFrom(passRef.current, "qr_code_2", () => navigate("/pass"))
+                }
+              />
+            </div>
+          </Col>
+
+          <Col size={12} md={6}>
+            <div ref={offersRef} />
             <Card
-              className="mt-1 joinTop metro-anim-list-item delay-3"
+              className="rightColJoinTop metro-anim-list-item delay-3"
               bodyClass="p-2"
             >
-              <div className="sub-nav-pills-header">
-                <button
-                  className={`sub-header-tab ripple-button ${activeTab === "active" ? "active" : ""}`}
-                  onClick={() => setActiveTab("active")}
-                >
-                  Active Offers
-                </button>
-                <button
-                  className={`sub-header-tab ripple-button ${activeTab === "expired" ? "active" : ""}`}
-                  onClick={() => setActiveTab("expired")}
-                >
-                  Expired Offers
-                </button>
-              </div>
+              <SubNavPills
+                tabs={[
+                  { id: "active", label: `active offers (${offers.active.length})` },
+                  { id: "expired", label: `expired (${offers.expired.length})` },
+                ]}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              />
             </Card>
 
-            <div className="tab-content">
-              {isLoading ? (
-                <Card className="joinBottom text-center py-5 metro-anim-list-item delay-4">
-                  <div className="spinner-border text-primary" role="status">
-                    <span className="visually-hidden">Loading...</span>
-                  </div>
-                </Card>
-              ) : error ? (
-                <Card className="joinBottom text-center py-5 metro-anim-list-item delay-4">
-                  <span
-                    className="material-symbols-rounded"
-                    style={{ fontSize: "48px" }}
-                  >
-                    cloud_off
-                  </span>
-                  <h2 className="card-title mt-3">Connection Error</h2>
-                  <p className="card-text mx-4">{error}</p>
-                  <RippleButton
-                    className="form-button mx-auto mt-3"
-                    onClick={fetchOffers}
-                  >
-                    Retry
-                  </RippleButton>
-                </Card>
-              ) : (
-                <>
-                  {activeTab === "active" && (
-                    <div>
-                      {activeOffers.length === 0 ? (
-                        <Card className="joinBottom text-center py-5 metro-anim-list-item delay-4">
-                          <span
-                            className="material-symbols-rounded"
-                            style={{ fontSize: "48px" }}
-                          >
-                            local_offer
-                          </span>
-                          <h2 className="card-title mt-3">No active offers</h2>
-                          <p className="card-text">
-                            Check back later for new rewards!
-                          </p>
-                        </Card>
-                      ) : (
-                        activeOffers.map((offer, index) =>
-                          renderOfferCard(
-                            offer,
-                            false,
-                            index === activeOffers.length - 1,
-                            index,
-                          ),
-                        )
-                      )}
-                    </div>
-                  )}
+            {offers.status === "loading" ? (
+              <Card className="joinMiddle text-center py-5 metro-anim-list-item delay-4">
+                <ProgressDots />
+              </Card>
+            ) : offers.status === "error" ? (
+              messageCard(
+                "cloud_off",
+                "couldn't load the offers",
+                "your points and pass still work.",
+                <MenuActionBtn
+                  icon="refresh"
+                  text="try again"
+                  className="full m-0 mt-3"
+                  onClick={retry}
+                />
+              )
+            ) : activeTab === "active" ? (
+              renderActive()
+            ) : (
+              renderExpired()
+            )}
 
-                  {activeTab === "expired" && (
-                    <div>
-                      {expiredOffers.length === 0 ? (
-                        <Card className="joinBottom text-center py-5 metro-anim-list-item delay-4">
-                          <span
-                            className="material-symbols-rounded"
-                            style={{ fontSize: "48px" }}
-                          >
-                            local_offer
-                          </span>
-                          <h2 className="card-title mt-3">No expired offers</h2>
-                          <p className="card-text">
-                            You have no expired offers to display.
-                          </p>
-                        </Card>
-                      ) : (
-                        expiredOffers.map((offer, index) =>
-                          renderOfferCard(
-                            offer,
-                            true,
-                            index === expiredOffers.length - 1,
-                            index,
-                          ),
-                        )
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
+            <Card
+              title="Earn more points"
+              className="joinBottomRight-mobile metro-anim-list-item delay-5"
+            >
+              <JoinedList>
+                <MenuActionBtn
+                  icon="room_service"
+                  text="Order food: 2 pts per £1"
+                  onClick={() =>
+                    navigate("/restaurant/hicafe", { state: { initialTab: "menu" } })
+                  }
+                />
+                <MenuActionBtn
+                  icon="table_restaurant"
+                  text="Book a table: 20 pts"
+                  onClick={() =>
+                    navigate("/restaurant/hicafe", { state: { initialTab: "book" } })
+                  }
+                />
+                <MenuActionBtn
+                  icon="help"
+                  text="How to spend them"
+                  onClick={() => navigate("/help/spend-points")}
+                />
+              </JoinedList>
+            </Card>
           </Col>
         </Row>
       </main>
 
-      {/* Reusable Modal Component */}
-      <Modal isOpen={!!redeemOffer} title="Redeem Offer" appName="rewards">
-        <p className="text-start mb-4" style={{ fontSize: "1.1rem" }}>
-          To redeem <strong>"{redeemOffer?.title}"</strong>, please scan your QR
-          code at the till.
-        </p>
+      {createPortal(
+        <Modal
+          isOpen={!!redeemOffer}
+          title={redeemSuccess ? "On your card" : "Add to your card"}
+          appName="rewards"
+          onClose={closeRedeem}
+        >
+          {redeemSuccess ? (
+            <div className="text-center py-3">
+              <span
+                className="material-symbols-sharp"
+                style={{ fontSize: "var(--icon-large)", color: "var(--primary)" }}
+              >
+                check_circle
+              </span>
+              <h3 className="mt-3 mb-2">added to your card!</h3>
+              <p className="mb-4">show your member pass when you visit to claim it.</p>
+              <MenuActionBtn
+                icon="done"
+                onClick={closeRedeem}
+                text="got it"
+                className="full m-0"
+              />
+            </div>
+          ) : (
+            <>
+              <InfoBubble
+                className="full m-0 mb-3"
+                title={redeemOffer?.title?.toLowerCase()}
+              >
+                this costs <strong>{redeemOffer?.points} points</strong>, leaving you
+                with {Math.max((points ?? 0) - (redeemOffer?.points ?? 0), 0)}. you'll
+                have 24 hours to use it, or until the offer ends if that's sooner, and
+                you can only use it once.
+              </InfoBubble>
 
-        <div className="d-flex gap-2 mt-4">
-          <MenuActionBtn
-            icon="check"
-            onClick={closeRedeemModal}
-            text="Got it"
-            />
-        </div>
-      </Modal>
+              {redeemError && (
+                <div className="infoBubble red text-start mb-3 m-0" role="alert">
+                  {redeemError}
+                </div>
+              )}
+
+              <div className="d-flex gap-1 mt-3">
+                <RippleButton
+                  type="button"
+                  className="metro-list-btn flex-grow-1 m-0 joinLeft justify-content-center"
+                  onClick={closeRedeem}
+                  disabled={isRedeeming}
+                >
+                  <span className="button-text">cancel</span>
+                </RippleButton>
+                <RippleButton
+                  type="button"
+                  className="metro-list-btn flex-grow-1 m-0 joinRight justify-content-center"
+                  style={{
+                    backgroundColor: "var(--primary)",
+                    color: "var(--onPrimary)",
+                  }}
+                  onClick={confirmRedeem}
+                  disabled={isRedeeming}
+                >
+                  <span className="button-text">
+                    {isRedeeming ? "adding..." : "confirm"}
+                  </span>
+                </RippleButton>
+              </div>
+            </>
+          )}
+        </Modal>,
+        document.body
+      )}
     </>
   );
 }

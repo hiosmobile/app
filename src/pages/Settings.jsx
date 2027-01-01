@@ -31,15 +31,6 @@ export default function Settings() {
   const [modalStatus, setModalStatus] = useState({ type: "", message: "" });
   const [isLoading, setIsLoading] = useState(false);
 
-  // Greeting Logic
-  const getGreeting = () => {
-    const hrs = new Date().getHours();
-    if (hrs < 12) return "Good Morning";
-    if (hrs <= 17) return "Good Afternoon";
-    return "Good Evening";
-  };
-  const firstName = currentUser?.displayName?.split(" ")[0] || "Member";
-
   const handleLogout = async () => {
     try {
       await logout();
@@ -70,7 +61,7 @@ export default function Settings() {
         message: "Name updated successfully!",
       });
       setTimeout(closeModal, 1500);
-    } catch (error) {
+    } catch {
       setModalStatus({ type: "error", message: "Failed to update name." });
     } finally {
       setIsLoading(false);
@@ -93,7 +84,7 @@ export default function Settings() {
         message: "Password updated successfully!",
       });
       setTimeout(closeModal, 1500);
-    } catch (error) {
+    } catch {
       setModalStatus({
         type: "error",
         message: "Error: Current password incorrect.",
@@ -115,7 +106,7 @@ export default function Settings() {
       await reauthenticateWithCredential(currentUser, credential);
       await deleteUser(currentUser);
       navigate("/");
-    } catch (error) {
+    } catch {
       setModalStatus({ type: "error", message: "Error: Password incorrect." });
     } finally {
       setIsLoading(false);
@@ -199,21 +190,18 @@ export default function Settings() {
               />
             </Card>
 
-            <Card className="mt-2" title="General">
-              <MenuActionBtn
-                icon="dashboard_customize"
-                text="Apps and websites"
-                className="full"
-                onClick={() => navigate("/settings/apps")}
-              />
-            </Card>
-
             <Card className="mt-2" title="Updates and more">
               <MenuActionBtn
                 icon="system_update"
                 text="Updates"
                 className="joinTop"
                 onClick={() => navigate("/settings/updates")}
+              />
+              <MenuActionBtn
+                icon="new_releases"
+                text="What's new"
+                className="joinMiddle"
+                onClick={() => navigate("/whats-new")}
               />
               <MenuActionBtn
                 icon="info"

@@ -1,73 +1,94 @@
-import React, { useContext } from "react";
+import React from "react";
 import {
   Card,
   PageHeader,
-  MenuActionBtn,
   Row,
   Col,
   Switch,
   InfoBubble,
 } from "../../../components/HiMaterial";
-import { ThemeContext } from "../../../components/ThemeContext";
-import { Info } from "lucide-react";
+import { useSynced } from "../../features/sync/syncPrefs";
+
+function SyncCard({ id, title, label, icon, heading, className = "", children }) {
+  const [on, setOn] = useSynced(id);
+  return (
+    <Card title={title} className={`metro-anim-list-item ${className}`}>
+      <Switch label={label} checked={on} onChange={setOn} className="joinTop" />
+      <InfoBubble icon={icon} title={heading} className="joinBottom">
+        {children}
+      </InfoBubble>
+    </Card>
+  );
+}
 
 export default function Sync() {
-  const { syncEnabled, setSyncEnabled } = useContext(ThemeContext);
-
   return (
     <main className="container mt-4 mb-5">
-      <Row className="mb-1">
+      <Row>
         <Col size={12}>
           <PageHeader
             title="Backup and sync"
-            subtitle="Choose what settings to sync with your HiAccount below."
-            className="metro-anim-list-item delay-1"
+            subtitle="Choose what this device shares with your HiAccount."
+            className="joinTop pb-3 metro-anim-list-item delay-1"
           />
         </Col>
       </Row>
 
       <Row className="g-1">
         <Col size={12} md={6}>
-          <Card title="Appearance" className="metro-anim-list-item delay-2">
-            <Switch
-              label="Sync appearance"
-              checked={syncEnabled}
-              onChange={setSyncEnabled}
-              className="joinTop"
-            />
-            <InfoBubble
-              icon="palette"
-              title="Sync your themes like a pro."
-              className="joinBottom"
-            >
-              Save your Harmony appearance preferences with your HiAccount so they
-              auto-apply on all your devices with Harmony installed. How fancy is
-              that?!
-            </InfoBubble>
-          </Card>
+          <SyncCard
+            id="appearance"
+            title="Appearance"
+            label="Sync appearance"
+            icon="palette"
+            heading="Your theme, everywhere."
+            className="joinMiddle delay-2"
+          >
+            Your wallpaper, colours and glass.
+          </SyncCard>
+          <SyncCard
+            id="home"
+            title="Home page"
+            label="Sync home page"
+            icon="dashboard"
+            heading="Your tiles and cards."
+            className="joinMiddle mt-1 delay-3"
+          >
+            What's on your home page and where it goes. Turn this off to give this
+            device a layout of its own.
+          </SyncCard>
         </Col>
 
         <Col size={12} md={6}>
-          <Card className="metro-anim-list-item delay-3">
-            <InfoBubble
-              icon="backup"
-              title="This is cool, isn't it?!"
-              className="joinTop"
-            >
-              Something we think our loyal users deserve is to be able to sync
-              all their preferences with their HiAccount. That's what accounts
-              are for, right?
-            </InfoBubble>
+          <SyncCard
+            id="weather"
+            title="Weather"
+            label="Sync weather place"
+            icon="partly_cloudy_day"
+            heading="The place you choose."
+            className="joinMiddle delay-4"
+          >
+            Only a place you've searched for is shared. A device that follows its
+            own location keeps that to itself.
+          </SyncCard>
+          <SyncCard
+            id="accessibility"
+            title="Ease of access"
+            label="Sync ease of access"
+            icon="accessibility"
+            heading="Text, contrast and movement."
+            className="joinMiddle mt-1 delay-5"
+          >
+            Turn this off if one device needs different settings, like larger text
+            on your phone.
+          </SyncCard>
+        </Col>
 
-            <InfoBubble
-              icon="dashboard"
-              title="More syncs coming soon"
-              className="joinBottom"
-            >
-              We're still in the process of adding more ways to sync Harmony with
-              your HiAccount, so watch this space as we progress with our
-              updates! We plan to very soon add a toggle for syncing the
-              dashboard.
+        <Col size={12}>
+          <Card className="joinBottom metro-anim-list-item delay-6">
+            <InfoBubble icon="cloud_sync" title="Your account comes first." className="full">
+              When you turn something on, this device switches to what's saved in your
+              HiAccount. Other devices pick up changes the next time they open the app.
             </InfoBubble>
           </Card>
         </Col>

@@ -1,34 +1,16 @@
-import React, { useEffect, useState } from "react";
-import { App } from "@capacitor/app";
-import { Capacitor } from "@capacitor/core";
+import React from "react";
 import { PageHeader, Card, Row, Col, InfoBubble } from "../../../components/HiMaterial";
-import logoNew from "../../assets/pics/logos/logo_harmony.jpeg";
-import pkg from "../../../package.json";
+import logoNew from "../../assets/pics/logos/logo_new.png";
+import { APP_VERSION } from "../../utils/version";
 
 export default function About() {
-  const [appVersion, setAppVersion] = useState("Loading...");
-
-  useEffect(() => {
-    const getVersion = async () => {
-      // Check if we are running on a Native Device (Android/iOS)
-      if (Capacitor.isNativePlatform()) {
-        const info = await App.getInfo();
-        setAppVersion(`${info.version} (${info.build})`);
-      } else {
-        // Fallback for Web/Browser using package.json
-        setAppVersion(`${pkg.version}`);
-      }
-    };
-    getVersion();
-  }, []);
-
   return (
     <main className="container mt-4 mb-5">
       <Row>
         <Col size={12}>
           <PageHeader
             title="About"
-            subtitle="Find out the technical details about Harmony below."
+            subtitle="Find out the technical details about HiOSMobile below."
             className="pb-3 joinTop"
           />
         </Col>
@@ -45,15 +27,15 @@ export default function About() {
             />
           </Card>
           <Card className="joinBottom">
-            <InfoBubble className="full" title="Harmony by The Highland Cafe™">
+            <InfoBubble className="full" title="HiOSMobile by The Highland Cafe™">
               <h5 className="card-title mb-0">Version</h5>
-              <p className="card-text">{appVersion}</p>
+              <p className="card-text">{APP_VERSION}</p>
               <hr></hr>
               <h5 className="card-title mb-0">HiMaterial Version</h5>
-              <p className="card-text">8</p>
+              <p className="card-text">9</p>
             </InfoBubble>
             <p className="mt-4 small mb-0">
-              This webapp was made entirely with ReactJS.
+              This app was made with ReactJS. It runs on the web, and you can install it on Android, iOS and desktop.
             </p>
           </Card>
         </Col>

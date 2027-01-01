@@ -1,232 +1,125 @@
+// The front door: logging in and signing up
 import React, { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import {
-  Card,
-  Row,
-  Col,
-  InfoBubble,
-  TextInput,
-  RippleButton,
-  GoogleAuthButton,
-} from "../../components/HiMaterial";
+import { useNavigate } from "react-router-dom";
+import { Card, Row, Col, InfoBubble, GoogleAuthButton, Pivot } from "../../components/HiMaterial";
+import { Field, Fields, FormError, PasswordField, SubmitBtn } from "../../components/forms/FormKit";
 import { useAuth } from "../AuthContext";
+import { getAuthErrorMessage } from "../utils/authErrors";
+import "./auth.css";
 
-export default function Gateway() {
+const greeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  return hour <= 17 ? "Good afternoon" : "Good evening";
+};
+
+export default function Gateway({ initialTab = "login" }) {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { login, signup, logout, loginWithGoogle } = useAuth();
+  const { login, signup, loginWithGoogle } = useAuth();
 
-  const [activeMainTab, setActiveMainTab] = useState("login");
-
-  // Shared form state
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [tab, setTab] = useState(initialTab);
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [successMessage, setSuccessMessage] = useState(location.state?.message || "");
+  const [busy, setBusy] = useState("");
 
-  const mainTabs = [
-    { id: "login", label: "Log-in" },
-    { id: "signup", label: "Sign-up" },
+  const tabs = [
+    { id: "login", label: "Log-in", description: `${greeting()}! Welcome to HiOSMobile.` },
+    { id: "signup", label: "Sign-up", description: "Create your HiAccount to begin your journey with us." },
   ];
 
-  const getGreeting = () => {
-    const hrs = new Date().getHours();
-    if (hrs < 12) return "Good Morning";
-    if (hrs <= 17) return "Good Afternoon";
-    return "Good Evening";
-  };
-
-  const greeting = getGreeting();
-
-  const handleTabSwitch = (tabId) => {
-    setActiveMainTab(tabId);
+  const set = (field) => (value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
     setError("");
-    setSuccessMessage("");
-    setName("");
-    setEmail("");
-    setPassword("");
   };
 
-  const handleLogin = async (e) => {
+  // The name and email are kept, for anyone who picked the wrong tab
+  const changeTab = (next) => {
+    setTab(next);
+    setError("");
+    setForm((prev) => ({ ...prev, password: "" }));
+  };
+
+  // Once signed in, the app shows the page at this address by itself
+  const run = async (kind, action) => {
+    if (busy) return;
+    setBusy(kind);
+    setError("");
+    try {
+      await action();
+    } catch (err) {
+      console.error(`${kind} error:`, err);
+      setError(getAuthErrorMessage(err, kind));
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const handleSubmit = (e) => {
     e.preventDefault();
-    setError("");
-    setIsLoading(true);
-
-    try {
-      await login(email, password);
-      navigate("/");
-    } catch (err) {
-      setError("Failed to log in. Please check your credentials.");
-      setIsLoading(false);
-    }
+    const email = form.email.trim();
+    if (tab === "login") run("login", () => login(email, form.password));
+    else run("signup", () => signup(email, form.password, form.name.trim()));
   };
 
-  const handleSignup = async (e) => {
-    e.preventDefault();
-    setError("");
-    setIsLoading(true);
-
-    try {
-      await signup(email, password, name);
-      await logout();
-
-      // Switch to login tab and show success message
-      setSuccessMessage("Account created! Please check your email to verify your account before logging in.");
-      setActiveMainTab("login");
-      setName("");
-      setEmail("");
-      setPassword("");
-      setIsLoading(false);
-    } catch (err) {
-      setError("Failed to create account. Email may already be in use.");
-      setIsLoading(false);
-    }
-  };
-
-  const handleGoogleLogin = async () => {
-    setError("");
-    setIsLoading(true);
-
-    try {
-      await loginWithGoogle();
-      navigate("/");
-    } catch (err) {
-      setError("Failed to log in with Google.");
-      setIsLoading(false);
-    }
-  };
+  const google = (
+    <GoogleAuthButton
+      onClick={() => run("google", loginWithGoogle)}
+      disabled={!!busy}
+      text={busy === "google" ? "Waiting for Google..." : "Continue with Google"}
+      className="hios-google"
+    />
+  );
 
   return (
-    <main className="container mt-4 mb-5">
-      <Row>
-        <Col size={12}>
-          <Card className="joinTop metro-anim-list-item delay-1" bodyClass="p-4">
-            <Row className="align-items-center">
-              <Col className="text-start">
-                <p
-                  className="blue-h2 mb-0"
-                  style={{
-                    lineHeight: "1.2",
-                  }}
-                >
-                  {greeting}!
-                </p>
-                <p className="gradientHeadingSmall mb-0">Welcome to Harmony!</p>
-              </Col>
-            </Row>
-          </Card>
-        </Col>
-      </Row>
-
-      <Row className="g-1">
-        <Col size={12}>
-          <Card className="joinMiddle metro-anim-list-item delay-2" bodyClass="p-2">
-            <div className="sub-nav-pills-header">
-              {mainTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  className={`sub-header-tab ripple-button metro-anim-list-item ${activeMainTab === tab.id ? "active" : ""}`}
-                  onClick={() => handleTabSwitch(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </Card>
-        </Col>
-      </Row>
-
-      <div className="tab-content">
-        {activeMainTab === "login" && (
+    <main className="container mt-4 mb-5 hios-auth">
+      <Pivot
+        tabs={tabs}
+        value={tab}
+        onChange={changeTab}
+        className="joinTop metro-anim-list-item delay-1"
+      >
+        {tab === "login" && (
           <Row className="g-1">
             <Col size={12} md={6}>
-              <Card title="Log-in with email" className="joinBottomLeft metro-anim-list-item delay-3">
-                {successMessage && (
-                  <InfoBubble
-                    icon="check"
-                    title={successMessage}
-                    className="full"
+              <Card title="Log-in with email" className="joinBottomLeft metro-anim-list-item delay-2">
+                <form onSubmit={handleSubmit}>
+                  <Fields>
+                    <Field
+                      label="email address"
+                      type="email"
+                      autoComplete="username"
+                      value={form.email}
+                      onChange={set("email")}
+                    />
+                    <PasswordField
+                      autoComplete="current-password"
+                      value={form.password}
+                      onChange={set("password")}
+                    />
+                  </Fields>
+                  <FormError>{error}</FormError>
+                  <SubmitBtn
+                    icon="login"
+                    text="Continue"
+                    sending={busy === "login"}
+                    sendingText="Logging in..."
+                    disabled={!!busy}
                   />
-                )}
-
-                {error && (
-                  <InfoBubble icon="error" title={error} className="full" />
-                )}
-
-                <form
-                  onSubmit={handleLogin}
-                  style={{ display: "flex", flexDirection: "column" }}
-                >
-                  <TextInput
-                    type="email"
-                    className="joinTop"
-                    placeholder="email address"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-
-                  <TextInput
-                    type="password"
-                    className="joinMiddle"
-                    placeholder="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-
-                  <RippleButton
-                    className="metro-list-btn button joinBottom"
-                    type="submit"
-                    disabled={isLoading}
-                  >
-                    <span className="material-symbols-rounded">login</span>
-                    <span className="button-text">
-                      {isLoading ? "Logging in..." : "Continue"}
-                    </span>
-                  </RippleButton>
                 </form>
-
                 <button
                   type="button"
-                  className="btn btn-link mx-auto d-block mt-3"
-                  style={{
-                    textDecoration: "none",
-                    fontWeight: "500",
-                    color: "var(--error)",
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => navigate("/forgot-password")}
+                  className="hios-text-btn"
+                  onClick={() => navigate("/forgot-password", { state: { email: form.email.trim() } })}
                 >
                   Forgot your password?
                 </button>
-
-                <div
-                  style={{
-                    textAlign: "center",
-                    margin: "20px 0",
-                    opacity: 0.5,
-                    fontWeight: "bold",
-                  }}
-                >
-                  — OR —
-                </div>
-
-                <GoogleAuthButton
-                  onClick={handleGoogleLogin}
-                  disabled={isLoading}
-                  text="Continue with Google"
-                  className="rippleButton"
-                />
+                <h5 className="card-title">or</h5>
+                {google}
               </Card>
             </Col>
 
             <Col size={12} md={6}>
-              <Card className="joinBottomRight-mobile metro-anim-list-item delay-4">
+              <Card className="joinBottomRight-mobile metro-anim-list-item delay-3">
                 <InfoBubble
                   icon="flare"
                   title="Your HiAccount, for all of HiEnterprises™."
@@ -255,131 +148,74 @@ export default function Gateway() {
           </Row>
         )}
 
-        {activeMainTab === "signup" && (
+        {tab === "signup" && (
           <Row className="g-1">
             <Col size={12} md={6}>
-              <Card title="Sign-up with email" className="joinBottomLeft metro-anim-list-item delay-3">
-                {error && (
-                  <div
-                    className="infoBubble text-start mb-2"
-                    style={{
-                      backgroundColor: "var(--errorContainer)",
-                      color: "var(--onErrorContainer)",
-                      padding: "16px",
-                      borderRadius: "16px",
-                    }}
-                  >
-                    {error}
-                  </div>
-                )}
-
-                <form
-                  onSubmit={handleSignup}
-                  style={{ display: "flex", flexDirection: "column" }}
-                >
-                  <TextInput
-                    type="text"
-                    className="joinTop"
-                    placeholder="first and last name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
+              <Card title="Sign-up with email" className="joinBottomLeft metro-anim-list-item delay-2">
+                <form onSubmit={handleSubmit}>
+                  <Fields>
+                    <Field
+                      label="first and last name"
+                      autoComplete="name"
+                      value={form.name}
+                      onChange={set("name")}
+                    />
+                    <Field
+                      label="email address"
+                      type="email"
+                      autoComplete="username"
+                      value={form.email}
+                      onChange={set("email")}
+                    />
+                    <PasswordField
+                      label="password (at least 6 characters)"
+                      autoComplete="new-password"
+                      minLength={6}
+                      value={form.password}
+                      onChange={set("password")}
+                    />
+                  </Fields>
+                  <FormError>{error}</FormError>
+                  <SubmitBtn
+                    icon="how_to_reg"
+                    text="Create HiAccount"
+                    sending={busy === "signup"}
+                    sendingText="Creating..."
+                    disabled={!!busy}
                   />
-
-                  <TextInput
-                    type="email"
-                    className="joinMiddle"
-                    placeholder="email address"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-
-                  <TextInput
-                    type="password"
-                    className="joinMiddle"
-                    placeholder="password (> 6 characters)"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    minLength="6"
-                  />
-
-                  <RippleButton
-                    className="metro-list-btn button roundedImage joinBottom"
-                    type="submit"
-                    disabled={isLoading}
-                  >
-                    <span className="material-symbols-rounded">how_to_reg</span>
-                    <span className="button-text">
-                      {isLoading ? "Creating..." : "Create HiAccount"}
-                    </span>
-                  </RippleButton>
                 </form>
-
-                <div
-                  style={{
-                    textAlign: "center",
-                    margin: "20px 0",
-                    opacity: 0.5,
-                    fontWeight: "bold",
-                  }}
-                >
-                  — OR —
-                </div>
-
-                <p className="text-center mb-2">Create a HiAccount using your Google account.</p>
-                <GoogleAuthButton
-                  onClick={handleGoogleLogin}
-                  disabled={isLoading}
-                  text="Continue with Google"
-                  className="rippleButton metro-anim-list-item"
-                />
+                <h5 className="card-title mt-4">or</h5>
+                {google}
               </Card>
             </Col>
 
             <Col size={12} md={6}>
-              <Card title="What can Harmony do?" className="joinBottomRight-mobile metro-anim-list-item delay-4">
-                <InfoBubble
-                  icon="dashboard"
-                  title="Your dashboard."
-                  className="joinTop"
-                >
-                  Harmony has a beautiful dashboard for you to see all your HiCafe™
+              <Card
+                title="What can HiOSMobile do?"
+                className="joinBottomRight-mobile metro-anim-list-item delay-3"
+              >
+                <InfoBubble icon="dashboard" title="Your dashboard." className="joinTop">
+                  HiOSMobile has a beautiful dashboard for you to see all your HiCafe™
                   info at a glance.
                 </InfoBubble>
-
-                <InfoBubble
-                  icon="restaurant"
-                  title="Your HiCafe™, your way."
-                  className="joinMiddle"
-                >
+                <InfoBubble icon="restaurant" title="Your HiCafe™, your way." className="joinMiddle">
                   Browse menus, order ahead, and book tables at The Highland Cafe™
                   and CafeFiesta™.
                 </InfoBubble>
-
-                <InfoBubble
-                  icon="hotel"
-                  title="Your weB&B stays"
-                  className="joinMiddle"
-                >
+                <InfoBubble icon="hotel" title="Your weB&B stays" className="joinMiddle">
                   Manage your hotel reservations, check in digitally, and access
                   your mobile room key.
                 </InfoBubble>
-
-                <InfoBubble
-                  icon="award_star"
-                  title="Rewards with HiRewards™"
-                  className="joinBottom"
-                >
+                <InfoBubble icon="award_star" title="Rewards with HiRewards™" className="joinBottom">
                   Earn points on every purchase and unlock exclusive discounts
-                  across all our locations. When you create a HiAccount, you get access to <i>the</i> best rewards platform on the planet.
+                  across all our locations. When you create a HiAccount, you get
+                  access to <i>the</i> best rewards platform on the planet.
                 </InfoBubble>
               </Card>
             </Col>
           </Row>
         )}
-      </div>
+      </Pivot>
     </main>
   );
 }

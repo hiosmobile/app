@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { showMessage } from "../../components/MessageDialog";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   updateProfile,
@@ -7,39 +8,56 @@ import {
   reauthenticateWithCredential,
   EmailAuthProvider,
 } from "firebase/auth";
+import { doc, setDoc, getDoc } from "firebase/firestore";
+import { db } from "../firebase";
 import { useAuth } from "../AuthContext";
+import Cropper from "react-easy-crop"; // <-- The new cropper library
 import {
-  Card,
-  Row,
-  Col,
-  PageHeader,
-  MenuActionBtn,
-  InfoBubble,
-  ProfileHeader,
-  Modal,
-  RippleButton,
+  Card, Row, Col, PageHeader, MenuActionBtn,
+  ProfileHeader, Modal, RippleButton,
 } from "../../components/HiMaterial";
 
 export default function Profile() {
   const navigate = useNavigate();
   const { currentUser, logout } = useAuth();
 
-  // Modal State Management
-  const [activeModal, setActiveModal] = useState(null); // 'name', 'password', 'delete', or null
+  const fileInputRef = useRef(null);
+
+  // General State
+  const [activeModal, setActiveModal] = useState(null);
   const [passwordInput, setPasswordInput] = useState("");
   const [newPasswordInput, setNewPasswordInput] = useState("");
   const [nameInput, setNameInput] = useState("");
   const [modalStatus, setModalStatus] = useState({ type: "", message: "" });
   const [isLoading, setIsLoading] = useState(false);
+  const [profilePic, setProfilePic] = useState(null);
 
-  // Greeting Logic
-  const getGreeting = () => {
-    const hrs = new Date().getHours();
-    if (hrs < 12) return "Good Morning";
-    if (hrs <= 17) return "Good Afternoon";
-    return "Good Evening";
-  };
-  const firstName = currentUser?.displayName?.split(" ")[0] || "Member";
+  // Cropper State
+  const [rawImage, setRawImage] = useState(null);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+
+  useEffect(() => {
+    const fetchProfilePic = async () => {
+      if (!currentUser) return;
+      try {
+        const userDoc = await getDoc(doc(db, "users", currentUser.uid));
+        if (userDoc.exists() && userDoc.data().photoString) {
+          setProfilePic(userDoc.data().photoString);
+          return;
+        }
+        if (currentUser.photoURL) {
+          let highResPic = currentUser.photoURL;
+          if (highResPic.includes("=s96-c")) highResPic = highResPic.replace("=s96-c", "=s400-c");
+          setProfilePic(highResPic);
+        }
+      } catch (err) {
+        console.error("Error fetching profile pic:", err);
+      }
+    };
+    fetchProfilePic();
+  }, [currentUser]);
 
   const handleLogout = async () => {
     try {
@@ -56,9 +74,68 @@ export default function Profile() {
     setNewPasswordInput("");
     setNameInput("");
     setModalStatus({ type: "", message: "" });
+    setRawImage(null); // Clear cropper state
   };
 
-  // --- ACTIONS ---
+  // 1. User picks a file, we load it into rawImage, and open the Crop Modal
+  const onFileChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      showMessage("Image is too large. Please choose an image under 5MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      setRawImage(event.target.result);
+      setActiveModal("crop");
+    };
+  };
+
+  const onCropComplete = useCallback((croppedArea, croppedAreaPixels) => {
+    setCroppedAreaPixels(croppedAreaPixels);
+  }, []);
+
+  // 2. User confirms the crop, we draw exactly what they cropped and save to Firestore
+  const handleSaveCrop = async () => {
+    if (!rawImage || !croppedAreaPixels) return;
+    setIsLoading(true);
+
+    try {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      const image = new Image();
+      image.src = rawImage;
+
+      await new Promise((resolve) => (image.onload = resolve));
+
+      // Force output to 150x150 so it stays perfectly small for Firestore
+      canvas.width = 150;
+      canvas.height = 150;
+
+      ctx.drawImage(
+        image,
+        croppedAreaPixels.x, croppedAreaPixels.y,
+        croppedAreaPixels.width, croppedAreaPixels.height,
+        0, 0,
+        150, 150
+      );
+
+      const base64String = canvas.toDataURL("image/jpeg", 0.6);
+
+      await setDoc(doc(db, "users", currentUser.uid), { photoString: base64String }, { merge: true });
+      setProfilePic(base64String);
+      closeModal();
+    } catch {
+      showMessage("Failed to upload profile picture. Ensure you are connected to the internet.");
+    } finally {
+      setIsLoading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
 
   const handleNameChange = async (e) => {
     e.preventDefault();
@@ -66,12 +143,9 @@ export default function Profile() {
     setIsLoading(true);
     try {
       await updateProfile(currentUser, { displayName: nameInput });
-      setModalStatus({
-        type: "success",
-        message: "Name updated successfully!",
-      });
+      setModalStatus({ type: "success", message: "Name updated successfully!" });
       setTimeout(closeModal, 1500);
-    } catch (error) {
+    } catch {
       setModalStatus({ type: "error", message: "Failed to update name." });
     } finally {
       setIsLoading(false);
@@ -83,22 +157,13 @@ export default function Profile() {
     setModalStatus({ type: "", message: "" });
     setIsLoading(true);
     try {
-      const credential = EmailAuthProvider.credential(
-        currentUser.email,
-        passwordInput,
-      );
+      const credential = EmailAuthProvider.credential(currentUser.email, passwordInput);
       await reauthenticateWithCredential(currentUser, credential);
       await updatePassword(currentUser, newPasswordInput);
-      setModalStatus({
-        type: "success",
-        message: "Password updated successfully!",
-      });
+      setModalStatus({ type: "success", message: "Password updated successfully!" });
       setTimeout(closeModal, 1500);
-    } catch (error) {
-      setModalStatus({
-        type: "error",
-        message: "Error: Current password incorrect.",
-      });
+    } catch {
+      setModalStatus({ type: "error", message: "Error: Current password incorrect." });
     } finally {
       setIsLoading(false);
     }
@@ -109,19 +174,18 @@ export default function Profile() {
     setModalStatus({ type: "", message: "" });
     setIsLoading(true);
     try {
-      const credential = EmailAuthProvider.credential(
-        currentUser.email,
-        passwordInput,
-      );
+      const credential = EmailAuthProvider.credential(currentUser.email, passwordInput);
       await reauthenticateWithCredential(currentUser, credential);
       await deleteUser(currentUser);
       navigate("/");
-    } catch (error) {
+    } catch {
       setModalStatus({ type: "error", message: "Error: Password incorrect." });
     } finally {
       setIsLoading(false);
     }
   };
+
+  const isAdmin = currentUser?.email === "jefaar80@gmail.com";
 
   return (
     <>
@@ -137,211 +201,159 @@ export default function Profile() {
         </Row>
 
         <Row className="g-1">
-          {/* Left Column: Account Profile */}
+          {/* --- LEFT COLUMN --- */}
           <Col size={12} md={6}>
+            <input
+              type="file" accept="image/*" ref={fileInputRef}
+              style={{ opacity: 0, position: "absolute", zIndex: -1, width: "1px", height: "1px" }}
+              onChange={onFileChange}
+            />
+
             <ProfileHeader
               name={currentUser?.displayName}
               email={currentUser?.email}
+              photoURL={profilePic}
+              onPfpClick={() => !isLoading && fileInputRef.current.click()}
+              isUploading={isLoading}
               className="joinMiddle metro-anim-list-item delay-2"
+              actions={[
+                { icon: "badge", text: "Change name", onClick: () => setActiveModal("name") },
+                { icon: "password", text: "Change password", onClick: () => setActiveModal("password") },
+                { icon: "logout", text: "Log out", onClick: handleLogout },
+              ]}
             />
-            <Card className="joinBottomLeft metro-anim-list-item delay-3" title="Profile settings">
+
+            <Card className="joinBottomLeft  metro-anim-list-item delay-3" title="Your experience">
               <div className="text-start mt-1">
-                <MenuActionBtn
-                  icon="badge"
-                  text="Change name"
-                  className="joinTop"
-                  onClick={() => setActiveModal("name")}
-                />
-                <MenuActionBtn
-                  icon="password"
-                  text="Change password"
-                  className="joinMiddle"
-                  onClick={() => setActiveModal("password")}
-                />
-                <MenuActionBtn
-                  icon="logout"
-                  text="Log-out"
-                  className="joinMiddle"
-                  onClick={handleLogout}
-                />
-                <MenuActionBtn
-                  icon="warning"
-                  text="Delete HiAccount"
-                  className="red joinBottom"
-                  onClick={() => setActiveModal("delete")}
-                />
+                <MenuActionBtn icon="palette" text="Themes" className="joinTop" onClick={() => navigate("/settings/appearance")} />
+                <MenuActionBtn icon="accessibility" text="Ease of access" className="joinMiddle" onClick={() => navigate("/settings/accessibility")} />
+                <MenuActionBtn icon="cloud_sync" text="Backup and sync" className="joinBottom" onClick={() => navigate("/settings/sync")} />
               </div>
             </Card>
           </Col>
 
-          {/* Right Column: Settings Categories */}
+          {/* --- RIGHT COLUMN --- */}
           <Col size={12} md={6}>
-            <Card title="Sync your settings" className="rightColJoinTop metro-anim-list-item delay-4">
-              <MenuActionBtn
-                icon="cloud_sync"
-                  text="Backup and sync"
-                onClick={() => navigate("/settings/sync")}
-                />
+
+            {isAdmin && (
+              <Card title="For staff" className="rightColJoinTop metro-anim-list-item delay-4">
+                <MenuActionBtn icon="admin_panel_settings" text="Admin Dash" onClick={() => navigate("/admin")} />
+              </Card>
+            )}
+
+            <Card title="Support & Legal" className={isAdmin ? "joinMiddle metro-anim-list-item delay-5" : "rightColJoinTop metro-anim-list-item delay-5"}>
+              <div className="text-start mt-1">
+                <MenuActionBtn icon="help" text="Help" className="joinTop" onClick={() => navigate("/help")} />
+                <MenuActionBtn icon="new_releases" text="What's new" className="joinMiddle" onClick={() => navigate("/whats-new")} />
+                <MenuActionBtn icon="system_update" text="Updates" className="joinMiddle" onClick={() => navigate("/settings/updates")} />
+                <MenuActionBtn icon="info" text="About" className="joinMiddle" onClick={() => navigate("/settings/about")} />
+                <MenuActionBtn icon="security" text="Privacy" className="joinBottom" onClick={() => navigate("/settings/privacy")} />
+              </div>
             </Card>
 
-            <Card title="Customisation" className="joinMiddle metro-anim-list-item delay-5">
-              <MenuActionBtn
-                icon="palette"
-                text="Look and feel"
-                className="joinTop"
-                onClick={() => navigate("/settings/appearance")}
-              />
-              <MenuActionBtn
-                icon="accessibility"
-                text="Ease of access"
-                className="joinBottom"
-                onClick={() => navigate("/settings/accessibility")}
-              />
-            </Card>
-
-            <Card className="joinBottomRight metro-anim-list-item delay-6" title="Updates and more">
-              <MenuActionBtn
-                icon="help"
-                text="Help"
-                className="joinTop"
-                onClick={() => navigate("/help")}
-              />
-              <MenuActionBtn
-                icon="info"
-                text="About"
-                className="joinMiddle"
-                onClick={() => navigate("/settings/about")}
-              />
-              <MenuActionBtn
-                icon="security"
-                text="Privacy policy"
-                className="joinBottom"
-                onClick={() => navigate("/settings/privacy")}
-              />
+            <Card className="joinBottomRight metro-anim-list-item delay-6" title="The danger zone">
+               <MenuActionBtn icon="warning" text="Delete HiAccount" className="red" onClick={() => setActiveModal("delete")} />
             </Card>
           </Col>
         </Row>
       </main>
 
-      {/* Dynamic Modal Overlay */}
+      {/* Main Settings Modals */}
       <Modal
-        isOpen={!!activeModal}
+        isOpen={!!activeModal && activeModal !== "crop"}
         appName="Account Settings"
-        title={
-          activeModal === "name"
-            ? "Change Name"
-            : activeModal === "password"
-              ? "Change Password"
-              : activeModal === "delete"
-                ? "Delete Account"
-                : ""
-        }
+        title={ activeModal === "name" ? "Change Name" : activeModal === "password" ? "Change Password" : activeModal === "delete" ? "Delete Account" : "" }
       >
         {modalStatus.message && (
           <div
             className="infoBubble text-start mb-3"
             style={{
-              backgroundColor:
-                modalStatus.type === "success"
-                  ? "var(--primaryContainer)"
-                  : "var(--errorContainer)",
-              color:
-                modalStatus.type === "success"
-                  ? "var(--onPrimaryContainer)"
-                  : "var(--onErrorContainer)",
+              backgroundColor: modalStatus.type === "success" ? "var(--primaryContainer)" : "var(--errorContainer)",
+              color: modalStatus.type === "success" ? "var(--onPrimaryContainer)" : "var(--onErrorContainer)",
             }}
           >
             {modalStatus.message}
           </div>
         )}
 
-        <form
-          onSubmit={
-            activeModal === "name"
-              ? handleNameChange
-              : activeModal === "password"
-                ? handlePasswordChange
-                : handleDeleteAccount
-          }
-          style={{ display: "flex", flexDirection: "column", gap: "10px" }}
-        >
+        <form onSubmit={activeModal === "name" ? handleNameChange : activeModal === "password" ? handlePasswordChange : handleDeleteAccount} style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
           {activeModal === "name" && (
-            <input
-              type="text"
-              className="form-control"
-              placeholder="New Full Name"
-              value={nameInput}
-              onChange={(e) => setNameInput(e.target.value)}
-              required
-            />
+            <input type="text" className="form-control full" placeholder="New Full Name" value={nameInput} onChange={(e) => setNameInput(e.target.value)} required />
           )}
 
           {activeModal === "password" && (
             <>
-              <input
-                type="password"
-                className="form-control"
-                placeholder="Current Password"
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                required
-              />
-              <input
-                type="password"
-                className="form-control"
-                placeholder="New Password"
-                value={newPasswordInput}
-                onChange={(e) => setNewPasswordInput(e.target.value)}
-                required
-                minLength="6"
-              />
+              <input type="password" className="form-control joinTop" placeholder="Current Password" value={passwordInput} onChange={(e) => setPasswordInput(e.target.value)} required />
+              <input type="password" className="form-control joinBottom" placeholder="New Password" value={newPasswordInput} onChange={(e) => setNewPasswordInput(e.target.value)} required minLength="6" />
             </>
           )}
 
           {activeModal === "delete" && (
             <>
-              <p className="text-start text-muted mb-2">
-                This is permanent. Enter your password to confirm deletion.
-              </p>
-              <input
-                type="password"
-                className="form-control"
-                placeholder="Confirm Password"
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                required
-              />
+              <p className="text-start text-muted mb-2">This is permanent. Enter your password to confirm deletion.</p>
+              <input type="password" className="form-control full" placeholder="Confirm Password" value={passwordInput} onChange={(e) => setPasswordInput(e.target.value)} required />
             </>
           )}
 
           <div className="d-flex gap-1 mt-4">
-            <button
-              type="button"
-              className="joinLeft navButtonInactive flex-grow-1"
-              onClick={closeModal}
-              disabled={isLoading}
-              style={{ width: "100px" }}
-            >
-              Cancel
-            </button>
+            <button type="button" className="joinLeft navButtonInactive flex-grow-1" onClick={closeModal} disabled={isLoading} style={{ width: "100px" }}>Cancel</button>
             <RippleButton
-              type="submit"
-              className="joinRight form-button m-0 flex-grow-1"
-              style={{
-                backgroundColor:
-                  activeModal === "delete" ? "var(--error)" : "var(--primary)",
-                color: "var(--onPrimary)",
-              }}
+              type="submit" className="joinRight form-button m-0 flex-grow-1"
+              style={{ backgroundColor: activeModal === "delete" ? "var(--error)" : "var(--primary)", color: "var(--onPrimary)" }}
               disabled={isLoading}
             >
-              {isLoading
-                ? "Processing..."
-                : activeModal === "delete"
-                  ? "Delete Forever"
-                  : "Save Changes"}
+              {isLoading ? "Processing..." : activeModal === "delete" ? "Delete Forever" : "Save Changes"}
             </RippleButton>
           </div>
         </form>
+      </Modal>
+
+      {/* Social Media Style Cropper Modal */}
+      <Modal
+        isOpen={activeModal === "crop"}
+        appName="Profile Picture"
+        title="Crop Image"
+      >
+        <div style={{ position: "relative", width: "100%", height: "300px", backgroundColor: "#333", borderRadius: 0, overflow: "hidden" }}>
+          {rawImage && (
+            <Cropper
+              image={rawImage}
+              crop={crop}
+              zoom={zoom}
+              aspect={1} // Forces a perfect square crop
+              showGrid={false}
+              onCropChange={setCrop}
+              onCropComplete={onCropComplete}
+              onZoomChange={setZoom}
+            />
+          )}
+        </div>
+
+        <div className="mt-3 text-start">
+          <label className="fw-bold opacity-75 mb-1 d-block" style={{ fontSize: "var(--text-note)", textTransform: "uppercase" }}>Adjust Zoom</label>
+          <input
+            type="range"
+            min={1}
+            max={3}
+            step={0.1}
+            value={zoom}
+            onChange={(e) => setZoom(e.target.value)}
+            className="w-100"
+            style={{ accentColor: "var(--primary)" }}
+          />
+        </div>
+
+        <div className="d-flex gap-1 mt-4">
+          <button type="button" className="joinLeft navButtonInactive flex-grow-1" onClick={closeModal} disabled={isLoading}>Cancel</button>
+          <RippleButton
+            type="button" className="joinRight form-button m-0 flex-grow-1"
+            style={{ backgroundColor: "var(--primary)", color: "var(--onPrimary)" }}
+            onClick={handleSaveCrop}
+            disabled={isLoading}
+          >
+            {isLoading ? "Saving..." : "Set Picture"}
+          </RippleButton>
+        </div>
       </Modal>
     </>
   );

@@ -1,0 +1,76 @@
+.hios-layout-tip {
+  position: absolute;
+  z-index: 20;
+  width: min(360px, 100%);
+  padding: 16px;
+  background: var(--primary);
+  color: var(--onPrimary);
+  text-align: left;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  animation: hios-layout-tip-in 0.25s cubic-bezier(0.1, 0.9, 0.2, 1) 0.5s backwards;
+}
+
+.hios-layout-tip::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: var(--arrow);
+  border: 8px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--primary);
+  transform: translateX(-50%);
+}
+
+.hios-layout-tip h2 {
+  margin: 0 0 4px;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  font-size: var(--text-title);
+  font-weight: 300;
+}
+
+/* High contrast colours every heading, which would hide this one */
+body.high-contrast .hios-layout-tip h2 {
+  color: var(--onPrimary) !important;
+  -webkit-text-fill-color: var(--onPrimary) !important;
+}
+
+.hios-layout-tip p {
+  margin: 0 0 12px;
+  color: inherit;
+  font-size: var(--text-note);
+}
+
+.hios-layout-tip div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.hios-layout-tip button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--onPrimary);
+  background: none;
+  color: var(--onPrimary);
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+
+.hios-layout-tip button:first-child {
+  background: var(--onPrimary);
+  color: var(--primary);
+}
+
+.hios-layout-tip button:focus-visible {
+  outline: 2px solid var(--onPrimary);
+  outline-offset: 2px;
+}
+
+@keyframes hios-layout-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}

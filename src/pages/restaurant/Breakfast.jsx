@@ -1,77 +1,37 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
 import {
   Card,
-  Back,
-  RippleButton,
   PageHeader,
   Row,
   Col,
 } from "../../../components/HiMaterial";
-import ScrollTop from "../../assets/buttons/scrolltop.bmp";
+import BreakfastCheckin from "../../../components/forms/restaurant/BreakfastCheckin";
+import MyActivity from "../../../components/forms/restaurant/MyActivity";
 
 export default function Breakfast() {
-  const navigate = useNavigate();
-
-  const ScrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    document.documentElement.scrollTo({ top: 0, behavior: "smooth" });
-    const rootDiv = document.getElementById("root");
-    if (rootDiv) rootDiv.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const [historyKey, setHistoryKey] = useState(0);
 
   return (
     <main className="container mt-4 mb-5">
-      <Row className="mb-2">
+      <Row>
         <Col size={12}>
-          <Back backPath="/restaurant" />
           <PageHeader
-            icon="egg_alt"
             title="Breakfast check-in"
-            subtitle="Use the form below to check-in to breakfast."
-            className="joinBottom"
+            subtitle="Tell us when you're coming down, and what you'd like."
+            className="joinTop pb-3 metro-anim-list-item delay-1"
           />
         </Col>
       </Row>
 
-      <Row>
-        <Col size={12}>
-          <Card>
-            <RippleButton
-              className="form-button joinTop"
-              onClick={() =>
-                navigate("/viewer", {
-                  state: {
-                    src: "https://docs.google.com/forms/d/e/1FAIpQLSdjJ0yto-VHoTjDtkYlbvr4XjI2wwd_XN-g7vuRP9aNwF1wwg/viewform?embedded=true",
-                    title: "Check-In to Breakfast",
-                  },
-                })
-              }
-            >
-              <span className="form-button-icon material-symbols-rounded">
-                fullscreen
-              </span>
-              Open Form Fullscreen
-            </RippleButton>
-            <div className="iframe-wrapper">
-              <iframe
-                className="menu-iframe roundedImage joinBottom"
-                src="https://docs.google.com/forms/d/e/1FAIpQLSdjJ0yto-VHoTjDtkYlbvr4XjI2wwd_XN-g7vuRP9aNwF1wwg/viewform?embedded=true"
-                width="100%"
-                height="600"
-                frameBorder="0"
-              >
-                Loading...
-              </iframe>
-            </div>
-            <img
-              src={ScrollTop}
-              alt="Scroll Top"
-              className="mt-4 ripple-button roundedImage"
-              style={{ cursor: "pointer" }}
-              onClick={ScrollToTop}
-            />
+      <Row className="g-1">
+        <Col size={12} md={6}>
+          <Card className="joinBottomLeft metro-anim-list-item delay-2">
+            <BreakfastCheckin onSent={() => setHistoryKey(historyKey + 1)} />
           </Card>
+        </Col>
+
+        <Col size={12} md={6}>
+          <MyActivity key={historyKey} targetCollection="breakfast_checkin" />
         </Col>
       </Row>
     </main>

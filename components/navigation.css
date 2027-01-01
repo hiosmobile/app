@@ -1,7 +1,8 @@
-/* Navigation Items (Shared) */
+/* =========================================
+   NAVIGATION ITEMS (Bottom Nav Buttons)
+   ========================================= */
 .nav-item {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   text-decoration: none;
@@ -11,211 +12,404 @@
   flex: 1;
   min-width: 0; /* Prevents flex children blowout on narrow screens */
   height: 100%;
-  padding: 4px 0;
-  gap: 3px;
+  padding: 0;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  transform-style: preserve-3d;
+  transition: transform 0.1s cubic-bezier(0.1, 0.9, 0.2, 1), background-color 0.2s ease;
 }
 
 .activeIcon,
 .inactiveIcon {
-  width: 48px;
-  height: 28px;
+  width: 100%;
+  height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  border-radius: 9999px; /* Pill / rounded capsule shape */
-  transition:
-    background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.15s ease;
+  border-radius: 0px;
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.1s cubic-bezier(0.1, 0.9, 0.2, 1), background-color 0.2s ease, padding 0.2s ease;
 }
 
+/* Specific End-Cap Rounding matching .side-rail */
+.bottom-nav .nav-item:first-child .activeIcon,
+.bottom-nav .nav-item:first-child .inactiveIcon {
+  border-radius: 0px;
+}
+
+.bottom-nav .nav-item:last-child .activeIcon,
+.bottom-nav .nav-item:last-child .inactiveIcon {
+  border-radius: 0px;
+}
+
+/* Active Pill - iOS 26 Geometry with HiOS Glass & Theme Tokens */
 .activeIcon {
   background-color: var(--primary);
   color: var(--onPrimary);
-  transform: scale(1.02);
 }
 
+/* Specular glass sheen inside the active pill */
+.activeIcon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--glass-sheen);
+  opacity: 0.45;
+  z-index: -1;
+  border-radius: inherit;
+}
+
+/* Inactive State */
 .inactiveIcon {
-  background-color: transparent;
-  color: var(--onPrimaryContainer);
-  opacity: 0.75;
+  background-color: color-mix(in srgb, var(--glass-tint) 40%, transparent);
+  border: 0.5px solid transparent;
+  color: var(--primary);
 }
 
-/* Tap feedback */
-.nav-item:active .activeIcon,
-.nav-item:active .inactiveIcon {
-  transform: scale(0.92);
+/* Override global !important icon rules */
+.bottom-nav .activeIcon .material-symbols-sharp {
+  font-size: var(--icon);
+  font-variation-settings:
+    "FILL" 1,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 20 !important;
+  transition: font-variation-settings 0.2s ease;
+}
+
+.bottom-nav .inactiveIcon .material-symbols-sharp {
+  font-size: var(--icon);
+  font-variation-settings:
+    "FILL" 1,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 20 !important;
+  transition: font-variation-settings 0.2s ease;
+}
+
+/* Hover state matching side-rail & metro-list-btn */
+@media (hover: hover) {
+  .nav-item:hover .inactiveIcon {
+    background-color: color-mix(in srgb, var(--surface) 25%, transparent);
+    opacity: 0.95;
+  }
+}
+
+/* Flat Mode (Acrylic Disabled) & High Contrast Compatibility */
+body:not(.acrylic-on) .activeIcon,
+.background-off .activeIcon {
+  background-color: var(--primary) !important;
+  color: var(--onPrimary) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body:not(.acrylic-on) .activeIcon::after,
+.background-off .activeIcon::after {
+  display: none !important;
+}
+
+body.high-contrast .activeIcon {
+  background-color: var(--primary) !important;
+  color: var(--onPrimary) !important;
+  border: 2px solid var(--outline) !important;
+  box-shadow: none !important;
 }
 
 /* =========================================
-   DESKTOP TOP NAV (Side Rail)
+   DESKTOP TOP NAV DOCK (Side Rail + Separate Profile Pill)
    ========================================= */
 
-.side-rail {
-    position: fixed;
-    top: calc(12px + var(--statusbar-pad));
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 1000;
-    height: 60px;
-    width: calc(100% - 32px);
-    max-width: 1108px;
-    padding: 6px 8px;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    /* Glass Effect */
-    background-color: var(--glass-tint);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
-    border-radius: 90px;
-    isolation: isolate;
+.side-rail-dock {
+  position: fixed;
+  top: calc(12px + var(--statusbar-pad));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  width: calc(100% - 32px);
+  max-width: 1108px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-/* Glass sheen layer */
-.side-rail::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: var(--glass-sheen);
-    opacity: 0.3;
-    z-index: -1;
-    border-radius: inherit;
+.side-rail {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 6px 4px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* Glass Effect */
+  background-color: var(--glass-tint);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: 0px;
+  isolation: isolate;
 }
 
 .side-rail ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    align-items: center; /* Changed from 'stretch' to 'center' */
-    width: 100%;
-    height: 100%;
-    gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  gap: 4px;
 }
 
 .side-rail ul li {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .side-rail ul li a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 8px 16px; /* Let the padding dictate the natural height */
-    width: 100%;
-    /* REMOVED: height: 100% */
-    color: var(--onPrimaryContainer);
-    background-color: color-mix(in srgb, var(--glass-tint) 40%, transparent);
-    text-decoration: none;
-    font-weight: 500;
-    white-space: nowrap;
-    z-index: 2;
-    transition: all 0.3s ease;
-    border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 16px;
+  width: 100%;
+  color: var(--onPrimaryContainer);
+  background-color: color-mix(in srgb, var(--glass-tint) 40%, transparent);
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+  z-index: 2;
+  transition: all 0.3s ease;
+  border-radius: 0px;
 }
 
 /* Specific End-Cap Rounding */
 .side-rail ul li:first-child a {
-    border-radius: 60px 15px 15px 60px;
+  border-radius: 0px;
 }
 
 .side-rail ul li:last-child a {
-    border-radius: 15px 60px 60px 15px;
+  border-radius: 0px;
 }
 
 /* States */
 .side-rail ul li a:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: var(--secondary);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--secondary);
 }
 
 .side-rail ul li a.active {
-    background-color: var(--primary);
-    color: var(--onPrimary);
-    font-weight: bold;
+  background-color: var(--primary);
+  color: var(--onPrimary);
+  font-weight: bold;
 }
 
-/* The glass sheen layer */
-.side-rail::after,
-.bottom-nav::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: var(--glass-sheen);
-    opacity: 0.3;
-    z-index: -1;
-    border-radius: inherit;
+/* Separate Square Profile Button (Desktop) */
+.side-rail.side-rail-profile {
+  flex: 0 0 50px;
+  width: 50px;
+  height: 50px;
+  padding: 4px;
+  border-radius: 0px;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition: transform 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.side-rail.side-rail-profile:active {
+  transform: scale(0.95);
+}
+
+.side-rail.side-rail-profile .profile-nav-inner {
+  border-radius: 0px;
+}
+
+.side-rail.side-rail-profile .profile-nav-inner.has-avatar.inactiveIcon {
+  background-color: transparent;
+  border: none;
+  padding: 0;
+}
+
+.side-rail.side-rail-profile .profile-nav-inner.has-avatar.activeIcon {
+  padding: 2.5px;
+}
+
+.side-rail.side-rail-profile .material-symbols-sharp {
+  font-size: var(--icon);
+}
+
+@media (hover: hover) {
+  .side-rail.side-rail-profile:hover .profile-nav-inner.inactiveIcon:not(.has-avatar) {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--secondary);
+  }
+
+  .side-rail.side-rail-profile:hover .profile-nav-inner.has-avatar {
+    opacity: 0.9;
+  }
 }
 
 /* =========================================
-   MOBILE BOTTOM NAV
+   MOBILE BOTTOM NAV DOCK (4-item Pill + Separate Circle)
    ========================================= */
-   .bottom-nav {
-     position: fixed;
-     left: 50%;
-     transform: translateX(-50%);
-     width: min(calc(100% - 24px), 440px);
-     height: 64px;
-     border-radius: 36px;
-     display: flex;
-     align-items: center;
-     justify-content: space-around;
-     z-index: 1000;
-     box-sizing: border-box;
-     padding: 0 6px;
-     margin: 0;
 
-     /* Glassmorphism */
-     background-color: var(--glass-tint);
-     backdrop-filter: blur(24px) saturate(180%);
-     -webkit-backdrop-filter: blur(24px) saturate(180%);
-     border: 1px solid var(--glass-border);
-     box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.15), var(--glass-shadow);
-     will-change: transform;
-     isolation: isolate;
+.bottom-nav-dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 24px), 440px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  z-index: 1000;
+  will-change: transform;
 
-     /* Bottom positioning supporting iOS Home Indicator */
-     bottom: max(12px, env(safe-area-inset-bottom, 12px));
-   }
+  /* Bottom positioning supporting iOS Home Indicator */
+  bottom: max(12px, env(safe-area-inset-bottom, 12px));
 
-   /* Glass Sheen Layer */
-   .bottom-nav::after,
-   .side-rail::after {
-     content: "";
-     position: absolute;
-     inset: 0;
-     pointer-events: none;
-     background-image: var(--glass-sheen);
-     opacity: 0.3;
-     z-index: -1;
-     border-radius: inherit;
-   }
+  /* Smooth Chrome-style scroll-hide transition */
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0, 0, 1),
+    opacity 0.25s ease;
+}
+
+.bottom-nav {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 64px;
+  border-radius: 0px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  box-sizing: border-box;
+  padding: 5px;
+  margin: 0;
+
+  /* Glassmorphism matching side-rail & acrylic-on */
+  background-color: var(--glass-tint);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  isolation: isolate;
+}
+
+/* Separate Square Profile Button (Mobile) */
+.bottom-nav.bottom-nav-profile {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: 0px;
+  padding: 5px;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition: transform 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.bottom-nav.bottom-nav-profile:active {
+  transform: scale(0.95);
+}
+
+.bottom-nav.bottom-nav-profile .profile-nav-inner {
+  border-radius: 0px;
+}
+
+.bottom-nav.bottom-nav-profile .profile-nav-inner.has-avatar.inactiveIcon {
+  background-color: transparent;
+  border: none;
+  padding: 0;
+}
+
+.bottom-nav.bottom-nav-profile .profile-nav-inner.has-avatar.activeIcon {
+  padding: 3px;
+}
+
+.bottom-nav-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0px;
+  display: block;
+}
+
+/* Shared Glass Sheen Layer */
+.side-rail::after,
+.bottom-nav::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--glass-sheen);
+  opacity: 0.3;
+  z-index: -1;
+  border-radius: inherit;
+}
 
 /* =========================================
    RESPONSIVE TOGGLES
    ========================================= */
 
-@media (max-width: 767px) {
-    .side-rail {
-        display: none;
-    }
+@media (max-width: 599px) {
+  .side-rail-dock,
+  .side-rail {
+    display: none;
+  }
 }
 
-@media (min-width: 768px) {
-    .bottom-nav {
-        display: none;
-    }
+@media (min-width: 600px) {
+  .bottom-nav-dock,
+  .bottom-nav {
+    display: none;
+  }
+}
+
+.fab {
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0, 0, 1),
+    opacity 0.25s ease !important;
+}
+
+@media (max-width: 599px) {
+  /* Option A: Slide away & fade out completely (like Chrome Android) */
+  body.scroll-down .bottom-nav-dock {
+    transform: translate(-50%, calc(100% + 32px));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.scroll-down .fab {
+    transform: translateY(calc(100% + 110px)) scale(0.85);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Keep desktop top bar comfortable on narrow split-screen windows */
+@media (min-width: 600px) and (max-width: 767px) {
+  .side-rail-dock {
+    width: calc(100% - 20px);
+  }
+
+  .side-rail ul li a {
+    padding: 6px 10px;
+    gap: 6px;
+    font-size: var(--text-note);
+  }
 }

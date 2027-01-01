@@ -1,27 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,400,1,0');
-
-@font-face {
-    font-family: "Material Symbols Sharp";
-    font-style: normal;
-    font-weight: 400;
-    src: url("../src/fonts/icons.woff2") format("woff2");
-}
-
-.material-symbols-rounded {
-    font-family: "Material Symbols Sharp";
-    font-weight: normal;
-    font-style: normal;
-    font-size: 24px;
-    line-height: 1;
-    letter-spacing: normal;
-    text-transform: none;
-    display: inline-block;
-    white-space: nowrap;
-    word-wrap: normal;
-    direction: ltr;
-    -webkit-font-smoothing: antialiased;
-}
-
 /* Color Variables */
 :root {
     --bg-color: #fdfcff;
@@ -60,9 +36,9 @@
     --glass-tint: rgba(255, 255, 255, 0.62);
     --glass-border: rgba(0, 0, 0, 0.08);
     --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
-    --radius-card: 42px;
-    --radius-medium: 22px;
-    --radius-small: 14px;
+    --radius-card: 0px;
+    --radius-medium: 0px;
+    --radius-small: 0px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -105,9 +81,9 @@
     }
 }
 
-* {
+- {
     -webkit-tap-highlight-color: transparent;
-    font-family: "Noto Sans Variable", sans-serif;
+    font-family: var(--fontPrimary);
     box-sizing: border-box;
 }
 
@@ -118,7 +94,17 @@
 }
 
 body.background-off .app-container {
-    background-color: var(--background); /* <-- Only solid when wallpaper is off */
+    background-color: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+    body:not(.theme-light).background-off .app-container {
+        background-color: #000000;
+    }
+}
+
+body.theme-dark.background-off .app-container {
+    background-color: #000000;
 }
 
 
@@ -137,9 +123,7 @@ body.background-off .app-container {
 
 /* FAB */
 .fab {
-    position: fixed;
-    bottom: 1px;
-    right: 20px;
+    position: fixed !important;
     width: 56px;
     height: 56px;
     color: var(--onPrimary);
@@ -150,7 +134,7 @@ body.background-off .app-container {
     align-items: center;
     cursor: pointer;
     z-index: 1001;
-    border-radius: 15px;
+    border-radius: 0px;
 }
 
 /* Bottom Sheet */
@@ -188,7 +172,7 @@ body.background-off .app-container {
     transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1);
     max-width: 500px;
     margin: 0 auto;
-    border-radius: var(--radius-card);
+    border-radius: 0px;
 }
 
 /* Ensure the content stays above the glass sheen layer */
@@ -205,7 +189,7 @@ body.background-off .app-container {
     width: 32px;
     height: 4px;
     background-color: var(--outline);
-    border-radius: 2px;
+    border-radius: 0px;
     margin: 0 auto 12px auto;
     opacity: 0.4;
 }
@@ -219,7 +203,7 @@ body.background-off .app-container {
 
 .bottom-sheet-header h2 {
     margin: 0;
-    font-size: 24px;
+    font-size: var(--text-control);
     font-weight: 500;
 }
 
@@ -232,7 +216,7 @@ body.background-off .app-container {
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
+    border-radius: 0px;
     transition: background-color 0.2s;
     z-index: 2; /* Ensure button stays above sheen */
 }
@@ -247,11 +231,11 @@ body.background-off .app-container {
     background-color: var(--sheet-button-bg);
     color: var(--sheet-button-color);
     border: 1px solid var(--outline);
-    border-radius: var(--radius-card);
+    border-radius: 0px;
     margin-bottom: 8px;
     display: flex;
     align-items: center;
-    font-size: 18px;
+    font-size: var(--text-title);
     cursor: pointer;
     transition: background-color 0.2s;
 }
@@ -261,8 +245,9 @@ body.background-off .app-container {
 }
 
 /* App Shell Layout Toggles */
-@media (max-width: 767px) {
+@media (max-width: 599px) {
     .main-content {
+        padding-top: var(--statusbar-pad);
         padding-bottom: 120px;
     }
 
@@ -271,20 +256,22 @@ body.background-off .app-container {
     }
 
     .fab {
+        left: auto;
         right: 20px;
+        margin-left: 0;
         bottom: calc(90px + var(--nav-pad-bottom));
     }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 600px) {
     .app-container {
         padding: 0px;
     }
 
     .main-content {
-        border-radius: var(--radius-card);
+        border-radius: 0px;
         padding-top: calc(
-            52px
+            42px
         ); /* Pushes content below the 60px floating rail */
     }
 
@@ -293,57 +280,86 @@ body.background-off .app-container {
     }
 
     .fab {
-        right: 16px;
+        left: 50%;
+        right: auto; /* Clears the mobile right value */
+        margin-left: calc(min(50vw, 554px) - 72px);
         bottom: calc(16px + var(--nav-pad-bottom));
     }
 }
 
-/* Top App Bar Styling */
+/* Back bar: the desktop nav bar the other way round, with its square first */
+.top-bar-dock {
+    position: fixed;
+    top: calc(10px + var(--statusbar-pad));
+    left: 50%;
+    z-index: 1000;
+    display: flex;
+    gap: 4px;
+    width: calc(100% - 16px);
+    max-width: 1108px;
+    transform: translateX(-50%);
+}
+
 .top-app-bar {
-    background-color: color-mix(in srgb, var(--surface) 85%, transparent);
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    height: 50px;
+    padding: 0 14px;
+    border: 1px solid var(--glass-border);
+    background-color: var(--glass-tint);
     backdrop-filter: blur(24px) saturate(180%);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
+    color: var(--onSurface);
+    isolation: isolate;
+}
+
+.top-app-bar > .material-symbols-sharp {
     color: var(--primary);
-    display: flex;
-    align-items: center;
-    border: 1px solid var(--glass-border); /* Full border to trace the pill shape */
-    z-index: 1000;
-    flex-shrink: 0;
-    transition: all 0.3s ease;
-}
-
-.back-button {
-    background-color: transparent;
-    border: none;
-    color: var(--primary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    transition: all 0.2s ease;
-}
-
-.back-button:hover {
-    background-color: var(--primaryContainer);
-}
-
-.back-button:active {
-    transform: scale(0.9);
-}
-
-.back-button .material-symbols-rounded {
-    font-size: 20px; /* Slightly smaller icon to fit the 40px circle perfectly */
-    margin-left: 10px; /* Optically centers the back arrow */
 }
 
 .top-bar-title {
-    font-size: 1.25rem;
-    font-weight: 400; /* Bolder, premium look */
-    color: var(--primary); /* Ties into your app's theme */
     margin: 0;
+    overflow: hidden;
+    color: inherit;
+    font-size: var(--text-title);
+    font-weight: 300;
+    text-overflow: ellipsis;
+    text-transform: lowercase;
+    white-space: nowrap;
+}
+
+.top-app-bar.back-button {
+    flex: 0 0 50px;
+    padding: 4px;
+    cursor: pointer;
+    transition: transform 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.back-button > .material-symbols-sharp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background-color: var(--primary);
+    color: var(--onPrimary);
+}
+
+.back-button:hover > .material-symbols-sharp {
+    background-color: color-mix(in srgb, var(--primary) 85%, var(--onPrimary));
+}
+
+.back-button:active {
+    transform: scale(0.95);
+}
+
+.back-button:focus-visible {
+    outline: 2px solid var(--onSurface);
+    outline-offset: 2px;
 }
 
 .top-bar-wrapper-container {
@@ -359,38 +375,13 @@ body.background-off .app-container {
         padding 0.3s ease;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 599px) {
     .side-rail {
         display: none;
     }
 
     .top-bar-wrapper-container {
-        padding-top: calc(44px + var(--statusbar-pad));
-    }
-
-    .top-app-bar {
-        position: fixed;
-        top: calc(
-            8px + var(--statusbar-pad)
-        ); /* Slightly more top breathing room */
-        left: 50%;
-        transform: translateX(-50%);
-        height: 56px; /* Fixed height for uniformity */
-        width: calc(100% - 12px);
-        padding: 0 24px;
-        justify-content: center;
-        border-radius: 999px; /* Perfect pill shape */
-        z-index: 1000;
-    }
-
-    .top-app-bar > * {
-        z-index: 1;
-    }
-
-    .top-bar-wrapper-container .back-button {
-        position: absolute;
-        left: 8px; /* Snug against the left edge of the pill */
-        margin: 0;
+        padding-top: calc(40px + var(--statusbar-pad));
     }
 
     .main-content,
@@ -400,6 +391,7 @@ body.background-off .app-container {
     }
 
     .top-bar-wrapper-container .main-content {
+        padding-top: 0;
         padding-bottom: var(--nav-pad-bottom);
     }
 
@@ -413,45 +405,33 @@ body.background-off .app-container {
 }
 
 /* Desktop & Tablet Layout (Floating Island) */
-@media (min-width: 768px) {
+@media (min-width: 600px) {
     .bottom-nav {
         display: none;
     }
 
     .top-bar-wrapper-container {
-        padding-top: calc(52px + var(--statusbar-pad));
+        padding-top: calc(42px + var(--statusbar-pad));
     }
 
     .top-bar-wrapper-container main.container {
         padding-top: 0 !important;
     }
 
-    .top-bar-wrapper-container .top-app-bar {
-        position: fixed;
+    .top-bar-dock {
         top: calc(12px + var(--statusbar-pad));
-        left: 50%;
-        transform: translateX(-50%);
-        height: 60px;
         width: calc(100% - 32px);
-        max-width: 1108px;
-        padding: 0 24px;
-        justify-content: center;
-        border-radius: 25px;
-        z-index: 1000;
-    }
-
-    .top-bar-wrapper-container .top-app-bar > * {
-        z-index: 1;
-    }
-
-    .top-bar-wrapper-container .back-button {
-        position: absolute;
-        left: 10px;
-        margin: 0;
     }
 
     .top-bar-wrapper-container .main-content {
         padding-top: 0;
+    }
+}
+
+/* The nav bar is wider here too */
+@media (min-width: 600px) and (max-width: 767px) {
+    .top-bar-dock {
+        width: calc(100% - 20px);
     }
 }
 

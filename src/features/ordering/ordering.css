@@ -1,0 +1,137 @@
+/* src/features/ordering/ordering.css */
+/* The menu and the basket share one kind of row */
+.hios-dishes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hios-dish {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px 10px 10px 14px;
+  background: color-mix(in srgb, var(--onSurface) 7%, transparent);
+  color: var(--onSurface);
+  text-align: left;
+}
+
+.hios-dish-text {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-note);
+  font-weight: 400;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.hios-dish-text strong {
+  display: block;
+  font-size: var(--text-title);
+  font-weight: 400;
+  line-height: 1.3;
+  text-transform: lowercase;
+}
+
+.hios-dish-price {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.hios-dish-text p {
+  margin: 2px 0 0;
+  opacity: 0.8;
+}
+
+.hios-stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.hios-stepper > span {
+  min-width: 34px;
+  font-size: var(--text-title);
+  font-weight: 600;
+  text-align: center;
+}
+
+.hios-stepper button,
+.hios-dish-add {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0.5px solid var(--secondary);
+  background: color-mix(in srgb, var(--secondaryContainer) 70%, transparent);
+  color: var(--onBackground);
+  cursor: pointer;
+}
+
+.hios-stepper button:active,
+.hios-dish-add:active {
+  background: var(--primary);
+  color: var(--onPrimary);
+}
+
+.hios-stepper button:focus-visible,
+.hios-dish-add:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.hios-basket-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 24px;
+  padding: 0 14px;
+  color: var(--onSurface);
+  font-size: var(--text-title);
+  font-weight: 300;
+  text-align: left;
+}
+
+.hios-basket-total small {
+  display: block;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.hios-basket-total strong {
+  font-size: var(--text-heading);
+  font-weight: 200;
+}
+
+.hios-menu-filters .hios-fields {
+  margin: 0;
+}
+
+/* Always in reach while browsing */
+.hios-review-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 20;
+  margin-top: 8px;
+}
+
+@media (min-width: 768px) {
+  .hios-dishes.is-menu {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hios-menu-filters .hios-fields {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .hios-menu-filters .hios-fields.is-three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

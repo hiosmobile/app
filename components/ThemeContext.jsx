@@ -1,19 +1,33 @@
 import React, { createContext, useState, useEffect, useRef } from "react";
+import { MotionConfig } from "framer-motion";
 import { useAuth } from "../src/AuthContext";
-import { db } from "../src/firebase";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { useSynced } from "../src/features/sync/syncPrefs";
+import { useAccountCopy } from "../src/features/sync/useAccountCopy";
+import { loadAccess, saveAccess, showAccess } from "../src/utils/accessibility";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
   const { currentUser } = useAuth();
-  const [isCloudLoaded, setIsCloudLoaded] = useState(false);
 
   const [backgroundEnabled, setBackgroundEnabled] = useState(
     localStorage.getItem("hiosBackgroundEnabled") !== "false",
   );
   const [acrylicEnabled, setAcrylicEnabled] = useState(
     localStorage.getItem("hiosAcrylicEnabled") !== "false",
+  );
+  const [glassTint, setGlassTint] = useState(
+    localStorage.getItem("hiosGlassTint") || "off",
+  );
+  const [glassTransparency, setGlassTransparency] = useState(
+    Number(localStorage.getItem("hiosGlassTransparency") ?? 35),
+  );
+  const [glassBlur, setGlassBlur] = useState(
+    Number(localStorage.getItem("hiosGlassBlur") ?? 30),
+  );
+  const [glassGrain, setGlassGrain] = useState(
+    localStorage.getItem("hiosGlassGrain") !== "false",
   );
   const [autoColor, setAutoColor] = useState(
     localStorage.getItem("hiosAutoColor") !== "false",
@@ -30,12 +44,8 @@ export const ThemeProvider = ({ children }) => {
     localStorage.getItem("hiosDarkModePreference") || "auto",
   );
 
-  const [highContrastEnabled, setHighContrastEnabled] = useState(
-    localStorage.getItem("hiosHighContrastEnabled") === "true",
-  );
-  const [syncEnabled, setSyncEnabled] = useState(
-    localStorage.getItem("hiosSyncEnabled") !== "false",
-  );
+  const [access, setAccess] = useState(loadAccess);
+  const highContrastEnabled = access.highContrast;
 
   // Track OS theme preference dynamically for wallpapers
   const [systemPrefersDark, setSystemPrefersDark] = useState(
@@ -57,51 +67,53 @@ export const ThemeProvider = ({ children }) => {
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
-  // Sync from Firebase
+  const [syncAppearance] = useSynced("appearance");
+  useAccountCopy({
+    uid: currentUser?.uid,
+    on: syncAppearance,
+    field: "theme",
+    value: {
+      backgroundEnabled,
+      acrylicEnabled,
+      glassTint,
+      glassTransparency,
+      glassBlur,
+      glassGrain,
+      autoColor,
+      wallpaperTheme,
+      genericColor,
+      darkModePref,
+    },
+    read: (data) => data.theme,
+    apply: (theme) => {
+      setBackgroundEnabled(theme.backgroundEnabled);
+      setAcrylicEnabled(theme.acrylicEnabled);
+      setGlassTint(theme.glassTint);
+      setGlassTransparency(theme.glassTransparency);
+      setGlassBlur(theme.glassBlur);
+      setGlassGrain(theme.glassGrain);
+      setAutoColor(theme.autoColor);
+      setWallpaperTheme(theme.wallpaperTheme);
+      setGenericColor(theme.genericColor);
+      setDarkModePref(theme.darkModePref);
+    },
+  });
+
+  const [syncAccess] = useSynced("accessibility");
+  useAccountCopy({
+    uid: currentUser?.uid,
+    on: syncAccess,
+    field: "accessibility",
+    value: access,
+    // High contrast used to be saved with the theme
+    read: (data) =>
+      data.accessibility ||
+      (data.theme && { highContrast: data.theme.highContrastEnabled }),
+    apply: setAccess,
+  });
+
+  // Apply classes, and remember the choices on this device
   useEffect(() => {
-    async function syncFromCloud() {
-      // 1. If auth is still loading or user is logged out, reset the lock and abort
-      if (!currentUser) {
-        setIsCloudLoaded(false);
-        return;
-      }
-
-      try {
-        const userDoc = doc(db, "users", currentUser.uid);
-        const snap = await getDoc(userDoc);
-
-        if (snap.exists() && snap.data().theme) {
-          const cloudTheme = snap.data().theme;
-
-          if (cloudTheme.backgroundEnabled !== undefined)
-            setBackgroundEnabled(cloudTheme.backgroundEnabled);
-          if (cloudTheme.acrylicEnabled !== undefined)
-            setAcrylicEnabled(cloudTheme.acrylicEnabled);
-          if (cloudTheme.autoColor !== undefined)
-            setAutoColor(cloudTheme.autoColor);
-          if (cloudTheme.wallpaperTheme !== undefined)
-            setWallpaperTheme(cloudTheme.wallpaperTheme);
-          if (cloudTheme.genericColor !== undefined)
-            setGenericColor(cloudTheme.genericColor);
-          if (cloudTheme.darkModePref !== undefined)
-            setDarkModePref(cloudTheme.darkModePref);
-          if (cloudTheme.highContrastEnabled !== undefined)
-            setHighContrastEnabled(cloudTheme.highContrastEnabled);
-        }
-      } catch (error) {
-        console.error("Failed to sync theme from cloud:", error);
-      } finally {
-        // 2. Only unlock the ability to save to the cloud AFTER the fetch completes
-        setIsCloudLoaded(true);
-      }
-    }
-
-    syncFromCloud();
-  }, [currentUser]);
-
-  // Apply classes and save to local/cloud
-  useEffect(() => {
-    // Safely update the theme class without destroying other classes on the body
     if (prevThemeRef.current) {
       document.body.classList.remove(prevThemeRef.current);
     }
@@ -110,78 +122,75 @@ export const ThemeProvider = ({ children }) => {
     }
     prevThemeRef.current = activeColorTheme;
 
-    if (highContrastEnabled) {
-      document.body.classList.add("high-contrast");
-    } else {
-      document.body.classList.remove("high-contrast");
-    }
-
-    if (!backgroundEnabled) {
+    // High contrast hides the wallpaper and glass without changing the choice
+    if (!backgroundEnabled || highContrastEnabled) {
       document.body.classList.add("background-off");
     } else {
       document.body.classList.remove("background-off");
     }
 
-    if (backgroundEnabled && acrylicEnabled && !highContrastEnabled) {
+    const isGlassActive =
+      backgroundEnabled && acrylicEnabled && !highContrastEnabled;
+
+    if (isGlassActive) {
       document.body.classList.add("acrylic-on");
     } else {
       document.body.classList.remove("acrylic-on");
     }
 
+    if (isGlassActive && glassTint && glassTint !== "off") {
+      document.body.setAttribute("data-glass-tint", glassTint);
+    } else {
+      document.body.removeAttribute("data-glass-tint");
+    }
+
+    const style = document.body.style;
+    style.setProperty("--glass-alpha", `${(100 - glassTransparency) / 100}`);
+    style.setProperty("--glass-blur", `${glassBlur}px`);
+    if (glassGrain) style.removeProperty("--glass-noise-opacity");
+    else style.setProperty("--glass-noise-opacity", "0");
+
+    localStorage.setItem("hiosGlassTransparency", glassTransparency);
+    localStorage.setItem("hiosGlassBlur", glassBlur);
+    localStorage.setItem("hiosGlassGrain", glassGrain);
     localStorage.setItem("hiosBackgroundEnabled", backgroundEnabled);
     localStorage.setItem("hiosAcrylicEnabled", acrylicEnabled);
+    localStorage.setItem("hiosGlassTint", glassTint);
     localStorage.setItem("hiosAutoColor", autoColor);
     localStorage.setItem("hiosWallpaperTheme", wallpaperTheme);
     localStorage.setItem("hiosGenericColor", genericColor);
     localStorage.setItem("hiosColorTheme", activeColorTheme);
     localStorage.setItem("hiosDarkModePreference", darkModePref);
-    localStorage.setItem("hiosHighContrastEnabled", highContrastEnabled);
-    localStorage.setItem("hiosSyncEnabled", syncEnabled);
 
-    // Save to cloud
-    if (isCloudLoaded && currentUser && syncEnabled) {
-      const userDoc = doc(db, "users", currentUser.uid);
-      setDoc(
-        userDoc,
-        {
-          theme: {
-            backgroundEnabled,
-            acrylicEnabled,
-            autoColor,
-            wallpaperTheme,
-            genericColor,
-            darkModePref,
-            highContrastEnabled,
-          },
-        },
-        { merge: true },
-      ).catch((err) => console.error("Failed to save theme to cloud", err));
-    }
   }, [
     backgroundEnabled,
     acrylicEnabled,
+    glassTint,
+    glassTransparency,
+    glassBlur,
+    glassGrain,
     autoColor,
     wallpaperTheme,
     genericColor,
     darkModePref,
     activeColorTheme,
     highContrastEnabled,
-    isCloudLoaded,
-    currentUser,
-    syncEnabled,
   ]);
+
+  useEffect(() => {
+    showAccess(access);
+    saveAccess(access);
+  }, [access]);
 
   const getWallpaperUrl = () => {
     const basePath = "assets/backgrounds/";
     let isDark = false;
 
-    // 1. Check Wallpaper Specific Setting
     if (darkModePref === "dark") {
       isDark = true;
     } else if (darkModePref === "light") {
       isDark = false;
     } else {
-      // 2. If Auto, fall back to reactive system preference
       isDark = systemPrefersDark;
     }
 
@@ -197,6 +206,14 @@ export const ThemeProvider = ({ children }) => {
         setBackgroundEnabled,
         acrylicEnabled,
         setAcrylicEnabled,
+        glassTint,
+        setGlassTint,
+        glassTransparency,
+        setGlassTransparency,
+        glassBlur,
+        setGlassBlur,
+        glassGrain,
+        setGlassGrain,
         autoColor,
         setAutoColor,
         wallpaperTheme,
@@ -205,10 +222,8 @@ export const ThemeProvider = ({ children }) => {
         setGenericColor,
         darkModePref,
         setDarkModePref,
-        highContrastEnabled,
-        setHighContrastEnabled,
-        syncEnabled,
-        setSyncEnabled,
+        access,
+        setAccess,
       }}
     >
       {backgroundEnabled && !highContrastEnabled && (
@@ -219,7 +234,9 @@ export const ThemeProvider = ({ children }) => {
           ></div>
         </div>
       )}
-      {children}
+      <MotionConfig reducedMotion={access.reduceMotion ? "always" : "user"}>
+        {children}
+      </MotionConfig>
     </ThemeContext.Provider>
   );
 };
