@@ -70,10 +70,9 @@ VITE_ADMIN_DASHBOARD_EMAIL
 | --- | --- |
 | `npm run dev` | Runs the app on your computer |
 | `npm test` | Runs the tests |
+| `npm run lint` | Looks for mistakes in the code |
 | `npm run build` | Builds the website into `dist` |
 | `npm run deploy` | Builds the website and publishes it to GitHub Pages |
-
-For a new release, change the version with `npm version <number> --no-git-tag-version`, and rewrite `src/features/settings/whatsNewItems.js`.
 
 ### Where things live
 
@@ -89,12 +88,7 @@ src/
   assets/      pictures, including old ones kept as a record
 ```
 
-- Something for one feature goes in that feature's folder, with its styles and tests.
-- It only moves to `shared/` when several features need it.
-- Only files ending in `Db.js` talk to the database. [docs/database.md](docs/database.md) lists what they save.
-- Build pages from `design/HiMaterial.jsx` and `design/FormKit.jsx`, and use the text and icon sizes in `design/styles/tokens.css`.
-- Shared styles are in `design/styles/`. `design/style.css` loads them, and their order matters.
-- Add a new page in `app/App.jsx`. If it has its own styles, list them in `app/pageStyles.js` too.
+[docs/guide.md](docs/guide.md) explains how to make a change, add a page or tile, and publish. [docs/database.md](docs/database.md) lists everything the app saves.
 
 ## Older projects
 
