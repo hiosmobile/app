@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Only counts an email once its owner has tapped the link we sent
+    function hasEmail(email) {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == email;
+    }
+
+    function isAdmin() {
+      return hasEmail("jefaar80@gmail.com");
+    }
+
+    // The admin can do everything. Anything not listed below is admin only,
+    // including HiRota (orgs) until it's finished.
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+
+    // Each person's own record: points, offers, picture, home page and settings
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.get('rewardPoints', 0) is number;
+    }
+
+    // Bookings and orders. Guests see, change and cancel their own, but
+    // only the admin can change the status.
+    function isNew() {
+      return request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+    }
+    function isMine() {
+      return hasEmail(resource.data.email);
+    }
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    match /restaurant_bookings/{id} {
+      allow create: if isNew() && hasEmail(request.resource.data.email);
+      allow read, delete: if isMine();
+      allow update: if isMine() && onlyChanges([
+        'date', 'dateBooked', 'time', 'timeBooked', 'partySize', 'peopleCount'
+      ]);
+    }
+
+    match /restaurant_orders/{id} {
+      allow create: if isNew() && hasEmail(request.resource.data.email);
+      allow read, delete: if isMine();
+      allow update: if isMine() && onlyChanges([
+        'menu', 'foodItems', 'drinkItems', 'tableNumber'
+      ]);
+    }
+
+    match /breakfast_checkin/{id} {
+      allow create: if isNew() && hasEmail(request.resource.data.email);
+      allow read, delete: if isMine();
+      allow update: if isMine() && onlyChanges([
+        'date', 'time', 'roomNumber', 'breakfastType', 'additionalNotes'
+      ]);
+    }
+
+    // The email on a room booking is typed in, so it can be someone else's
+    match /hotel_bookings/{id} {
+      allow create: if isNew()
+        && request.auth != null
+        && request.auth.token.email_verified == true
+        && request.resource.data.email is string;
+      allow read, delete: if isMine();
+      allow update: if isMine() && onlyChanges([
+        'location', 'startDate', 'endDate', 'nights', 'adults', 'children',
+        'roomType', 'accessibleRoom', 'additionalNotes'
+      ]);
+    }
+
+    match /hotel_checkin/{id} {
+      allow create: if isNew() && hasEmail(request.resource.data.email);
+      allow read, delete: if isMine();
+      allow update: if isMine() && onlyChanges([
+        'location', 'date', 'time', 'additionalNotes'
+      ]);
+    }
+
+    match /hotel_checkout/{id} {
+      allow create: if isNew() && hasEmail(request.resource.data.email);
+      allow read, delete: if isMine();
+      allow update: if isMine() && onlyChanges([
+        'location', 'roomNumber', 'time', 'additionalNotes'
+      ]);
+    }
+  }
+}

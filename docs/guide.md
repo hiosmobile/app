@@ -15,7 +15,7 @@ Merging doesn't publish anything.
 ## House rules
 
 - Something for one feature goes in that feature's folder, with its styles and tests. It only moves to `shared/` when several features need it.
-- Only files ending in `Db.js` talk to the database. If you save something new, add it to [database.md](database.md).
+- Only files ending in `Db.js` talk to the database. If you save something new, add it to [database.md](database.md), and check that [firestore.rules](firestore.rules) allows it.
 - Build pages from `design/HiMaterial.jsx` and `design/FormKit.jsx`.
 - Use the text and icon sizes in `design/styles/tokens.css`, not new ones.
 - Keep the list in `design/style.css` in order. Later files override earlier ones.

@@ -1,6 +1,8 @@
 # What the app keeps in Firestore
 
-Check this list when you change the Firestore rules. The tests in `src/shared/saves.test.js` fail if the names the forms save ever change.
+[firestore.rules](firestore.rules) is a copy of the rules in the Firebase console. Changing it here changes nothing in Firebase: paste it into **Firestore Database** > **Rules** and publish it there too.
+
+Check this list when you change the rules. The tests in `src/shared/saves.test.js` fail if the names the forms save ever change.
 
 ## `users/{uid}`
 
