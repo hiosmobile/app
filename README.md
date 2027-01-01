@@ -4,6 +4,8 @@ The app for The Highland Cafe™ Enterprises. It runs on the web, and you can in
 
 **[Open HiOSMobile](https://hiosmobile.github.io/app)**
 
+To find out more, visit the [HiOSMobile website](https://hienterprises.github.io/#/hiosmobile/).
+
 ## What you can do
 
 - Order from **HiCafe™**, visit **CafeFiesta**, and check in for **Breakfast**.
