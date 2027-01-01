@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { TileFace, TileCube } from "../../../design/HiMaterial";
 import { REDEEM_POINTS, REDEEM_POUNDS } from "../../ordering/cart";
 import { useOffers } from "../../rewards/useOffers";
@@ -65,10 +65,7 @@ export default function MetroLiveTile({
 
   // Independent random peek / flip timer per tile
   useEffect(() => {
-    if (isStatic || isSmall || editMode || reducedMotion()) {
-      setIsAltFace(false);
-      return;
-    }
+    if (isStatic || isSmall || editMode || reducedMotion()) return;
 
     let timeoutId;
     let cancelled = false;
@@ -102,6 +99,7 @@ export default function MetroLiveTile({
     return () => {
       cancelled = true;
       window.clearTimeout(timeoutId);
+      setIsAltFace(false); // back to the main face
     };
   }, [isStatic, isSmall, editMode]);
 
@@ -114,7 +112,7 @@ export default function MetroLiveTile({
     .toLocaleDateString("en-GB", { month: "long", year: "numeric" })
     .toLowerCase();
 
-  const weekStrip = useMemo(() => buildWeekStrip(new Date()), [dayNum]);
+  const weekStrip = buildWeekStrip(now);
 
   const membershipCode = currentUser?.uid
     ? currentUser.uid.slice(0, 10).toUpperCase()

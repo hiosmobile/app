@@ -125,6 +125,25 @@ describe("live tiles", () => {
     expect(JSON.parse(localStorage.getItem("hios.liveTiles.layouts.v10"))).toMatchSnapshot();
     expect(account.saved).toEqual([]);
   });
+
+  it("keeps this device's tiles when the account has none saved", async () => {
+    localStorage.setItem(LAYOUT, JSON.stringify(["weather", "pinHelp"]));
+    await open();
+    expect(tiles().sort()).toEqual(["greeting", "pinHelp", "weather"]);
+  });
+
+  it("forgets which tile was picked once editing ends", async () => {
+    const picked = () => document.querySelectorAll(".hios-live-tile.is-selected").length;
+    const customise = () =>
+      act(async () => document.querySelector(".hios-customise-btn").click());
+    await open();
+    await customise();
+    await act(async () => document.querySelector('[data-tile-id="weather"]').click());
+    expect(picked()).toBe(1);
+    await press("done");
+    await customise();
+    expect(picked()).toBe(0);
+  });
 });
 
 describe("cards", () => {

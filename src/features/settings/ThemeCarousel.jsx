@@ -34,9 +34,10 @@ export default function ThemeCarousel({
   };
 
   useEffect(() => {
-    updateScrollState();
-    window.addEventListener("resize", updateScrollState);
-    return () => window.removeEventListener("resize", updateScrollState);
+    // Also runs once at the start
+    const observer = new ResizeObserver(updateScrollState);
+    observer.observe(stripRef.current);
+    return () => observer.disconnect();
   }, [activeTab, themes.length]);
 
   const scrollByStep = (direction) => {

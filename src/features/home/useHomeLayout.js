@@ -14,6 +14,16 @@ import {
 
 const WIDGETS_KEY = "hiosDashboardLayout";
 
+// What this device last had on its home page
+function savedWidgets() {
+  try {
+    const cached = localStorage.getItem(WIDGETS_KEY);
+    return cached ? normalizeWidgets(JSON.parse(cached)) : [...DEFAULT_WIDGETS];
+  } catch {
+    return [...DEFAULT_WIDGETS];
+  }
+}
+
 // `beforeCardsMove` is called just before the cards change places
 export function useHomeLayout(currentUser, beforeCardsMove) {
   const [tileOpacity, setTileOpacity] = useState(() => {
@@ -24,14 +34,7 @@ export function useHomeLayout(currentUser, beforeCardsMove) {
     }
   });
 
-  const [widgets, setWidgets] = useState(() => {
-    try {
-      const cached = localStorage.getItem(WIDGETS_KEY);
-      return cached ? normalizeWidgets(JSON.parse(cached)) : [...DEFAULT_WIDGETS];
-    } catch {
-      return [...DEFAULT_WIDGETS];
-    }
-  });
+  const [widgets, setWidgets] = useState(savedWidgets);
 
   const [dashboardMode, setDashboardMode] = useState(() => pickedMode() || DEFAULT_MODE);
   const [showLayoutTip, setShowLayoutTip] = useState(false);
@@ -39,14 +42,10 @@ export function useHomeLayout(currentUser, beforeCardsMove) {
 
   const [liveTileLayouts, setLiveTileLayouts] = useState(() => {
     try {
-      const cachedWidgets = localStorage.getItem(WIDGETS_KEY);
-      const activeIds = cachedWidgets
-        ? normalizeWidgets(JSON.parse(cachedWidgets))
-        : DEFAULT_WIDGETS;
       const cached = localStorage.getItem(STORAGE_KEY);
       return normalizeAllLayouts(
         cached ? JSON.parse(cached) : null,
-        activeIds
+        savedWidgets()
       );
     } catch {
       return normalizeAllLayouts(null, DEFAULT_WIDGETS);
@@ -69,7 +68,7 @@ export function useHomeLayout(currentUser, beforeCardsMove) {
           return;
         }
 
-        let nextWidgets = widgets;
+        let nextWidgets = savedWidgets();
         if (data.dashboardLayout) {
           nextWidgets = normalizeWidgets(data.dashboardLayout);
           setWidgets(nextWidgets);

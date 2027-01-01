@@ -14,11 +14,13 @@ export default function RewardsCodeWidget({
   onOpen,
 }) {
   const { currentUser } = useAuth();
-  const [resolvedCode, setResolvedCode] = useState(
-    code || currentUser?.uid?.slice(0, 10).toUpperCase() || ""
-  );
+  // Read from the account, for anything the page didn't pass in
+  const [loaded, setLoaded] = useState({ code: "", offers: [] });
+  const resolvedCode =
+    code || loaded.code || currentUser?.uid?.slice(0, 10).toUpperCase() || "";
+  const resolvedOffers = redeemedOffers !== undefined ? redeemedOffers : loaded.offers;
+  const isGiven = Boolean(code) && redeemedOffers !== undefined;
   const qr = useMemberQr(resolvedCode);
-  const [resolvedOffers, setResolvedOffers] = useState(redeemedOffers || []);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -27,12 +29,7 @@ export default function RewardsCodeWidget({
   }, []);
 
   useEffect(() => {
-    if (code) setResolvedCode(code);
-    if (redeemedOffers !== undefined) setResolvedOffers(redeemedOffers);
-  }, [code, redeemedOffers]);
-
-  useEffect(() => {
-    if ((code && redeemedOffers !== undefined) || !currentUser?.uid) return;
+    if (isGiven || !currentUser?.uid) return;
 
     const loadPass = async () => {
       try {
@@ -40,26 +37,19 @@ export default function RewardsCodeWidget({
 
         const userCode =
           code || data.membershipCode || currentUser.uid.slice(0, 10).toUpperCase();
-        const userOffers =
-          redeemedOffers !== undefined
-            ? redeemedOffers
-            : Array.isArray(data.redeemedOffers)
-            ? data.redeemedOffers
-            : [];
 
         if (!data.membershipCode) {
           await saveUser(currentUser.uid, { membershipCode: userCode });
         }
 
-        setResolvedCode(userCode);
-        setResolvedOffers(userOffers);
+        setLoaded({ code: userCode, offers: data.redeemedOffers });
       } catch (err) {
         console.error("Error loading the member pass:", err);
       }
     };
 
     loadPass();
-  }, [code, redeemedOffers, currentUser]);
+  }, [code, isGiven, currentUser]);
 
   const activeCardOffers = offersOnCard(resolvedOffers, nowMs);
 

@@ -41,11 +41,14 @@ export default function HiCafe() {
     }
   }, [cart]);
 
-  useEffect(() => {
-    if (startTab) {
-      setActiveMainTab(startTab);
-    }
-  }, [startTab, location.key]);
+  // Following a link here while it's already open can change the tab too.
+  // Addresses from outside the app all share one key, so the tab counts as well.
+  const link = `${location.key} ${startTab}`;
+  const [seenLink, setSeenLink] = useState(link);
+  if (seenLink !== link) {
+    setSeenLink(link);
+    if (startTab) setActiveMainTab(startTab);
+  }
 
   const { count: totalItems, subtotal } = basketTotals(cart);
 

@@ -152,12 +152,18 @@ export default function LiveTileBoard({
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
+  // Let go of any tile once editing ends
+  const [wasEditing, setWasEditing] = useState(editMode);
+  if (wasEditing !== editMode) {
+    setWasEditing(editMode);
     if (!editMode) {
       setSelectedId(null);
       setDrag(null);
-      return;
     }
+  }
+
+  useEffect(() => {
+    if (!editMode) return;
     const onKey = (e) => {
       if (e.key === "Escape") onEndEdit?.();
     };
