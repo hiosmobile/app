@@ -3,6 +3,7 @@ import { MotionConfig } from "framer-motion";
 import { useAuth } from "../shared/AuthContext";
 import { useSynced } from "../shared/sync/syncPrefs";
 import { useAccountCopy } from "../shared/sync/useAccountCopy";
+import { useBarColor } from "./systemBar";
 import { loadAccess, saveAccess, showAccess } from "./accessibility";
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -182,8 +183,7 @@ export const ThemeProvider = ({ children }) => {
     saveAccess(access);
   }, [access]);
 
-  const getWallpaperUrl = () => {
-    const basePath = "assets/backgrounds/";
+  const getWallpaperFile = () => {
     let isDark = false;
 
     if (darkModePref === "dark") {
@@ -196,8 +196,14 @@ export const ThemeProvider = ({ children }) => {
 
     const themeName =
       wallpaperTheme === "default" ? "backgroundimage" : wallpaperTheme;
-    return `url('${basePath}${themeName}${isDark ? "-dark.webp" : ".webp"}')`;
+    return `${themeName}${isDark ? "-dark.webp" : ".webp"}`;
   };
+
+  const showWallpaper = backgroundEnabled && !highContrastEnabled;
+  useBarColor(
+    showWallpaper ? getWallpaperFile() : null,
+    `${activeColorTheme} ${systemPrefersDark} ${highContrastEnabled}`,
+  );
 
   return (
     <ThemeContext.Provider
@@ -226,11 +232,13 @@ export const ThemeProvider = ({ children }) => {
         setAccess,
       }}
     >
-      {backgroundEnabled && !highContrastEnabled && (
+      {showWallpaper && (
         <div className="background-wrapper">
           <div
             className="background-image"
-            style={{ backgroundImage: getWallpaperUrl() }}
+            style={{
+              backgroundImage: `url('assets/backgrounds/${getWallpaperFile()}')`,
+            }}
           ></div>
         </div>
       )}

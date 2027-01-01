@@ -53,6 +53,12 @@ Some compare against a saved copy, in a `__snapshots__` folder. If one fails, ch
 
 `npm run deploy` publishes whatever is on your computer, so make sure it's up to date first.
 
+## Android's bars
+
+- The status bar matches the top of the wallpaper by itself. See `design/systemBar.js`. A new wallpaper needs its small copy in `public/assets/backgrounds/small/`.
+- A full-screen page with its own colour needs `useCoverBar`, like `features/rewards/MemberPass.jsx`.
+- The bottom bar can only be one colour for the whole app: `theme_color` in `public/manifest.json`. Keep it the same as `background_color`, so the opening screen has no seams.
+
 ## How updates reach people
 
 The app is saved on each device by `app/offline/worker.js`, so it opens quickly and works offline. After you publish, people still see the old version the first time they open it. The new one downloads behind it, and opens once the app has been fully closed, or straight away with **Update now** on the Updates page.

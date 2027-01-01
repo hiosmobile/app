@@ -23,7 +23,7 @@ function startWorker(files, saved = []) {
     skipWaiting: vi.fn(),
   };
   const online = vi.fn(async () => new Response("online"));
-  new Function("self", "caches", "fetch", fillIn(source, "<p>the page</p>", files))(
+  new Function("self", "caches", "fetch", fillIn(source, "<p>the page</p>", files, WALLPAPERS))(
     self,
     { open: async () => cache },
     online,
@@ -44,6 +44,7 @@ function startWorker(files, saved = []) {
   return { ask, cache, online, self, send, store };
 }
 
+const WALLPAPERS = { "assets/sky.webp": "assets/sky.webp?new" };
 const FILES = ["assets/a-1.js", "assets/b-2.css", "assets/rose-3.webp", "assets/how-4.mp4", "index.html"];
 
 describe("the offline worker", () => {
@@ -71,6 +72,13 @@ describe("the offline worker", () => {
     const { ask, store } = startWorker(FILES);
     await ask("assets/rose-3.webp");
     expect(store.has(`${HOME}assets/rose-3.webp`)).toBe(true);
+  });
+
+  it("swaps a wallpaper that changed but kept its name", async () => {
+    const { ask, send, store } = startWorker(FILES, ["assets/sky.webp?old"]);
+    await ask("assets/sky.webp");
+    await send("activate");
+    expect([...store.keys()]).toEqual([`${HOME}assets/sky.webp?new`]);
   });
 
   it("leaves everything else alone", async () => {

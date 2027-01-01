@@ -5,10 +5,14 @@ const CACHE = "hios-files";
 
 const inFull = (file) => new URL(file, self.registration.scope).href;
 const home = inFull("./");
-const all = new Set(ALL_FILES.map(inFull));
+// Each file's address, and the name it's saved under. That name changes with
+// its contents, so an old version keeps working beside a new one until it's
+// closed, and a new one only downloads what changed.
+const all = new Map(
+  Object.entries(ALL_FILES).map(([file, savedAs]) => [inFull(file), inFull(savedAs)]),
+);
+const current = new Set(all.values());
 
-// A new version only downloads what changed. Every file's name changes with
-// its contents, so the old version keeps working beside it until it's closed.
 async function download() {
   const cache = await caches.open(CACHE);
   const have = new Set((await cache.keys()).map((request) => request.url));
@@ -17,17 +21,17 @@ async function download() {
 
 async function clearOld() {
   const cache = await caches.open(CACHE);
-  const old = (await cache.keys()).filter((request) => !all.has(request.url));
+  const old = (await cache.keys()).filter((request) => !current.has(request.url));
   await Promise.all(old.map((request) => cache.delete(request)));
 }
 
-async function findFile(request) {
+async function findFile(request, savedAs) {
   const cache = await caches.open(CACHE);
-  const saved = await cache.match(request.url);
+  const saved = await cache.match(savedAs);
   if (saved) return saved;
   const response = await fetch(request);
   if (response.status === 200) {
-    await cache.put(request.url, response.clone()).catch(() => {}); // the device may be full
+    await cache.put(savedAs, response.clone()).catch(() => {}); // the device may be full
   }
   return response;
 }
@@ -54,6 +58,6 @@ self.addEventListener("fetch", (event) => {
       );
     }
   } else if (all.has(url) && !request.headers.has("range")) {
-    event.respondWith(findFile(request));
+    event.respondWith(findFile(request, all.get(url)));
   }
 });

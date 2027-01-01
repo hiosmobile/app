@@ -16,6 +16,18 @@
         />
         <meta name="color-scheme" content="dark light" />
 
+        <!-- The status bar's colour. Starts as it was last time, then
+             src/design/systemBar.js keeps it up to date -->
+        <meta name="theme-color" content="#1a1c1e" />
+        <script>
+            try {
+                const { color } = JSON.parse(localStorage.getItem("hiosBar"));
+                document.querySelector('meta[name="theme-color"]').content = color;
+            } catch {
+                // First visit
+            }
+        </script>
+
         <style>
             .hios-launch {
                 position: fixed;
