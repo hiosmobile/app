@@ -1,8 +1,14 @@
 // What's in this version. Rewrite this for each release.
 export const WHATS_NEW = {
   title: "What's new",
-  intro: "A proper weather page, and more ways to make the app yours.",
+  intro: "Quicker to load, with a proper weather page and more ways to make the app yours.",
   items: [
+    {
+      icon: "speed",
+      title: "Quicker to load",
+      text: "The app and its wallpapers are smaller, so they use less of your data. Choosing a theme is much quicker too.",
+      go: { label: "Pick a theme", path: "/settings/appearance" },
+    },
     {
       icon: "partly_cloudy_day",
       title: "A new weather page",
@@ -42,12 +48,6 @@ export const WHATS_NEW = {
       title: "Live tiles on your home page",
       text: "Your home page now uses tiles that turn over and open into pages. Prefer cards? Tap customise, then Mode, and pick comfortable.",
       go: { label: "How to arrange them", path: "/help/arrange-home" },
-    },
-    {
-      icon: "qr_code_2",
-      title: "Still new: member pass",
-      text: "A full-screen code that's easier to scan, with the offers on your card underneath.",
-      go: { label: "Show my pass", path: "/pass" },
     },
   ],
 };
