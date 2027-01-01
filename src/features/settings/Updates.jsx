@@ -16,6 +16,7 @@ import {
   fetchLiveVersion,
   isNewer,
 } from "./version";
+import { updateApp } from "../../app/offline/keepOffline";
 
 const GIVE_UP_MS = 10000;
 
@@ -30,6 +31,7 @@ export default function Updates() {
   const navigate = useNavigate();
   const [status, setStatus] = useState("checking");
   const [live, setLive] = useState(null);
+  const [updating, setUpdating] = useState(false);
 
   // Each press of "check again" starts a new check
   const [attempt, setAttempt] = useState(0);
@@ -129,8 +131,12 @@ export default function Updates() {
               {status === "update" && (
                 <MenuActionBtn
                   icon="download"
-                  text="Update now"
-                  onClick={() => window.location.reload()}
+                  text={updating ? "Updating..." : "Update now"}
+                  disabled={updating}
+                  onClick={() => {
+                    setUpdating(true);
+                    updateApp();
+                  }}
                 />
               )}
               <MenuActionBtn

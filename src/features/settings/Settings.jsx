@@ -11,17 +11,11 @@ import {
   ProfileHeader,
 } from "../../design/HiMaterial";
 import { useAuth } from "../../shared/AuthContext";
-import {
-  EmailAuthProvider,
-  reauthenticateWithCredential,
-  updatePassword,
-  updateProfile,
-  deleteUser,
-} from "firebase/auth";
 
 export default function Settings() {
   const navigate = useNavigate();
-  const { currentUser, logout } = useAuth();
+  const { currentUser, logout, changeName, changePassword, deleteAccount } =
+    useAuth();
 
   // Modal State Management
   const [activeModal, setActiveModal] = useState(null); // 'name', 'password', 'delete', or null
@@ -55,7 +49,7 @@ export default function Settings() {
     setModalStatus({ type: "", message: "" });
     setIsLoading(true);
     try {
-      await updateProfile(currentUser, { displayName: nameInput });
+      await changeName(nameInput);
       setModalStatus({
         type: "success",
         message: "Name updated successfully!",
@@ -73,12 +67,7 @@ export default function Settings() {
     setModalStatus({ type: "", message: "" });
     setIsLoading(true);
     try {
-      const credential = EmailAuthProvider.credential(
-        currentUser.email,
-        passwordInput,
-      );
-      await reauthenticateWithCredential(currentUser, credential);
-      await updatePassword(currentUser, newPasswordInput);
+      await changePassword(passwordInput, newPasswordInput);
       setModalStatus({
         type: "success",
         message: "Password updated successfully!",
@@ -99,12 +88,7 @@ export default function Settings() {
     setModalStatus({ type: "", message: "" });
     setIsLoading(true);
     try {
-      const credential = EmailAuthProvider.credential(
-        currentUser.email,
-        passwordInput,
-      );
-      await reauthenticateWithCredential(currentUser, credential);
-      await deleteUser(currentUser);
+      await deleteAccount(passwordInput);
       navigate("/");
     } catch {
       setModalStatus({ type: "error", message: "Error: Password incorrect." });

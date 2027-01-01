@@ -63,3 +63,12 @@ it("goes back to its main face for editing, and starts afresh after", async () =
   await wait(15);
   expect(isTurned()).toBe(true);
 });
+
+it("doesn't say 0 points before the account has loaded", async () => {
+  const tile = { id: "pointsBalance", w: 2, h: 2 };
+  await show({ tile, userProfile: null });
+  expect(page.textContent).toContain("--");
+  expect(page.textContent).not.toMatch(/\d ?pts|£0/);
+  await show({ tile, userProfile: { rewardPoints: 250 } });
+  expect(page.textContent).toContain("250");
+});

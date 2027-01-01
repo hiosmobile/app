@@ -20,19 +20,18 @@ const profileNavItem = {
 function useProfilePhoto() {
   const auth = useAuth();
   const currentUser = auth?.currentUser;
+  const uid = currentUser?.uid;
   const [firestorePhoto, setFirestorePhoto] = useState({ uid: null, src: null });
   const [failedSrc, setFailedSrc] = useState(null);
 
   useEffect(() => {
-    if (!currentUser) return;
-
-    const uid = currentUser.uid;
+    if (!uid) return;
     return watchUser(
       uid,
       (data) => setFirestorePhoto({ uid, src: data.photoString || null }),
       (err) => console.error("Error listening to profile pic:", err)
     );
-  }, [currentUser]);
+  }, [uid]);
 
   const fallbackPhoto = currentUser?.photoURL
     ? currentUser.photoURL.includes("=s96-c")

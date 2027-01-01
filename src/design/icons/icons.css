@@ -1,0 +1,8 @@
+/* Only the icons the app uses. Run "npm run icons" after using a new one */
+@font-face {
+    font-family: "Material Symbols Sharp";
+    font-style: normal;
+    font-weight: 100 700;
+    font-display: block;
+    src: url("./icons.woff2") format("woff2");
+}

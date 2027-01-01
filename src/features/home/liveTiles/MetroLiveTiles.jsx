@@ -124,6 +124,7 @@ export default function MetroLiveTile({
     userProfile?.hiRewardsPoints ??
     0;
   // Checkout takes £5 off for every 100 points, never part of it
+  const hasPoints = Boolean(userProfile); // null until the account has loaded
   const pointsWorth = `£${Math.floor(points / REDEEM_POINTS) * REDEEM_POUNDS}`;
 
   const cube = {
@@ -299,19 +300,19 @@ export default function MetroLiveTile({
         {...cube}
         front={
           <TileFace
-            metric={points}
+            metric={hasPoints ? points : "--"}
             unit="pts"
-            sub={`${pointsWorth} off at hicafe™`}
+            sub={hasPoints ? `${pointsWorth} off at hicafe™` : undefined}
             title="HiRewards"
-            count={pointsWorth}
+            count={hasPoints ? pointsWorth : undefined}
           />
         }
         back={
           <TileFace
-            metric={pointsWorth}
+            metric={hasPoints ? pointsWorth : "--"}
             sub={`off, £${REDEEM_POUNDS} an order`}
             title="HiCafe™"
-            count={`${points} pts`}
+            count={hasPoints ? `${points} pts` : undefined}
           />
         }
       />

@@ -3,21 +3,33 @@
   "name": "HiOSMobile",
   "icons": [
     {
-      "src": "hiosbadge-touch.png",
+      "src": "icons/icon-192.png",
       "type": "image/png",
       "sizes": "192x192",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "hiosbadge-touch.png",
+      "src": "icons/icon-512.png",
       "type": "image/png",
       "sizes": "512x512",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
     }
   ],
   "start_url": "./",
   "background_color": "#1a1c1e",
-  "theme_color": "#0061a6",
+  "theme_color": "#1a1c1e",
   "display": "standalone",
   "orientation": "portrait",
   "scope": "./"

@@ -1,6 +1,7 @@
 // The member pass on its own, big enough to scan from across the counter.
 import React, { useEffect, useState } from "react";
 import { watchUser } from "../../shared/userDb";
+import { useCoverBar } from "../../design/systemBar";
 import { useAuth } from "../../shared/AuthContext";
 import { useMemberQr } from "./useMemberQr";
 import { offersOnCard, timeLeft } from "./cardOffers";
@@ -40,6 +41,7 @@ export default function MemberPass() {
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useKeepAwake();
+  const cover = useCoverBar();
 
   useEffect(() => {
     const timer = setInterval(() => setNowMs(Date.now()), 30000);
@@ -58,7 +60,7 @@ export default function MemberPass() {
   const offers = offersOnCard(profile?.redeemedOffers, nowMs);
 
   return (
-    <main className="hios-pass">
+    <main className="hios-pass" ref={cover}>
       <div className="hios-pass-body">
         <div className="hios-pass-code">
           <div className="hios-pass-qr">

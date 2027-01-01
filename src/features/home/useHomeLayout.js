@@ -26,6 +26,7 @@ function savedWidgets() {
 
 // `beforeCardsMove` is called just before the cards change places
 export function useHomeLayout(currentUser, beforeCardsMove) {
+  const uid = currentUser?.uid;
   const [tileOpacity, setTileOpacity] = useState(() => {
     try {
       return Number(localStorage.getItem(OPACITY_STORAGE_KEY)) || 70;
@@ -59,10 +60,10 @@ export function useHomeLayout(currentUser, beforeCardsMove) {
 
   useEffect(() => {
     const fetchDashboard = async () => {
-      if (!currentUser) return;
+      if (!uid) return;
       try {
-        const data = await readUser(currentUser.uid);
-        if (data) setUserProfile(data);
+        const data = await readUser(uid);
+        setUserProfile(data ?? {});
         if (!data || !isSynced("home")) {
           setShowLayoutTip(!pickedMode());
           return;
@@ -96,11 +97,11 @@ export function useHomeLayout(currentUser, beforeCardsMove) {
       }
     };
     fetchDashboard();
-  }, [currentUser]);
+  }, [uid]);
 
   const persistUserPatch = (patch) => {
-    if (!currentUser || !isSynced("home")) return;
-    saveUser(currentUser.uid, patch).catch((err) =>
+    if (!uid || !isSynced("home")) return;
+    saveUser(uid, patch).catch((err) =>
       console.error("Failed to save dashboard config:", err)
     );
   };
