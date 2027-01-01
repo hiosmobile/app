@@ -6,7 +6,7 @@ const { version } = JSON.parse(readFileSync("./package.json", "utf8"));
 const built = new Date().toISOString();
 
 // Puts version.json on the website, so an app that's already open can tell
-// when a newer one has been put up. See src/utils/version.js.
+// when a newer one has been put up. See src/features/settings/version.js.
 const versionFile = () => {
   const source = JSON.stringify({ version, built });
   return {

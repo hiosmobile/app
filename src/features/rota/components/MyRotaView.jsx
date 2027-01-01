@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Card } from "../../../../components/HiMaterial";
+import { Card } from "../../../design/HiMaterial";
 import { claimOpenShift } from "../rotaService";
 
 function formatDuration(startTime, endTime, breakMinutes = 0) {

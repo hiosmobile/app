@@ -8,9 +8,9 @@ import {
   Pivot,
   ProgressDots,
   Row,
-} from "../../../components/HiMaterial";
-import { Field, Fields, FormError, SubmitBtn } from "../../../components/forms/FormKit";
-import { useAuth } from "../../AuthContext";
+} from "../../design/HiMaterial";
+import { Field, Fields, FormError, SubmitBtn } from "../../design/FormKit";
+import { useAuth } from "../../shared/AuthContext";
 import { choosePlace } from "./placeSync";
 import { degrees, findMe, savePlace, searchPlaces } from "./weather";
 import { useWeather } from "./useWeather";

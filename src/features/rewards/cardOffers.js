@@ -1,4 +1,3 @@
-// src/features/rewards/cardOffers.js
 // Offers stay on the member pass for a day, or until the offer itself ends
 const DAY_MS = 24 * 60 * 60 * 1000;
 

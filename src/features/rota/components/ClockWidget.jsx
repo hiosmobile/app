@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Card } from "../../../../components/HiMaterial";
+import { Card } from "../../../design/HiMaterial";
 import { recordPunch, toIsoDate } from "../rotaService";
 
 function deriveState(punches) {
