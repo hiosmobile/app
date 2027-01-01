@@ -29,6 +29,8 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import FabMenu from "../../components/FabMenu";
 import EditBar from "../features/liveTiles/EditBar";
 import LiveTileBoard from "../features/liveTiles/LiveTileBoard";
+import LayoutTip from "../features/liveTiles/LayoutTip";
+import { DEFAULT_MODE, isMode, pickedMode } from "../features/liveTiles/layoutMode";
 import { isSynced } from "../features/sync/syncPrefs";
 import {
   cameFromTile,
@@ -280,15 +282,6 @@ function normalizeAllLayouts(raw, activeWidgetIds) {
   };
 }
 
-function loadInitialMode() {
-  try {
-    const saved = localStorage.getItem(MODE_STORAGE_KEY);
-    return saved === "compact-tiles" ? "compact-tiles" : "comfortable";
-  } catch {
-    return "comfortable";
-  }
-}
-
 export default function Home() {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
@@ -318,7 +311,8 @@ export default function Home() {
     }
   });
 
-  const [dashboardMode, setDashboardMode] = useState(loadInitialMode);
+  const [dashboardMode, setDashboardMode] = useState(() => pickedMode() || DEFAULT_MODE);
+  const [showLayoutTip, setShowLayoutTip] = useState(false);
   const [userProfile, setUserProfile] = useState(null);
 
   const [liveTileLayouts, setLiveTileLayouts] = useState(() => {
@@ -418,10 +412,12 @@ export default function Home() {
       try {
         const docRef = doc(db, "users", currentUser.uid);
         const snap = await getDoc(docRef);
-        if (!snap.exists()) return;
         const data = snap.data();
-        setUserProfile(data);
-        if (!isSynced("home")) return;
+        if (data) setUserProfile(data);
+        if (!data || !isSynced("home")) {
+          setShowLayoutTip(!pickedMode());
+          return;
+        }
 
         let nextWidgets = widgets;
         if (data.dashboardLayout) {
@@ -433,13 +429,12 @@ export default function Home() {
           );
         }
 
-        if (
-          data.dashboardLayoutMode === "comfortable" ||
-          data.dashboardLayoutMode === "compact-tiles"
-        ) {
+        if (isMode(data.dashboardLayoutMode)) {
           setDashboardMode(data.dashboardLayoutMode);
           localStorage.setItem(MODE_STORAGE_KEY, data.dashboardLayoutMode);
         }
+        // Wait for the account, as they may have picked on another device
+        setShowLayoutTip(!pickedMode());
 
         const synced = normalizeAllLayouts(
           data.liveTilesLayoutsV5,
@@ -489,6 +484,7 @@ export default function Home() {
 
   const handleModeChange = (nextMode) => {
     setDashboardMode(nextMode);
+    setShowLayoutTip(false);
     localStorage.setItem(MODE_STORAGE_KEY, nextMode);
     persistUserPatch({ dashboardLayoutMode: nextMode });
   };
@@ -938,20 +934,28 @@ export default function Home() {
         )}
 
         {dashboardMode === "compact-tiles" ? (
-          <LiveTileBoard
-            layouts={liveTileLayouts}
-            editMode={isEditing}
-            tileOpacity={tileOpacity}
-            onStartEdit={() => setIsEditing(true)}
-            onEndEdit={() => setIsEditing(false)}
-            currentUser={currentUser}
-            userProfile={userProfile}
-            canAddMore={availableToAdd.length > 0}
-            onOpenApp={openApp}
-            onUpdateTiles={saveLiveTilesForBreakpoint}
-            onRemoveTile={removeWidget}
-            onOpenAddModal={() => setIsAddModalOpen(true)}
-          />
+          <div className="position-relative">
+            <LiveTileBoard
+              layouts={liveTileLayouts}
+              editMode={isEditing}
+              tileOpacity={tileOpacity}
+              onStartEdit={() => setIsEditing(true)}
+              onEndEdit={() => setIsEditing(false)}
+              currentUser={currentUser}
+              userProfile={userProfile}
+              canAddMore={availableToAdd.length > 0}
+              onOpenApp={openApp}
+              onUpdateTiles={saveLiveTilesForBreakpoint}
+              onRemoveTile={removeWidget}
+              onOpenAddModal={() => setIsAddModalOpen(true)}
+            />
+            {showLayoutTip && !isEditing && (
+              <LayoutTip
+                onKeep={() => handleModeChange("compact-tiles")}
+                onSwitch={() => handleModeChange("comfortable")}
+              />
+            )}
+          </div>
         ) : cardWidgets.length === 0 ? (
           <Row>
             <Col size={12}>

@@ -39,8 +39,8 @@ export const WHATS_NEW = {
     },
     {
       icon: "grid_view",
-      title: "Still new: live tiles",
-      text: "Your home page can be tiles that turn over and open into pages. To switch, edit your home page, tap Mode and pick compact tiles.",
+      title: "Live tiles on your home page",
+      text: "Your home page now uses tiles that turn over and open into pages. Prefer cards? Tap customise, then Mode, and pick comfortable.",
       go: { label: "How to arrange them", path: "/help/arrange-home" },
     },
     {
