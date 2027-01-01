@@ -15,7 +15,8 @@ import {
   Row,
   SubNavPills,
 } from "../../design/HiMaterial";
-import { RewardsCodeWidget, PointsBalanceWidget } from "../home/Widgets";
+import PointsBalanceWidget from "../home/widgets/PointsBalanceWidget";
+import RewardsCodeWidget from "../home/widgets/RewardsCodeWidget";
 import { openFrom } from "../home/liveTiles/openTile";
 import OfferCard from "./OfferCard";
 import { useAuth } from "../../shared/AuthContext";

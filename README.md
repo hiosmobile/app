@@ -80,7 +80,7 @@ For a new release, change the version with `npm version <number> --no-git-tag-ve
 ```
 src/
   app/         start-up, page addresses, the nav bar and back bar
-  design/      HiMaterial parts, themes and shared styles
+  design/      HiMaterial (its code is in parts/), themes and shared styles
   features/    one folder for each part of the app
     home/  ordering/  stays/  bookings/  rewards/  weather/
     profile/  settings/  help/  login/  admin/
