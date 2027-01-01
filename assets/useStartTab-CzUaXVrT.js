@@ -1,0 +1,1 @@
+import{_t as e}from"./index-RTBb6T0f.js";function t(t){let{state:n,search:r}=e(),i=n?.initialTab||new URLSearchParams(r).get(`tab`);return t.includes(i)?i:void 0}export{t};

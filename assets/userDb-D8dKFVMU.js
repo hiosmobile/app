@@ -1,0 +1,1 @@
+import{_ as e,c as t,f as n,o as r,r as i}from"./AuthContext-4omMb9UE.js";var a=t=>e(i,`users`,t),o=async e=>(await r(a(e))).data(),s=(e,n,r)=>t(a(e),e=>n(e.data()||{},{fromCache:e.metadata.fromCache}),r),c=(e,t)=>n(a(e),t,{merge:!0});export{c as n,s as r,o as t};

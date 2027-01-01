@@ -1,1 +1,0 @@
-import{ht as e}from"./index-CtpviprN.js";function t(t){let{state:n,search:r}=e(),i=n?.initialTab||new URLSearchParams(r).get(`tab`);return t.includes(i)?i:void 0}export{t};
