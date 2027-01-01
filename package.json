@@ -14,28 +14,17 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/google-sans-flex": "^5.2.3",
-    "@fontsource-variable/manrope": "^5.3.0",
     "@fontsource-variable/noto-sans": "^5.3.0",
-    "@fontsource-variable/outfit": "^5.3.0",
-    "@fontsource-variable/space-grotesk": "^5.3.0",
-    "@fontsource/titillium-web": "^5.3.1",
     "firebase": "^12.12.0",
-    "forminit": "^0.2.4",
     "framer-motion": "^12.38.0",
-    "lucide-react": "^1.8.0",
     "qrcode": "^1.5.4",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-easy-crop": "^6.2.5",
-    "react-glass-ui": "^1.2.2",
-    "react-router-dom": "^7.13.2",
-    "vaso": "^0.4.0"
+    "react-router-dom": "^7.13.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
-    "@testing-library/jest-dom": "^7.0.1",
-    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
