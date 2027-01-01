@@ -1,0 +1,44 @@
+/* Glass tinted with the theme colour, and how see-through it is */
+body.acrylic-on[data-glass-tint="subtle"] {
+    --glass-tint: color-mix(
+        in srgb,
+        color-mix(in srgb, var(--primaryContainer) 42%, var(--surface) 58%) 68%,
+        transparent
+    );
+    --glass-border: color-mix(in srgb, var(--primary) 34%, transparent);
+}
+
+/* Bold: a rich wash of the accent that keeps text readable in light and dark */
+body.acrylic-on[data-glass-tint="bold"] {
+    --glass-tint: color-mix(in srgb, color-mix(in srgb, var(--primary) 30%, #ffffff) 72%, transparent);
+    --glass-border: color-mix(in srgb, var(--primary) 70%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+    body.acrylic-on[data-glass-tint="bold"]:not(.theme-light) {
+        --glass-tint: color-mix(in srgb, color-mix(in srgb, var(--primary) 42%, #000000) 72%, transparent);
+    }
+}
+
+body.acrylic-on.theme-dark[data-glass-tint="bold"] {
+    --glass-tint: color-mix(in srgb, color-mix(in srgb, var(--primary) 42%, #000000) 72%, transparent);
+}
+
+/* Let tinted cards use the palette border instead of the hardcoded white border */
+body.acrylic-on[data-glass-tint] .card,
+body.acrylic-on[data-glass-tint] .glass-content {
+    border-color: var(--glass-border) !important;
+}
+
+/* === USER GLASS TRANSPARENCY === */
+@supports (color: rgb(from red r g b)) {
+    body.acrylic-on .card,
+    body.acrylic-on .card.glass-container-ready,
+    body.acrylic-on .bottom-sheet,
+    body.acrylic-on .metro-modal-content,
+    body.acrylic-on .top-app-bar,
+    body.acrylic-on .side-rail,
+    body.acrylic-on .bottom-nav {
+        background: rgb(from var(--glass-tint) r g b / var(--glass-alpha, alpha)) !important;
+    }
+}

@@ -1,0 +1,179 @@
+/* When glass or the wallpaper is turned off */
+.background-off .background-wrapper {
+    display: none;
+}
+
+body.background-off,
+body:not(.acrylic-on) {
+    background-image: none !important;
+}
+
+html:has(body.background-off),
+body.background-off {
+    background-color: #ffffff !important;
+}
+
+@media (prefers-color-scheme: dark) {
+    html:has(body:not(.theme-light).background-off),
+    body:not(.theme-light).background-off {
+        background-color: #000000 !important;
+    }
+}
+
+html:has(body.theme-dark.background-off),
+body.theme-dark.background-off {
+    background-color: #000000 !important;
+}
+
+.background-off .card::before,
+.background-off .card::after,
+body:not(.acrylic-on) .card::before,
+body:not(.acrylic-on) .card::after,
+body:not(.acrylic-on) .bottom-sheet::before,
+body:not(.acrylic-on) .bottom-sheet::after,
+body:not(.acrylic-on) .metro-modal-content::before,
+body:not(.acrylic-on) .metro-modal-content::after,
+body:not(.acrylic-on) .top-app-bar::before,
+body:not(.acrylic-on) .top-app-bar::after,
+body:not(.acrylic-on) .side-rail::before,
+body:not(.acrylic-on) .side-rail::after,
+body:not(.acrylic-on) .bottom-nav::before,
+body:not(.acrylic-on) .bottom-nav::after {
+    display: none !important;
+}
+
+.background-off .card,
+.background-off .card.glass-container-ready,
+body:not(.acrylic-on) .card,
+body:not(.acrylic-on) .card.glass-container-ready,
+body:not(.acrylic-on) .bottom-sheet,
+body:not(.acrylic-on) .metro-modal-content,
+body:not(.acrylic-on) .top-app-bar,
+body:not(.acrylic-on) .side-rail,
+body:not(.acrylic-on) .bottom-nav {
+    background: #f4f6fa !important;
+    color: #0d1015 !important;
+    border: 1px solid rgba(0, 0, 0, 0.18) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+@media (prefers-color-scheme: dark) {
+    body:not(.theme-light) .background-off .card,
+    body:not(.theme-light) .background-off .card.glass-container-ready,
+    body:not(.theme-light):not(.acrylic-on) .card,
+    body:not(.theme-light):not(.acrylic-on) .card.glass-container-ready,
+    body:not(.theme-light):not(.acrylic-on) .bottom-sheet,
+    body:not(.theme-light):not(.acrylic-on) .metro-modal-content,
+    body:not(.theme-light):not(.acrylic-on) .top-app-bar,
+    body:not(.theme-light):not(.acrylic-on) .side-rail,
+    body:not(.theme-light):not(.acrylic-on) .bottom-nav {
+        background: #1b1f27 !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow: none !important;
+    }
+}
+
+body.theme-dark .background-off .card,
+body.theme-dark .background-off .card.glass-container-ready,
+body.theme-dark:not(.acrylic-on) .card,
+body.theme-dark:not(.acrylic-on) .card.glass-container-ready,
+body.theme-dark:not(.acrylic-on) .bottom-sheet,
+body.theme-dark:not(.acrylic-on) .metro-modal-content,
+body.theme-dark:not(.acrylic-on) .top-app-bar,
+body.theme-dark:not(.acrylic-on) .side-rail,
+body.theme-dark:not(.acrylic-on) .bottom-nav {
+    background: #1b1f27 !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: none !important;
+}
+
+body:not(.acrylic-on) .card.joinTop,
+.background-off .card.joinTop {
+    background: var(--primaryContainer) !important;
+    color: var(--onPrimaryContainer) !important;
+    border-left: 6px solid var(--primary) !important;
+}
+
+body:not(.acrylic-on) .metro-tile-btn,
+.background-off .metro-tile-btn {
+    background-color: #282e3a !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+body.theme-light:not(.acrylic-on) .metro-tile-btn,
+body.theme-light.background-off .metro-tile-btn {
+    background-color: #e3e8f2 !important;
+    color: #0d1015 !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+}
+
+body:not(.acrylic-on) .metro-tile-btn:hover,
+.background-off .metro-tile-btn:hover {
+    background-color: var(--primary) !important;
+    color: var(--onPrimary) !important;
+    border-color: var(--primary) !important;
+}
+
+body:not(.acrylic-on) .card-title,
+.background-off .card-title {
+    font-weight: 400 !important;
+    letter-spacing: -0.3px !important;
+}
+
+body:not(.acrylic-on) .button,
+body:not(.acrylic-on) .metro-list-btn,
+body:not(.acrylic-on) .form-select,
+body:not(.acrylic-on) .form-control,
+body:not(.acrylic-on) .switchContainer {
+    background-color: #262c38 !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+}
+
+body.theme-light:not(.acrylic-on) .button,
+body.theme-light:not(.acrylic-on) .metro-list-btn,
+body.theme-light:not(.acrylic-on) .form-select,
+body.theme-light:not(.acrylic-on) .form-control,
+body.theme-light:not(.acrylic-on) .switchContainer {
+    background-color: #e6ebf4 !important;
+    color: #0d1015 !important;
+    border: 1px solid rgba(0, 0, 0, 0.16) !important;
+}
+
+body:not(.acrylic-on) .infoBubble {
+    background-color: var(--tertiaryContainer) !important;
+    color: var(--onTertiaryContainer) !important;
+    border: 1px solid color-mix(in srgb, var(--tertiary) 55%, transparent) !important;
+}
+
+body:not(.acrylic-on) .nav-pills-header,
+body:not(.acrylic-on) .sub-nav-pills-header {
+    background-color: #11141a !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: none !important;
+}
+
+body.theme-light:not(.acrylic-on) .nav-pills-header,
+body.theme-light:not(.acrylic-on) .sub-nav-pills-header {
+    background-color: #e6ebf4 !important;
+    border: 1px solid rgba(0, 0, 0, 0.14) !important;
+    box-shadow: none !important;
+}
+
+body:not(.acrylic-on) .metro-modal-overlay {
+    background-color: rgba(0, 0, 0, 0.78) !important;
+}
+
+body:not(.acrylic-on) .metro-modal-overlay::before {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.background-off .glass-content {
+    padding: 0;
+}

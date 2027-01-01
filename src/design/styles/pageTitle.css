@@ -1,0 +1,20 @@
+/* Single page title, styled like the active pivot header */
+.card .hios-page-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 2px 0;
+    color: inherit !important;
+    font-family: var(--fontPrimary);
+    font-size: var(--text-page);
+    font-weight: 200;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-align: left;
+    text-transform: lowercase;
+}
+
+.hios-page-title .material-symbols-sharp {
+    font-size: var(--icon);
+}

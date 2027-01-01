@@ -1,0 +1,100 @@
+/* Pivot headers */
+.hios-pivot-headers {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    text-align: left;
+}
+
+.hios-pivot-header {
+    flex: 0 0 auto;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: var(--fontPrimary);
+    font-size: var(--text-page);
+    font-weight: 200;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-transform: lowercase;
+    opacity: 0.45;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.hios-pivot-header:hover {
+    opacity: 0.75;
+}
+
+.hios-pivot-header.is-active {
+    opacity: 1;
+}
+
+.hios-pivot-header:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+.hios-pivot-description {
+    margin: 4px 0 2px;
+    text-align: left;
+    font-weight: 300;
+    text-transform: lowercase;
+}
+
+/* The new description rises into place as the old one is replaced */
+.hios-pivot-description.is-changing {
+    animation: hios-pivot-text 0.4s cubic-bezier(0.1, 0.9, 0.2, 1) 0.05s backwards;
+}
+
+@keyframes hios-pivot-text {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+/* Sideways swipes come to us; up and down still scrolls the page */
+.hios-pivot-body {
+    touch-action: pan-y pinch-zoom;
+    overflow-x: clip;
+}
+
+/* Movement only: fading this wrapper would stop the glass blurring */
+.hios-pivot-slide-next {
+    animation: hios-pivot-next 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.hios-pivot-slide-prev {
+    animation: hios-pivot-prev 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+@keyframes hios-pivot-next {
+    from {
+        transform: translateX(60px);
+    }
+}
+
+@keyframes hios-pivot-prev {
+    from {
+        transform: translateX(-60px);
+    }
+}
+
+body.high-contrast .hios-pivot-header {
+    opacity: 1;
+}
+
+body.high-contrast .hios-pivot-header.is-active {
+    text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hios-pivot-description.is-changing,
+    .hios-pivot-slide-next,
+    .hios-pivot-slide-prev {
+        animation: none;
+    }
+}
