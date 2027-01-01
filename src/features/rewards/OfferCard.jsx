@@ -4,8 +4,8 @@ import {
   Card,
   InfoBubble,
   MenuActionBtn,
-} from "../../../components/HiMaterial";
-import { describeOfferEnd } from "../../services/offers";
+} from "../../design/HiMaterial";
+import { describeOfferEnd } from "./offers";
 
 export default function OfferCard({
   offer,

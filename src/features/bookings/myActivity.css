@@ -1,0 +1,104 @@
+.hios-history {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One line per record until it is opened */
+.hios-history li {
+  background: color-mix(in srgb, var(--onSurface) 7%, transparent);
+}
+
+.hios-history-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  background: none;
+  color: var(--onSurface);
+  text-align: left;
+}
+
+.hios-history-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hios-history-main strong {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-transform: lowercase;
+}
+
+.hios-history-main span,
+.hios-history-status {
+  font-size: var(--text-note);
+  opacity: 0.8;
+}
+
+.hios-history-status.is-approved {
+  color: var(--primary);
+  font-weight: 700;
+  opacity: 1;
+}
+
+.hios-history-details {
+  padding: 0 12px 12px 48px;
+  color: var(--onSurface);
+}
+
+.hios-history-details dl {
+  margin: 0 0 8px;
+}
+
+.hios-history-details dt {
+  font-size: var(--text-small);
+  font-weight: 400;
+  opacity: 0.65;
+}
+
+.hios-history-details dd {
+  margin: 0 0 8px;
+  font-size: var(--text-note);
+  overflow-wrap: anywhere;
+}
+
+.hios-history-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.hios-history-actions .metro-list-btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+}
+
+.hios-history-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--onSurface);
+  text-align: left;
+}
+
+.hios-history-row:focus-visible,
+.hios-history-toggle:focus-visible {
+  outline: 3px solid var(--onSurface);
+  outline-offset: -3px;
+}

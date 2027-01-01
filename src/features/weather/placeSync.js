@@ -2,9 +2,9 @@
 // own location keeps that to itself, and is never changed by the others.
 import { useEffect } from "react";
 import { doc, onSnapshot, setDoc } from "firebase/firestore";
-import { db } from "../../firebase";
-import { useAuth } from "../../AuthContext";
-import { isSynced, useSynced } from "../sync/syncPrefs";
+import { db } from "../../shared/firebase";
+import { useAuth } from "../../shared/AuthContext";
+import { isSynced, useSynced } from "../../shared/sync/syncPrefs";
 import { savePlace, savedPlace } from "./weather";
 
 export function usePlaceSync() {

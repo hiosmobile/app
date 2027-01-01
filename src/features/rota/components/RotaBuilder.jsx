@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Card, Modal } from "../../../../components/HiMaterial";
+import { Card, Modal } from "../../../design/HiMaterial";
 import {
   addDays,
   calcShiftHours,

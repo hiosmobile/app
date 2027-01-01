@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
-import { db } from "../../firebase";
+import { db } from "../../shared/firebase";
 import { claimInviteForUser, DEFAULT_ORG_ID } from "./rotaService";
 
 export function useOrgRole(currentUser, orgId = DEFAULT_ORG_ID) {

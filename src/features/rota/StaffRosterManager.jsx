@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card } from "../../../components/HiMaterial";
+import { Card } from "../../design/HiMaterial";
 import { inviteStaffMember, setMemberStatus } from "./rotaService";
 
 export default function StaffRosterManager({

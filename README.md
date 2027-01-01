@@ -73,7 +73,26 @@ VITE_ADMIN_DASHBOARD_EMAIL
 | `npm run build` | Builds the website into `dist` |
 | `npm run deploy` | Builds the website and publishes it to GitHub Pages |
 
-For a new release, change the version with `npm version <number> --no-git-tag-version`, and rewrite `src/data/whatsNew.js`.
+For a new release, change the version with `npm version <number> --no-git-tag-version`, and rewrite `src/features/settings/whatsNewItems.js`.
+
+### Where things live
+
+```
+src/
+  app/         start-up, page addresses, the nav bar and back bar
+  design/      HiMaterial parts, themes and shared styles
+  features/    one folder for each part of the app
+    home/  ordering/  stays/  bookings/  rewards/  weather/
+    profile/  settings/  help/  login/  admin/
+    rota/      HiRota: unfinished, and has no page address yet
+  shared/      things several features use, like Firebase, accounts and dates
+  assets/      pictures, including old ones kept as a record
+```
+
+- Something for one feature goes in that feature's folder, with its styles and tests.
+- It only moves to `shared/` when several features need it.
+- Build pages from `design/HiMaterial.jsx` and `design/FormKit.jsx`, and use the text and icon sizes at the top of `design/style.css`.
+- Add a new page in `app/App.jsx`. If it has its own styles, list them in `app/pageStyles.js` too.
 
 ## Older projects
 
