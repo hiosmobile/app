@@ -16,12 +16,42 @@
         />
         <meta name="color-scheme" content="dark light" />
 
+        <style>
+            .hios-launch {
+                position: fixed;
+                inset: 0;
+                display: grid;
+                place-items: center;
+            }
+            .hios-launch img {
+                width: 96px;
+                height: 96px;
+            }
+            /* Installed apps carry on from the phone's own logo screen. In a
+               browser, wait a moment so it doesn't flash on a quick load */
+            @media (display-mode: browser) {
+                .hios-launch img {
+                    animation: hios-launch 0.2s 0.3s both;
+                }
+            }
+            @keyframes hios-launch {
+                from {
+                    opacity: 0;
+                }
+            }
+        </style>
+
         <title>HiOSMobile</title>
 
         <link rel="manifest" href="./manifest.json" />
     </head>
     <body>
-        <div id="root"></div>
+        <div id="root">
+            <!-- Shows while the app loads. See src/app/launch/LaunchScreen.jsx -->
+            <div class="hios-launch">
+                <img src="/src/app/launch/logo.png" alt="HiOSMobile" />
+            </div>
+        </div>
         <script type="module" src="/src/main.jsx"></script>
     </body>
 </html>

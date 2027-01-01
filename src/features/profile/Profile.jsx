@@ -1,13 +1,6 @@
 import { showMessage } from "../../design/MessageDialog";
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  updateProfile,
-  updatePassword,
-  deleteUser,
-  reauthenticateWithCredential,
-  EmailAuthProvider,
-} from "firebase/auth";
 import { readUser, saveUser } from "../../shared/userDb";
 import { useAuth } from "../../shared/AuthContext";
 import Cropper from "react-easy-crop"; // <-- The new cropper library
@@ -18,7 +11,8 @@ import {
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { currentUser, logout } = useAuth();
+  const { currentUser, logout, changeName, changePassword, deleteAccount } =
+    useAuth();
 
   const fileInputRef = useRef(null);
 
@@ -141,7 +135,7 @@ export default function Profile() {
     setModalStatus({ type: "", message: "" });
     setIsLoading(true);
     try {
-      await updateProfile(currentUser, { displayName: nameInput });
+      await changeName(nameInput);
       setModalStatus({ type: "success", message: "Name updated successfully!" });
       setTimeout(closeModal, 1500);
     } catch {
@@ -156,9 +150,7 @@ export default function Profile() {
     setModalStatus({ type: "", message: "" });
     setIsLoading(true);
     try {
-      const credential = EmailAuthProvider.credential(currentUser.email, passwordInput);
-      await reauthenticateWithCredential(currentUser, credential);
-      await updatePassword(currentUser, newPasswordInput);
+      await changePassword(passwordInput, newPasswordInput);
       setModalStatus({ type: "success", message: "Password updated successfully!" });
       setTimeout(closeModal, 1500);
     } catch {
@@ -173,9 +165,7 @@ export default function Profile() {
     setModalStatus({ type: "", message: "" });
     setIsLoading(true);
     try {
-      const credential = EmailAuthProvider.credential(currentUser.email, passwordInput);
-      await reauthenticateWithCredential(currentUser, credential);
-      await deleteUser(currentUser);
+      await deleteAccount(passwordInput);
       navigate("/");
     } catch {
       setModalStatus({ type: "error", message: "Error: Password incorrect." });

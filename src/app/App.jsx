@@ -11,6 +11,7 @@ import { AuthProvider, useAuth } from "../shared/AuthContext";
 // Layouts
 import Layout from "./Layout.jsx";
 import TopBarWrapper from "./TopBarWrapper.jsx";
+import LaunchScreen from "./launch/LaunchScreen.jsx";
 import RevealHighlight from "../design/RevealHighlight.jsx";
 import MessageDialog from "../design/MessageDialog.jsx";
 
@@ -60,11 +61,13 @@ const FullscreenViewer = lazyPage(() => import("./FullscreenViewer"));
 const AdminDashboard = lazyPage(() => import("../features/admin/AdminDashboard.jsx"));
 
 function AppRoutes() {
-  const { currentUser } = useAuth();
+  const { currentUser, loading } = useAuth();
   usePlaceSync();
 
   const isMember = Boolean(currentUser?.emailVerified);
   useEffect(() => (isMember ? loadPagesSoon() : undefined), [isMember]);
+
+  if (loading) return <LaunchScreen />;
 
   // =========================================
   // UNAUTHENTICATED FLOW

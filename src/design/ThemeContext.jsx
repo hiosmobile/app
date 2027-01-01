@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useRef } from "react";
+import React, { createContext, useState, useEffect, useLayoutEffect, useRef } from "react";
 import { MotionConfig } from "framer-motion";
 import { useAuth } from "../shared/AuthContext";
 import { useSynced } from "../shared/sync/syncPrefs";
@@ -112,8 +112,8 @@ export const ThemeProvider = ({ children }) => {
     apply: setAccess,
   });
 
-  // Apply classes, and remember the choices on this device
-  useEffect(() => {
+  // Apply classes before anything shows, and remember the choices on this device
+  useLayoutEffect(() => {
     if (prevThemeRef.current) {
       document.body.classList.remove(prevThemeRef.current);
     }
@@ -177,7 +177,7 @@ export const ThemeProvider = ({ children }) => {
     highContrastEnabled,
   ]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     showAccess(access);
     saveAccess(access);
   }, [access]);

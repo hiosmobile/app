@@ -6,7 +6,8 @@ const SOURCE = new URL("../src/app/offline/worker.js", import.meta.url);
 // The rest, such as wallpapers, are kept once they've been seen
 const isCore = (file) =>
   /\.(js|css)$/.test(file) ||
-  /(icons|noto-sans-latin(-ext)?-wght-normal)-[\w-]+\.woff2$/.test(file);
+  /\/(icons|noto-sans-latin(-ext)?-wght-normal)-[\w-]{8}\.woff2$/.test(file) ||
+  /\/logo-[\w-]{8}\.png$/.test(file);
 
 export function fillIn(source, page, files) {
   const assets = files.filter(
