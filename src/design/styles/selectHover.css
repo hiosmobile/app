@@ -1,0 +1,4 @@
+/* Softer resting edge under the pointer, so the Reveal light stands out */
+.form-select:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--secondary) 30%, transparent) !important;
+}

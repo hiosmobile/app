@@ -1,0 +1,106 @@
+/* Pop-ups */
+.metro-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: opacity 0.3s ease;
+}
+
+.metro-modal-overlay::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: -1;
+}
+
+body:not(.acrylic-on) .metro-modal-overlay {
+    background-color: rgba(0, 0, 0, 0.78) !important;
+}
+
+body:not(.acrylic-on) .metro-modal-overlay::before {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.metro-modal-content {
+    border: 1px solid var(--glass-border);
+    border-top: 6px solid var(--metro-cyan) !important;
+    box-shadow: var(--glass-shadow);
+    color: var(--text-color);
+    border-radius: 0px;
+    width: 100%;
+    max-width: 450px;
+    padding: 24px;
+    text-align: left;
+    animation: wp7-pop-in 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.metro-modal-content > * {
+    position: relative;
+    z-index: 1;
+}
+
+.metro-modal-content,
+body.acrylic-on .metro-modal-content,
+body:not(.acrylic-on) .metro-modal-content {
+    border-top: 6px solid var(--primary) !important;
+}
+
+.wp7-app-title {
+    font-size: var(--text-note);
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--subtext);
+    letter-spacing: 1px;
+    margin: 0 0 5px 0;
+}
+
+.wp7-app-header {
+    font-family: var(--fontPrimary);
+    font-size: var(--text-page);
+    font-weight: 200;
+    margin: 0 0 20px -3px;
+    text-transform: lowercase;
+    letter-spacing: -2px;
+    color: var(--onBackground) !important;
+    line-height: 1;
+}
+
+@keyframes fade-in {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+@keyframes wp7-pop-in {
+    0% {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.metro-modal-content::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: var(--glass-noise);
+    background-repeat: repeat;
+    background-size: 160px 160px;
+    opacity: var(--glass-noise-opacity);
+    mix-blend-mode: overlay;
+    z-index: -1;
+}

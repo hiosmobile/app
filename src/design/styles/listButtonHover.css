@@ -1,0 +1,15 @@
+/* List buttons: a faint tint on hover, so the Reveal light stays visible.
+   Pressing still fills them with the primary colour. */
+.metro-list-btn:hover:not(:active) {
+    border-color: color-mix(in srgb, var(--secondary) 30%, transparent);
+    background-color: color-mix(in srgb, var(--onSurface) 8%, color-mix(in srgb, var(--secondaryContainer) 70%, transparent));
+    color: var(--onBackground);
+}
+
+body:not(.acrylic-on) .metro-list-btn:hover:not(:active) {
+    background-color: #2e3542 !important;
+}
+
+body.theme-light:not(.acrylic-on) .metro-list-btn:hover:not(:active) {
+    background-color: #dbe2ee !important;
+}

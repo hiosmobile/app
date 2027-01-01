@@ -1,0 +1,201 @@
+/* Dark mode colours, and the glass on cards and bars */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --primary: #a0c9ff;
+        --onPrimary: #00325a;
+        --primaryContainer: #253141;
+        --onPrimaryContainer: #d2e4ff;
+        --secondary: #bbc7db;
+        --onSecondary: #253141;
+        --secondaryContainer: #3c4858;
+        --onSecondaryContainer: #d7e3f8;
+        --tertiary: #d7bde4;
+        --onTertiary: #3b2947;
+        --tertiaryContainer: #533f5f;
+        --onTertiaryContainer: #f3daff;
+        --background: #1a1c1e;
+        --onBackground: #e3e2e6;
+        --surface: #1a1c1e;
+        --onSurface: #e3e2e6;
+        --outline: #8d9199;
+        --surfaceVarient: #43474e;
+        --onSurfaceVarient: #c3c6cf;
+        --error: #ffb4ab;
+        --onError: #690005;
+        --errorContainer: #93000a;
+        --onErrorContainer: #ffdad6;
+    }
+    .button:hover {
+        background-color: #5a6b74;
+    }
+    .gradientHeading,
+    .gradientHeadingSmall {
+        color: var(--primary);
+    }
+}
+
+:root {
+    --glass-tint: rgba(255, 255, 255, 0.62);
+    --glass-border: rgba(255, 255, 255, 0.45);
+    --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.1);
+    --glass-noise-opacity: 0.22;
+    --glass-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+    --glass-sheen: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.35),
+        rgba(255, 255, 255, 0)
+    );
+}
+
+@media (prefers-color-scheme: dark) {
+    body:not(.theme-light) {
+        --glass-tint: rgba(23, 23, 23, 0.65);
+        --glass-border: rgba(255, 255, 255, 0.14);
+        --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+        --glass-noise-opacity: 0.16;
+        --glass-sheen: linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.1),
+            rgba(255, 255, 255, 0)
+        );
+    }
+}
+
+body.theme-dark {
+    --glass-tint: rgba(23, 23, 23, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    --glass-noise-opacity: 0.16;
+    --glass-sheen: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.1),
+        rgba(255, 255, 255, 0)
+    );
+}
+
+body.acrylic-on .card,
+body.acrylic-on .card.glass-container-ready,
+body.acrylic-on .bottom-sheet,
+body.acrylic-on .metro-modal-content,
+body.acrylic-on .top-app-bar,
+body.acrylic-on .side-rail,
+body.acrylic-on .bottom-nav {
+    background: var(--glass-tint) !important;
+    backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%) contrast(105%) !important;
+    -webkit-backdrop-filter: blur(var(--glass-blur, 30px)) saturate(140%) contrast(105%) !important;
+    border: 0.5px solid var(--glass-border) !important;
+}
+
+body.acrylic-on .card::before,
+body.acrylic-on .card.glass-container-ready::before,
+body.acrylic-on .bottom-sheet::before,
+body.acrylic-on .metro-modal-content::before,
+body.acrylic-on .top-app-bar::before,
+body.acrylic-on .side-rail::before,
+body.acrylic-on .bottom-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: var(--glass-noise);
+    background-repeat: repeat;
+    background-size: 160px 160px;
+    opacity: var(--glass-noise-opacity);
+    mix-blend-mode: overlay;
+    z-index: -1;
+    border-radius: inherit;
+}
+
+body.acrylic-on .card::after,
+body.acrylic-on .card.glass-container-ready::after,
+body.acrylic-on .bottom-sheet::after,
+body.acrylic-on .metro-modal-content::after,
+body.acrylic-on .top-app-bar::after,
+body.acrylic-on .side-rail::after,
+body.acrylic-on .bottom-nav::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: var(--glass-sheen);
+    opacity: 0.3;
+    z-index: -1;
+    border-radius: inherit;
+}
+
+.acrylic-on .card,
+.acrylic-on .card.glass-container-ready,
+.acrylic-on .bottom-sheet,
+.acrylic-on .top-app-bar,
+.acrylic-on .side-rail,
+.acrylic-on .bottom-nav {
+    backdrop-filter: blur(var(--glass-blur, 24px)) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(var(--glass-blur, 24px)) saturate(180%) !important;
+}
+
+.acrylic-on .card::before,
+.acrylic-on .card.glass-container-ready::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.acrylic-on .card::after,
+.acrylic-on .card.glass-container-ready::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: var(--glass-sheen);
+    opacity: 0.4;
+    z-index: -1;
+}
+
+.glass-filter,
+.glass-overlay,
+.glass-specular {
+    display: none !important;
+}
+
+.glass-content {
+    position: relative;
+    z-index: 1;
+    display: block;
+    padding: 0;
+}
+
+.acrylic-on .card .form-control,
+.acrylic-on .glass-content .form-control {
+    background-color: rgba(0, 0, 0, 0.05) !important;
+    color: var(--onSurface) !important;
+    border-radius: 0px !important;
+}
+
+.acrylic-on .card,
+.acrylic-on .glass-content {
+    border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+    body:not(.theme-light).acrylic-on .card .form-control,
+    body:not(.theme-light).acrylic-on .glass-content .form-control {
+        background-color: rgba(255, 255, 255, 0.05) !important;
+    }
+
+    body:not(.theme-light).acrylic-on .card,
+    body:not(.theme-light).acrylic-on .glass-content {
+        border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+}
+
+body.theme-dark.acrylic-on .card .form-control,
+body.theme-dark.acrylic-on .glass-content .form-control {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+body.theme-dark.acrylic-on .card,
+body.theme-dark.acrylic-on .glass-content {
+    border-color: rgba(255, 255, 255, 0.18) !important;
+}

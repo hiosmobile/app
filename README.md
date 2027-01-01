@@ -92,7 +92,8 @@ src/
 - Something for one feature goes in that feature's folder, with its styles and tests.
 - It only moves to `shared/` when several features need it.
 - Only files ending in `Db.js` talk to the database. [docs/database.md](docs/database.md) lists what they save.
-- Build pages from `design/HiMaterial.jsx` and `design/FormKit.jsx`, and use the text and icon sizes at the top of `design/style.css`.
+- Build pages from `design/HiMaterial.jsx` and `design/FormKit.jsx`, and use the text and icon sizes in `design/styles/tokens.css`.
+- Shared styles are in `design/styles/`. `design/style.css` loads them, and their order matters.
 - Add a new page in `app/App.jsx`. If it has its own styles, list them in `app/pageStyles.js` too.
 
 ## Older projects

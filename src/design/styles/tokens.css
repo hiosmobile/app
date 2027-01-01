@@ -1,0 +1,99 @@
+/* Colours, text sizes, icon sizes and spacing. Use these instead of writing new ones. */
+:root {
+    --statusbar-pad: env(safe-area-inset-top, 0px);
+    --nav-pad-bottom: max(env(safe-area-inset-bottom, 0px), 24px);
+
+    /* HiMaterial 9 text sizes. Use these instead of writing a new size */
+    --text-small: 0.8rem; /* tile labels, badges */
+    --text-note: 0.9rem; /* captions, secondary details */
+    --text-body: 1rem; /* anything read as a sentence */
+    --text-title: 1.2rem; /* card titles, article steps */
+    --text-control: 1.4rem; /* buttons, fields, bubble titles */
+    --text-heading: 2rem; /* headings inside a page */
+    --text-page: clamp(2rem, 8vw, 2.75rem); /* page, tab and dialog titles */
+    --text-number: 2.75rem; /* balances, counts */
+    --text-display: 4.75rem; /* the weather and the clock */
+
+    /* Icon sizes */
+    --icon-small: 20px; /* beside small or note text */
+    --icon: 28px; /* everywhere else */
+    --icon-large: 48px; /* empty and finished screens */
+    --icon-tile: 56px;
+    --icon-tile-small: 36px;
+
+    --radius-card: 0px;
+    --radius-button: 0px;
+    --radius-inner: 0px;
+
+    /*OLD Colours*/
+    --primary: #0061a6;
+    --onPrimary: #ffffff;
+    --primaryContainer: #d2e4ff;
+    --onPrimaryContainer: #001c37;
+    --secondary: #535f70;
+    --onSecondary: #ffffff;
+    --secondaryContainer: #d7e3f8;
+    --onSecondaryContainer: #101c2b;
+    --tertiary: #6c5778;
+    --onTertiary: #ffffff;
+    --tertiaryContainer: #f3daff;
+    --onTertiaryContainer: #251431;
+    --background: #fdfcff;
+    --onBackground: #1a1c1e;
+    --surface: #fdfcff;
+    --onSurface: #1a1c1e;
+    --outline: #73777f;
+    --surfaceVarient: #dfe2eb;
+    --onSurfaceVarient: #43474e;
+    --error: #ba1a1a;
+    --onError: #ffffff;
+    --errorContainer: #ffdad6;
+    --onErrorContainer: #93000a;
+
+    /*Fonts*/
+    --fontPrimary: "Noto Sans Variable", sans-serif;
+    --fontCode: "Noto Sans Variable", sans-serif;
+
+    font-variation-settings:
+        "slnt" 0,
+        "wdth" 100,
+        "GRAD" 0;
+}
+
+- {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+}
+
+/* Icons */
+.material-symbols-sharp {
+    font-family: "Material Symbols Sharp";
+    font-size: var(--icon);
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: "liga";
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 20;
+}
+
+/* Headings with no style of their own. "body" beats Bootstrap's sizes */
+body h2,
+body h3 {
+    font-size: var(--text-heading);
+}
+
+body h4 {
+    font-size: var(--text-control);
+}
+
+body small {
+    font-size: var(--text-note);
+}

@@ -1,0 +1,55 @@
+/* Text boxes */
+.form-control,
+.loginInput {
+    font-size: var(--text-control) !important;
+    padding: 12px 18px;
+    background-color: color-mix(in srgb, var(--surface) 30%, transparent);
+    color: var(--onSurface) !important;
+    border: 0.5px solid var(--secondary);
+    width: 100%;
+    font-weight: 400;
+    outline: none;
+    transition: all 0.2s ease;
+    border-radius: 0px;
+}
+
+.form-control.joinTop,
+.loginInput.joinTop {
+    border-radius: 0px !important;
+    margin-bottom: 3px;
+}
+
+.form-control.joinMiddle,
+.loginInput.joinMiddle {
+    border-radius: 0px !important;
+    margin-bottom: 3px;
+    margin-top: 0 !important;
+}
+
+.form-control.joinBottom,
+.loginInput.joinBottom {
+    border-radius: 0px !important;
+    margin-top: 0 !important;
+}
+
+.form-control:focus,
+.loginInput:focus {
+    border: 0.5px solid var(--outline) !important;
+    background-color: color-mix(
+        in srgb,
+        var(--background) 50%,
+        transparent
+    ) !important;
+    z-index: 5;
+    position: relative;
+    transition: 0.5s;
+}
+
+.form-control::placeholder,
+.loginInput::placeholder {
+    color: color-mix(
+        in srgb,
+        var(--onPrimaryContainer) 40%,
+        transparent
+    ) !important;
+}

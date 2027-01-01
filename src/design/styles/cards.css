@@ -1,0 +1,137 @@
+/* Cards, buttons and headings */
+.button,
+.form-select {
+    width: 100%;
+    height: 60px;
+    background-color: color-mix(
+        in srgb,
+        var(--secondaryContainer) 70%,
+        transparent
+    );
+    color: var(--onSecondaryContainer);
+    font-family: var(--fontPrimary);
+    text-align: left;
+    font-weight: bold;
+    transform-style: preserve-3d;
+    transition: transform 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.side-rail ul li {
+    transform-style: preserve-3d;
+    transition: transform 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.button:active, .form-select:active, .side-rail ul li:active, .nav-item:active {
+    transform: perspective(400px) scale(0.96) rotateX(4deg);
+}
+
+.card,
+.card.glass-container-ready {
+    position: relative;
+    background: var(--primaryContainer);
+    color: var(--onPrimaryContainer);
+    border: none;
+    border-radius: 0px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    z-index: 1;
+}
+
+.blue-h2,
+.blue-h3 {
+    color: var(--primary);
+    font-family: var(--fontPrimary);
+    font-size: var(--text-page);
+    font-weight: 250;
+    text-align: left;
+    text-transform: lowercase;
+}
+
+
+.subtitle {
+    font-family: var(--fontCode) !important;
+    font-weight: 300;
+    text-transform: lowercase;
+}
+
+.gradientHeading,
+.gradientHeadingSmall {
+    color: var(--primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    font-family: var(--fontPrimary);
+}
+
+.gradientHeading {
+    font-size: var(--text-page);
+    font-weight: 400;
+}
+
+.gradientHeadingSmall {
+    font-size: var(--text-heading);
+    font-weight: 350;
+    text-transform: lowercase;
+}
+
+.top-container {
+    margin: 0 auto;
+    min-width: 300px;
+    padding: 0px;
+}
+
+.top-container #para {
+    text-align: left !important;
+}
+
+.card h1,
+.card h2 {
+    color: var(--primary) !important;
+}
+
+.translucentBox {
+    padding: 10px;
+    min-width: 300px;
+    background-color: color-mix(
+        in srgb,
+        var(--primaryContainer) 75%,
+        transparent
+    );
+    backdrop-filter: blur(24px);
+    color: var(--onPrimaryContainer);
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+}
+
+.imageBox {
+    min-width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+}
+
+.button:hover {
+    background-color: #96afb8;
+}
+
+.button img {
+    float: right;
+    width: 50px;
+    margin-right: 10px;
+    vertical-align: middle;
+    line-height: 60px;
+}
+
+.button .material-symbols-sharp {
+    float: right;
+    margin-right: 10px;
+    vertical-align: middle;
+    line-height: 60px;
+}
+
+.button .button-text {
+    vertical-align: middle;
+    font-size: var(--text-control);
+    line-height: 60px;
+    margin-left: 10px;
+}

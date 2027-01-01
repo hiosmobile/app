@@ -1,0 +1,43 @@
+/* Glass off, light mode.
+   The light overrides in glassOff.css look for body.theme-light, which the app never
+   adds, so a device in light mode was getting the dark controls. Following
+   the device setting here matches how the colour themes switch. */
+@media (prefers-color-scheme: light) {
+    body:not(.theme-dark):not(.acrylic-on) .button,
+    body:not(.theme-dark):not(.acrylic-on) .metro-list-btn,
+    body:not(.theme-dark):not(.acrylic-on) .form-select,
+    body:not(.theme-dark):not(.acrylic-on) .form-control,
+    body:not(.theme-dark):not(.acrylic-on) .switchContainer {
+        background-color: #e6ebf4 !important;
+        color: #0d1015 !important;
+        border: 1px solid rgba(0, 0, 0, 0.16) !important;
+    }
+
+    body:not(.theme-dark):not(.acrylic-on) .metro-list-btn:hover:not(:active) {
+        background-color: #dbe2ee !important;
+    }
+
+    body:not(.theme-dark):not(.acrylic-on) .metro-list-btn:active {
+        background-color: var(--primary) !important;
+        color: var(--onPrimary) !important;
+    }
+
+    body:not(.theme-dark):not(.acrylic-on) .metro-tile-btn {
+        background-color: #e3e8f2 !important;
+        color: #0d1015 !important;
+        border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    }
+
+    body:not(.theme-dark):not(.acrylic-on) .metro-tile-btn:hover {
+        background-color: var(--primary) !important;
+        color: var(--onPrimary) !important;
+        border-color: var(--primary) !important;
+    }
+
+    body:not(.theme-dark):not(.acrylic-on) .nav-pills-header,
+    body:not(.theme-dark):not(.acrylic-on) .sub-nav-pills-header {
+        background-color: #e6ebf4 !important;
+        border: 1px solid rgba(0, 0, 0, 0.14) !important;
+        box-shadow: none !important;
+    }
+}

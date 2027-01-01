@@ -1,0 +1,80 @@
+/* How joined cards and buttons meet. JoinedList adds these classes for you. */
+.joinTop {
+    border-radius: 0px !important;
+    margin-bottom: 3px !important;
+}
+
+@media (max-width: 599.98px) {
+    .joinTop-mobile {
+        border-radius: 0px !important;
+        margin-bottom: 3px;
+        padding-bottom: var(--bs-space-3) !important;
+    }
+}
+
+.joinTop-mobile {
+    margin-bottom: 3px;
+}
+
+.joinMiddle {
+    border-radius: 0px !important;
+    margin-bottom: 3px !important;
+}
+
+@media (max-width: 599.98px) {
+    .joinMiddle-mobile {
+        border-radius: 0px !important;
+        margin-bottom: 3px !important;
+    }
+}
+
+.card.rightColJoinTop {
+    border-radius: 0px !important;
+    margin-bottom: 3px;
+}
+
+@media (min-width: 600px) {
+    .joinMiddle-mobile {
+        border-radius: 0px !important;
+        margin-bottom: 3px !important;
+    }
+
+    .card.rightColJoinTop {
+        border-radius: 0px !important;
+        margin-bottom: 3px !important;
+    }
+}
+
+.joinBottom {
+    border-radius: 0px !important;
+}
+
+.joinLeft {
+    border-radius: 0px !important;
+}
+
+.joinRight {
+    border-radius: 0px !important;
+}
+
+.full {
+    border-radius: 0px !important;
+}
+
+.card.joinBottomLeft, .card.joinBottomRight {
+    border-radius: 0px !important;
+}
+
+.card.joinBottomRight-mobile {
+    border-radius: 0px;
+}
+
+@media (min-width: 600px) {
+    .card.joinBottomLeft {
+        border-radius: 0px !important;
+    }
+
+    .card.joinBottomRight, .card.joinBottomRight-mobile {
+        border-radius: 0px !important;
+    }
+}

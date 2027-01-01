@@ -1,0 +1,161 @@
+/* Headings, and our version of Bootstrap's spacing */
+:root {
+    --h-margin-bottom: 0.5rem;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    margin-top: 0;
+    margin-bottom: var(--h-margin-bottom);
+    font-weight: 500;
+    line-height: 1.2;
+    text-transform: lowercase;
+}
+
+p {
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+:root {
+    --bs-space-0: 0;
+    --bs-space-1: 0.25rem;
+    --bs-space-2: 0.5rem;
+    --bs-space-3: 1rem;
+    --bs-space-4: 1.5rem;
+    --bs-space-5: 3rem;
+}
+
+.container {
+    width: 100%;
+    max-width: 1140px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    box-sizing: border-box;
+}
+
+@media (max-width: 599.98px) {
+    :root {
+        --bs-space-1: 0.15rem;
+        --bs-space-2: 0.35rem;
+        --bs-space-3: 0.6rem;
+        --bs-space-4: 0.8rem;
+        --bs-space-5: 1rem;
+    }
+    .container {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+}
+
+/* Keep Bootstrap two-column layouts synced with the 600px desktop top bar */
+@media (min-width: 600px) {
+    .col-md-6 {
+        flex: 0 0 auto;
+        width: 50%;
+    }
+
+    .col-md-auto {
+        flex: 0 0 auto;
+        width: auto;
+    }
+}
+
+.g-3 {
+    gap: var(--bs-space-3);
+}
+.h-100 {
+    height: 100%;
+}
+.img-fluid {
+    max-width: 100%;
+    height: auto;
+}
+.text-start {
+    text-align: left;
+}
+.text-center {
+    text-align: center;
+}
+.mt-0 {
+    margin-top: var(--bs-space-0);
+}
+.mt-1 {
+    margin-top: var(--bs-space-1);
+}
+.mt-2 {
+    margin-top: var(--bs-space-2);
+}
+.mt-3 {
+    margin-top: var(--bs-space-3);
+}
+.mt-4 {
+    margin-top: var(--bs-space-4);
+}
+.mt-5 {
+    margin-top: var(--bs-space-5);
+}
+.mb-0 {
+    margin-bottom: var(--bs-space-0);
+}
+.mb-1 {
+    margin-bottom: var(--bs-space-1);
+}
+.mb-2 {
+    margin-bottom: var(--bs-space-2);
+}
+.mb-3 {
+    margin-bottom: var(--bs-space-3);
+}
+.mb-4 {
+    margin-bottom: var(--bs-space-4);
+}
+.mb-5 {
+    margin-bottom: var(--bs-space-5);
+}
+.p-3 {
+    padding: var(--bs-space-3);
+}
+.me-2 {
+    margin-right: var(--bs-space-2);
+}
+.position-fixed {
+    position: fixed;
+}
+.bottom-0 {
+    bottom: 0;
+}
+.start-50 {
+    left: 50%;
+}
+.translate-middle {
+    transform: translate(-50%, -50%);
+}
+.rounded {
+    border-radius: 0px;
+}
+.card-body {
+    padding: 1.25rem;
+}
+
+.card h5,
+.card-title {
+    margin-bottom: 16px;
+    font-size: var(--text-title);
+    font-weight: 300;
+    color: var(--onBackground) !important;
+    letter-spacing: -0.5px;
+    text-transform: lowercase;
+    text-align: left;
+    font-variation-settings: "slnt" 0, "wdth" 100, "GRAD" 0;
+}
+
+.card-text {
+    margin-bottom: 0.75rem;
+}
