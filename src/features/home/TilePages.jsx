@@ -1,7 +1,7 @@
 // Pages for the tiles that used to open in a pop-up
 import React from "react";
 import { Col, Row } from "../../design/HiMaterial";
-import { UsualWidget } from "./Widgets";
+import UsualWidget from "./widgets/UsualWidget";
 import BookingsCalendar from "../bookings/BookingsCalendar";
 
 export const CalendarPage = () => (

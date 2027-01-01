@@ -1,13 +1,11 @@
 // What goes inside each card on the home page
 import { Card } from "../../../design/HiMaterial";
-import {
-  DateWidget,
-  OffersWidget,
-  PointsBalanceWidget,
-  RewardsCodeWidget,
-  UsualWidget,
-  WeatherWidget,
-} from "../Widgets";
+import DateWidget from "../widgets/DateWidget";
+import OffersWidget from "../widgets/OffersWidget";
+import PointsBalanceWidget from "../widgets/PointsBalanceWidget";
+import RewardsCodeWidget from "../widgets/RewardsCodeWidget";
+import UsualWidget from "../widgets/UsualWidget";
+import WeatherWidget from "../widgets/WeatherWidget";
 
 export default function CardContent({ id, className, isEditing, onOpen }) {
   switch (id) {
