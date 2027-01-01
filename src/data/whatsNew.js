@@ -1,53 +1,53 @@
 // What's in this version. Rewrite this for each release.
 export const WHATS_NEW = {
-  title: "HiMaterial 9",
-  intro: "A new look for the whole app, and a home page that does more.",
+  title: "What's new",
+  intro: "A proper weather page, and more ways to make the app yours.",
   items: [
     {
+      icon: "partly_cloudy_day",
+      title: "A new weather page",
+      text: "See the next 24 hours, the week ahead, and details like wind, rain and sunset.",
+      go: { label: "See the weather", path: "/weather" },
+    },
+    {
+      icon: "my_location",
+      title: "Weather that follows you",
+      text: "We fixed a bug that kept a device on the first place it found. It now checks where you are when you open the app, unless you've chosen a place yourself.",
+    },
+    {
+      icon: "cloud_sync",
+      title: "Choose what syncs",
+      text: "Share your theme, home page, weather place and ease of access settings between devices, or keep one device different.",
+      go: { label: "Choose what syncs", path: "/settings/sync" },
+    },
+    {
+      icon: "accessibility",
+      title: "Easier to see and use",
+      text: "Make text bigger or bolder, underline links, or turn down the movement.",
+      go: { label: "Open ease of access", path: "/settings/accessibility" },
+    },
+    {
+      icon: "account_circle",
+      title: "A tidier profile",
+      text: "Your picture, name and account buttons have a simpler look, and every button now says what it does.",
+      go: { label: "See my profile", path: "/profile" },
+    },
+    {
+      icon: "arrow_back",
+      title: "A new back bar",
+      text: "The bar at the top of each page now matches the rest of the app, with a clear button to go back.",
+    },
+    {
       icon: "grid_view",
-      title: "Live tiles",
-      text: "Your home page can be tiles that turn over to show your points, bookings, offers and the weather. To switch, edit your home page, tap Mode and pick compact tiles.",
-      go: { label: "Go home", path: "/" },
-    },
-    {
-      icon: "open_in_full",
-      title: "Tiles open into pages",
-      text: "Tap a tile and it grows into its page. The back button takes you home, and the page shrinks back into its tile.",
-    },
-    {
-      icon: "drag_pan",
-      title: "Easier to rearrange",
-      text: "Hold any tile, then drag it where you want it. Its corner buttons resize it or unpin it.",
-      go: { label: "How to rearrange", path: "/help/arrange-home" },
+      title: "Still new: live tiles",
+      text: "Your home page can be tiles that turn over and open into pages. To switch, edit your home page, tap Mode and pick compact tiles.",
+      go: { label: "How to arrange them", path: "/help/arrange-home" },
     },
     {
       icon: "qr_code_2",
-      title: "Full-screen member pass",
-      text: "A bigger code that's easier to scan, with the offers on your card underneath. It works without signal once the app is open.",
+      title: "Still new: member pass",
+      text: "A full-screen code that's easier to scan, with the offers on your card underneath.",
       go: { label: "Show my pass", path: "/pass" },
-    },
-    {
-      icon: "award_star",
-      title: "Clearer rewards",
-      text: "See your points, what they're worth and which offer you could get next.",
-      go: { label: "See my rewards", path: "/hirewards" },
-    },
-    {
-      icon: "restaurant",
-      title: "Simpler ordering and booking",
-      text: "Ordering food, booking a table and booking a stay now share the same design.",
-      go: { label: "See the menu", path: "/restaurant/hicafe" },
-    },
-    {
-      icon: "help",
-      title: "A new help centre",
-      text: "Short articles you can search, with buttons that take you to the right page.",
-      go: { label: "Get help", path: "/help" },
-    },
-    {
-      icon: "format_size",
-      title: "A tidier design",
-      text: "Square corners, thinner headings, and the same text and icon sizes on every page.",
     },
   ],
 };
