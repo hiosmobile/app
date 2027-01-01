@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../../shared/firebase";
+import { readUser } from "../../shared/userDb";
 import { useAuth } from "../../shared/AuthContext";
 import { fetchOffersByLabel, hasOfferEnded } from "./offers";
+import { usedIds } from "./rewardsDb";
 
 let cache = null; // { at, promise }
 
@@ -28,17 +28,13 @@ export function useOffers(enabled = true) {
 
     const load = async () => {
       try {
-        const [all, snap] = await Promise.all([
+        const [all, data] = await Promise.all([
           loadActiveOffers(),
           currentUser?.uid
-            ? getDoc(doc(db, "users", currentUser.uid))
+            ? readUser(currentUser.uid)
             : Promise.resolve(null),
         ]);
-        const data = snap?.exists() ? snap.data() : {};
-        const redeemed = new Set(
-          data.redeemedOfferIds ||
-            (data.redeemedOffers || []).map((o) => o.id)
-        );
+        const redeemed = new Set(usedIds(data || {}));
         const offers = all.filter(
           (offer) => !redeemed.has(offer.id) && !hasOfferEnded(offer)
         );

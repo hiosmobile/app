@@ -1,11 +1,4 @@
 import React, { useEffect, useState } from "react";
-import {
-  addDoc,
-  collection,
-  doc,
-  getDoc,
-  serverTimestamp
-} from "firebase/firestore";
 import { InfoBubble, MenuActionBtn } from "../../design/HiMaterial";
 import { CheckRow, Field, Fields, FormDone, FormError, SubmitBtn } from "../../design/FormKit";
 import Stepper from "./Stepper";
@@ -14,15 +7,14 @@ import {
   REDEEM_POUNDS,
   basketTotals,
   lineExtras,
-  lineText,
   pounds
 } from "./cart";
 import { BRANCHES } from "../../shared/branches";
-import { db } from "../../shared/firebase";
 import { useAuth } from "../../shared/AuthContext";
 import { useDraft } from "../../shared/useDraft";
 import { useSendForm } from "../../shared/useSendForm";
-import { STARTING_POINTS, addPoints } from "../rewards/points";
+import { addPoints, readPoints } from "../rewards/rewardsDb";
+import { sendOrder } from "./orderingDb";
 
 const BRANCH_STORAGE_KEY = "hicafe_last_branch";
 
@@ -52,9 +44,9 @@ export default function OrderFood({
   useEffect(() => {
     if (!uid) return;
     let cancelled = false;
-    getDoc(doc(db, "users", uid))
-      .then((snap) => {
-        if (!cancelled) setPoints(Number(snap.data()?.rewardPoints ?? STARTING_POINTS));
+    readPoints(uid)
+      .then((balance) => {
+        if (!cancelled) setPoints(balance);
       })
       .catch(() => {}); // the order can still be sent without them
     return () => {
@@ -80,23 +72,7 @@ export default function OrderFood({
     }
 
     send(async () => {
-      await addDoc(collection(db, "restaurant_orders"), {
-        email: currentUser?.email || "Unknown Guest",
-        restaurant: form.branch,
-        customerName: form.orderName,
-        tableNumber: form.tableNumber,
-        menu: [...new Set(cart.map((line) => line.menu))].join(", "),
-        foodItems: food.map(lineText).join(", ") || "None",
-        drinkItems: drinks.map(lineText).join(", ") || "None",
-        items: cart,
-        subtotal,
-        discountApplied: discount,
-        totalPrice: total,
-        allergens: form.hasAllergens === "Yes" ? form.allergenDetails : "None",
-        additionalNotes: form.notes,
-        createdAt: serverTimestamp(),
-        status: "pending"
-      });
+      await sendOrder(currentUser, form, cart, { subtotal, discount, total });
 
       // The order is in by now. If only the points fail, saying "try again"
       // would have people order twice.

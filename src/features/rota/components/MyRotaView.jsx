@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Card } from "../../../design/HiMaterial";
-import { claimOpenShift } from "../rotaService";
+import { claimOpenShift } from "../rotaDb";
 
 function formatDuration(startTime, endTime, breakMinutes = 0) {
   if (!startTime || !endTime) return null;

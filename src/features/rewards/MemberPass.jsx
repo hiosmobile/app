@@ -1,7 +1,6 @@
 // The member pass on its own, big enough to scan from across the counter.
 import React, { useEffect, useState } from "react";
-import { doc, onSnapshot } from "firebase/firestore";
-import { db } from "../../shared/firebase";
+import { watchUser } from "../../shared/userDb";
 import { useAuth } from "../../shared/AuthContext";
 import { useMemberQr } from "./useMemberQr";
 import { offersOnCard, timeLeft } from "./cardOffers";
@@ -49,10 +48,8 @@ export default function MemberPass() {
 
   useEffect(() => {
     if (!uid) return;
-    return onSnapshot(
-      doc(db, "users", uid),
-      (snap) => setProfile(snap.exists() ? snap.data() : {}),
-      (err) => console.error("Error loading the member pass:", err)
+    return watchUser(uid, setProfile, (err) =>
+      console.error("Error loading the member pass:", err)
     );
   }, [uid]);
 

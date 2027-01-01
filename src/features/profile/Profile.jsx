@@ -8,8 +8,7 @@ import {
   reauthenticateWithCredential,
   EmailAuthProvider,
 } from "firebase/auth";
-import { doc, setDoc, getDoc } from "firebase/firestore";
-import { db } from "../../shared/firebase";
+import { readUser, saveUser } from "../../shared/userDb";
 import { useAuth } from "../../shared/AuthContext";
 import Cropper from "react-easy-crop"; // <-- The new cropper library
 import {
@@ -42,9 +41,9 @@ export default function Profile() {
     const fetchProfilePic = async () => {
       if (!currentUser) return;
       try {
-        const userDoc = await getDoc(doc(db, "users", currentUser.uid));
-        if (userDoc.exists() && userDoc.data().photoString) {
-          setProfilePic(userDoc.data().photoString);
+        const data = await readUser(currentUser.uid);
+        if (data?.photoString) {
+          setProfilePic(data.photoString);
           return;
         }
         if (currentUser.photoURL) {
@@ -126,7 +125,7 @@ export default function Profile() {
 
       const base64String = canvas.toDataURL("image/jpeg", 0.6);
 
-      await setDoc(doc(db, "users", currentUser.uid), { photoString: base64String }, { merge: true });
+      await saveUser(currentUser.uid, { photoString: base64String });
       setProfilePic(base64String);
       closeModal();
     } catch {

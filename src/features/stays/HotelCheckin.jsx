@@ -1,8 +1,7 @@
 import React from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { Field, Fields, FormDone, FormError, SubmitBtn } from "../../design/FormKit";
 import { BRANCHES } from "../../shared/branches";
-import { db } from "../../shared/firebase";
+import { checkIn } from "./staysDb";
 import { useAuth } from "../../shared/AuthContext";
 import { useDraft } from "../../shared/useDraft";
 import { useSendForm } from "../../shared/useSendForm";
@@ -31,23 +30,7 @@ export default function HotelCheckin({ onSent }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     send(async () => {
-      await addDoc(collection(db, "hotel_checkin"), {
-        location: form.location,
-        lastName: form.lastName,
-        email: currentUser?.email || "Unknown",
-        date: form.arrivalDate,
-        time: form.arrivalTime,
-        // The admin dashboard shows the notes, so the extras go in there
-        additionalNotes: [
-          `Booking Ref: ${form.bookingRef}`,
-          form.vehicleReg && `Vehicle: ${form.vehicleReg}`,
-          form.specialRequests && `Notes: ${form.specialRequests}`,
-        ]
-          .filter(Boolean)
-          .join(" | "),
-        createdAt: serverTimestamp(),
-        status: "pending",
-      });
+      await checkIn(currentUser, form);
 
       const { location, arrivalDate, arrivalTime } = form;
       setForm(emptyForm);

@@ -23,8 +23,7 @@ import {
 } from "./Widgets";
 import { useAuth } from "../../shared/AuthContext";
 import { useNavigate, useNavigationType } from "react-router-dom";
-import { db } from "../../shared/firebase";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { readUser, saveUser } from "../../shared/userDb";
 import FabMenu from "../../design/FabMenu";
 import EditBar from "./liveTiles/EditBar";
 import LiveTileBoard from "./liveTiles/LiveTileBoard";
@@ -409,9 +408,7 @@ export default function Home() {
     const fetchDashboard = async () => {
       if (!currentUser) return;
       try {
-        const docRef = doc(db, "users", currentUser.uid);
-        const snap = await getDoc(docRef);
-        const data = snap.data();
+        const data = await readUser(currentUser.uid);
         if (data) setUserProfile(data);
         if (!data || !isSynced("home")) {
           setShowLayoutTip(!pickedMode());
@@ -450,8 +447,7 @@ export default function Home() {
 
   const persistUserPatch = (patch) => {
     if (!currentUser || !isSynced("home")) return;
-    const docRef = doc(db, "users", currentUser.uid);
-    setDoc(docRef, patch, { merge: true }).catch((err) =>
+    saveUser(currentUser.uid, patch).catch((err) =>
       console.error("Failed to save dashboard config:", err)
     );
   };

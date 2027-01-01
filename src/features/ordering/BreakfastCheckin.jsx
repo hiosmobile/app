@@ -1,12 +1,11 @@
 import React from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { CheckRow, Field, Fields, FormDone, FormError, SubmitBtn } from "../../design/FormKit";
 import { BREAKFASTS } from "../stays/stays";
-import { db } from "../../shared/firebase";
 import { useAuth } from "../../shared/AuthContext";
 import { useDraft } from "../../shared/useDraft";
 import { useSendForm } from "../../shared/useSendForm";
 import { longDate, todayIso } from "../../shared/dates";
+import { checkInForBreakfast } from "./orderingDb";
 
 export default function BreakfastCheckin({ onSent }) {
   const { currentUser } = useAuth();
@@ -46,19 +45,7 @@ export default function BreakfastCheckin({ onSent }) {
     }
 
     send(async () => {
-      await addDoc(collection(db, "breakfast_checkin"), {
-        roomNumber: form.roomNo,
-        firstName: form.firstName,
-        lastName: form.lastName,
-        customerName: currentUser?.displayName || "Guest",
-        email: currentUser?.email || "Unknown",
-        date: form.date,
-        time: form.time,
-        breakfastType: form.breakfastType,
-        additionalNotes: wantsOther ? form.specialRequest : "",
-        createdAt: serverTimestamp(),
-        status: "pending",
-      });
+      await checkInForBreakfast(currentUser, form);
 
       const { date, time } = form;
       setForm(emptyForm);

@@ -16,7 +16,7 @@ import {
   subscribeUserPunches,
   subscribeWeekShifts,
   toIsoDate,
-} from "./rotaService";
+} from "./rotaDb";
 import { useOrgRole } from "./useOrgRole";
 import RotaBuilder from "./components/RotaBuilder";
 import MyRotaView from "./components/MyRotaView";

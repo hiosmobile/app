@@ -1,8 +1,7 @@
 // Shares a chosen weather place between devices. A device that follows its
 // own location keeps that to itself, and is never changed by the others.
 import { useEffect } from "react";
-import { doc, onSnapshot, setDoc } from "firebase/firestore";
-import { db } from "../../shared/firebase";
+import { saveUser, watchUser } from "../../shared/userDb";
 import { useAuth } from "../../shared/AuthContext";
 import { isSynced, useSynced } from "../../shared/sync/syncPrefs";
 import { savePlace, savedPlace } from "./weather";
@@ -14,10 +13,10 @@ export function usePlaceSync() {
 
   useEffect(() => {
     if (!uid || !on) return;
-    return onSnapshot(
-      doc(db, "users", uid),
-      (snap) => {
-        const shared = snap.data()?.weatherPlace;
+    return watchUser(
+      uid,
+      (data) => {
+        const shared = data.weatherPlace;
         const mine = savedPlace();
         if (!shared?.lat || !shared?.lon || mine?.follow) return;
         if (mine?.lat === shared.lat && mine?.lon === shared.lon) return;
@@ -31,7 +30,7 @@ export function usePlaceSync() {
 export function choosePlace({ lat, lon, name }, uid) {
   savePlace({ lat, lon, name });
   if (!uid || !isSynced("weather")) return;
-  setDoc(doc(db, "users", uid), { weatherPlace: { lat, lon, name } }, { merge: true }).catch(
+  saveUser(uid, { weatherPlace: { lat, lon, name } }).catch(
     (err) => console.error("Couldn't save the weather place:", err)
   );
 }

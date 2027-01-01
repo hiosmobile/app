@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { doc, onSnapshot } from "firebase/firestore";
-import { db } from "../../shared/firebase";
-import { claimInviteForUser, DEFAULT_ORG_ID } from "./rotaService";
+import { claimInviteForUser, DEFAULT_ORG_ID, subscribeMember } from "./rotaDb";
 
 export function useOrgRole(currentUser, orgId = DEFAULT_ORG_ID) {
   const [member, setMember] = useState(null);
@@ -15,14 +13,14 @@ export function useOrgRole(currentUser, orgId = DEFAULT_ORG_ID) {
     }
 
     let cancelled = false;
-    const memberRef = doc(db, "orgs", orgId, "members", currentUser.uid);
 
-    const unsub = onSnapshot(
-      memberRef,
-      async (snap) => {
-        if (snap.exists()) {
+    const unsub = subscribeMember(
+      orgId,
+      currentUser.uid,
+      async (found) => {
+        if (found) {
           if (!cancelled) {
-            setMember({ id: snap.id, ...snap.data() });
+            setMember(found);
             setLoading(false);
           }
           return;

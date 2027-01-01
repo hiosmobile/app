@@ -8,7 +8,7 @@ import {
   hasShiftOverlap,
   publishWeekShifts,
   upsertShift,
-} from "../rotaService";
+} from "../rotaDb";
 
 const EMPTY_FORM = {
   id: null,

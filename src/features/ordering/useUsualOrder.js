@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "../../shared/firebase";
 import { useAuth } from "../../shared/AuthContext";
+import { readOrders } from "./orderingDb";
 
 const signature = (items) =>
   items
@@ -38,16 +37,8 @@ export function useUsualOrder(enabled = true) {
 
     const load = async () => {
       try {
-        let orders = [];
-        if (currentUser?.email) {
-          const snapshot = await getDocs(
-            query(
-              collection(db, "restaurant_orders"),
-              where("email", "==", currentUser.email)
-            )
-          );
-          orders = snapshot.docs.map((d) => d.data());
-        }
+        const email = currentUser?.email;
+        const orders = email ? await readOrders(email) : [];
         if (active) {
           setState({ usual: findUsual(orders), loading: false, error: false });
         }
