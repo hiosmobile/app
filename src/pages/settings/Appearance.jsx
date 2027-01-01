@@ -27,7 +27,8 @@ const landscapeThemes = [
   { value: "scotland", label: "knockan crag" },
 ];
 
-// Add flower wallpaper entries once their .webp files are in assets/backgrounds/
+// Add flower wallpaper entries once their .webp files are in assets/backgrounds/,
+// with a 640px wide copy of each in assets/backgrounds/small/
 const flowerThemes = [
   { value: "rose", label: "rose" },
   { value: "roses", label: "roses" },
@@ -117,7 +118,7 @@ export default function Appearance() {
   };
 
   const getThumbnailUrl = (themeValue) => {
-    const basePath = "assets/backgrounds/";
+    const basePath = "assets/backgrounds/small/";
     let isDark = false;
 
     if (darkModePref === "dark") {

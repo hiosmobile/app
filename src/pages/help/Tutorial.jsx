@@ -1,6 +1,7 @@
 import React from "react";
 import { Card, PageHeader, Row, Col, InfoBubble } from "../../../components/HiMaterial";
-import tutorialGif from "../../assets/media/tutorial.gif";
+import tutorialVideo from "../../assets/media/tutorial.mp4";
+import { reducedMotion } from "../../utils/motion";
 
 export default function TutorialHelp() {
   return (
@@ -14,10 +15,17 @@ export default function TutorialHelp() {
       <Row className="g-1">
         <Col size={12} md={6}>
           <Card className="joinBottomLeft metro-anim-list-item delay-2" title="Navigating the main pages">
-            <img
+            <video
               className="img-fluid roundedImage mt-2"
-              src={tutorialGif}
-              alt="Navigation Tutorial Animation"
+              src={tutorialVideo}
+              width="590"
+              height="1280"
+              aria-label="Navigation tutorial animation"
+              autoPlay={!reducedMotion()}
+              controls={reducedMotion()}
+              loop
+              muted
+              playsInline
             />
           </Card>
         </Col>

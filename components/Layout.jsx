@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { BottomNav, SideRail } from "./Navigation";
 import FabMenu from "./FabMenu";
+import { ProgressDots } from "./HiMaterial";
 import TopBarWrapper from "./TopBarWrapper";
 import "./layout.css";
 
@@ -30,7 +31,9 @@ export default function Layout() {
   return (
     <div className="app-container">
       <main className="main-content">
-        <Outlet />
+        <Suspense fallback={<ProgressDots />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       <SideRail onOpenMenu={() => setIsMenuOpen(true)} />

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   HashRouter,
   Routes,
@@ -21,44 +21,50 @@ import ForgotPassword from "./pages/ForgotPassword.jsx";
 
 // Pages
 import Home from "./pages/Welcome";
-import Restaurant from "./pages/Restaurant";
-import HiCafe from "./pages/restaurant/HiCafe";
-import Breakfast from "./pages/restaurant/Breakfast";
-import CafeFiesta from "./pages/restaurant/CafeFiesta";
-import Locations from "./pages/restaurant/Locations";
-import HotelActivities from "./pages/HotelActivities";
-import HiRewards from "./pages/HiRewards.jsx";
-import Profile from "./pages/Profile.jsx";
-import MemberPass from "./pages/MemberPass.jsx";
-import { CalendarPage, UsualPage } from "./pages/TilePages.jsx";
-import WeatherPage from "./features/weather/WeatherPage.jsx";
 import { usePlaceSync } from "./features/weather/placeSync";
+import { lazyPage, loadPagesSoon } from "./utils/lazyPage";
 
-import Settings from "./pages/Settings";
-import Sync from "./pages/settings/Sync.jsx";
-import Appearance from "./pages/settings/Appearance";
-import Accessibility from "./pages/settings/Accessibility";
-import Updates from "./pages/settings/Updates.jsx";
-import About from "./pages/settings/About";
-import Privacy from "./pages/settings/Privacy";
+// Loaded when they're first opened
+const Restaurant = lazyPage(() => import("./pages/Restaurant"));
+const HiCafe = lazyPage(() => import("./pages/restaurant/HiCafe"));
+const Breakfast = lazyPage(() => import("./pages/restaurant/Breakfast"));
+const CafeFiesta = lazyPage(() => import("./pages/restaurant/CafeFiesta"));
+const Locations = lazyPage(() => import("./pages/restaurant/Locations"));
+const HotelActivities = lazyPage(() => import("./pages/HotelActivities"));
+const HiRewards = lazyPage(() => import("./pages/HiRewards.jsx"));
+const Profile = lazyPage(() => import("./pages/Profile.jsx"));
+const MemberPass = lazyPage(() => import("./pages/MemberPass.jsx"));
+const CalendarPage = lazyPage(() => import("./pages/TilePages.jsx"), "CalendarPage");
+const UsualPage = lazyPage(() => import("./pages/TilePages.jsx"), "UsualPage");
+const WeatherPage = lazyPage(() => import("./features/weather/WeatherPage.jsx"));
 
-import Help from "./pages/HelpCenter";
-import NewHelpCenter from "./pages/NewHelpCenter";
-import HelpArticle from "./pages/help/Article";
-import Tutorial from "./pages/help/Tutorial";
-import RestaurantHelp from "./pages/help/Restaurant.jsx";
-import HotelHelp from "./pages/help/Hotel.jsx";
-import AppFeedback from "./pages/help/AppFeedback.jsx";
+const Settings = lazyPage(() => import("./pages/Settings"));
+const Sync = lazyPage(() => import("./pages/settings/Sync.jsx"));
+const Appearance = lazyPage(() => import("./pages/settings/Appearance"));
+const Accessibility = lazyPage(() => import("./pages/settings/Accessibility"));
+const Updates = lazyPage(() => import("./pages/settings/Updates.jsx"));
+const About = lazyPage(() => import("./pages/settings/About"));
+const Privacy = lazyPage(() => import("./pages/settings/Privacy"));
 
-import WhatsNew from "./pages/WhatsNew.jsx";
-import FullscreenViewer from "./pages/FullscreenViewer";
+const Help = lazyPage(() => import("./pages/HelpCenter"));
+const NewHelpCenter = lazyPage(() => import("./pages/NewHelpCenter"));
+const HelpArticle = lazyPage(() => import("./pages/help/Article"));
+const Tutorial = lazyPage(() => import("./pages/help/Tutorial"));
+const RestaurantHelp = lazyPage(() => import("./pages/help/Restaurant.jsx"));
+const HotelHelp = lazyPage(() => import("./pages/help/Hotel.jsx"));
+const AppFeedback = lazyPage(() => import("./pages/help/AppFeedback.jsx"));
 
-import AdminDashboard from "./pages/AdminDashboard.jsx";
-import HiRota from "./pages/HiRota.jsx";
+const WhatsNew = lazyPage(() => import("./pages/WhatsNew.jsx"));
+const FullscreenViewer = lazyPage(() => import("./pages/FullscreenViewer"));
+
+const AdminDashboard = lazyPage(() => import("./pages/AdminDashboard.jsx"));
 
 function AppRoutes() {
   const { currentUser } = useAuth();
   usePlaceSync();
+
+  const isMember = Boolean(currentUser?.emailVerified);
+  useEffect(() => (isMember ? loadPagesSoon() : undefined), [isMember]);
 
   // =========================================
   // UNAUTHENTICATED FLOW

@@ -9,7 +9,7 @@ import {
   PageHeader
 } from "../../../components/HiMaterial";
 
-import BaristaBanner from "../../assets/pics/barista.png";
+import BaristaBanner from "../../assets/pics/barista.webp";
 
 export default function CafeFiesta() {
   const navigate = useNavigate();
