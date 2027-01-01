@@ -1,3 +1,109 @@
+/* components/profileHeader.css */
+.hios-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+}
+
+.hios-profile-photo {
+  position: relative;
+  flex: 0 0 auto;
+  width: 104px;
+  height: 104px;
+  padding: 0;
+  border: 0;
+  background: var(--primary);
+  color: var(--onPrimary);
+  overflow: hidden;
+}
+
+.hios-profile-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Initials, when there's no photo */
+.hios-profile-photo > strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: var(--text-number);
+  font-weight: 200;
+}
+
+.hios-profile-photo .material-symbols-sharp {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 4px;
+  background: var(--primary);
+  color: var(--onPrimary);
+  font-size: var(--icon-small);
+}
+
+.hios-profile-photo:focus-visible {
+  outline: 3px solid var(--onSurface);
+  outline-offset: 2px;
+}
+
+.hios-profile-name {
+  min-width: 0;
+}
+
+.card .hios-profile-name h2 {
+  margin: 0;
+  color: inherit !important;
+  font-size: var(--text-heading);
+  font-weight: 200;
+  line-height: 1.15;
+  text-transform: lowercase;
+  overflow-wrap: anywhere;
+}
+
+.hios-profile-name p {
+  margin: 6px 0 0;
+  font-size: var(--text-note);
+  overflow-wrap: anywhere;
+}
+
+/* Three flat tiles, like the small ones on the home page */
+.hios-profile-actions {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.hios-profile-actions button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 84px;
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  background: color-mix(in srgb, var(--onSurface) 8%, transparent);
+  color: inherit;
+  font-size: var(--text-note);
+  text-align: left;
+  text-transform: lowercase;
+}
+
+.hios-profile-actions .material-symbols-sharp {
+  color: var(--primary);
+}
+
+.hios-profile-actions button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
 /* styles.css */
 .ripple-button {
     position: relative;
@@ -61,6 +167,18 @@
     position: static;
     animation: none;
   }
+}
+
+/* The same, for "Reduce motion" in Ease of access */
+body.reduce-motion .hios-progress {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+body.reduce-motion .hios-progress span {
+  position: static;
+  animation: none !important;
 }
 /* Color Variables */
 :root {
@@ -351,55 +469,79 @@ body.theme-dark.background-off .app-container {
     }
 }
 
-/* Top App Bar Styling */
+/* Back bar: the desktop nav bar the other way round, with its square first */
+.top-bar-dock {
+    position: fixed;
+    top: calc(10px + var(--statusbar-pad));
+    left: 50%;
+    z-index: 1000;
+    display: flex;
+    gap: 4px;
+    width: calc(100% - 16px);
+    max-width: 1108px;
+    transform: translateX(-50%);
+}
+
 .top-app-bar {
-    background-color: color-mix(in srgb, var(--surface) 85%, transparent);
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    height: 50px;
+    padding: 0 14px;
+    border: 1px solid var(--glass-border);
+    background-color: var(--glass-tint);
     backdrop-filter: blur(24px) saturate(180%);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
+    color: var(--onSurface);
+    isolation: isolate;
+}
+
+.top-app-bar > .material-symbols-sharp {
     color: var(--primary);
-    display: flex;
-    align-items: center;
-    border: 1px solid var(--glass-border);
-    z-index: 1000;
-    flex-shrink: 0;
-    transition: all 0.3s ease;
-}
-
-.back-button {
-    background-color: var(--primary);
-    border: none;
-    color: var(--onPrimary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 0px;
-    transition: all 0.2s ease;
-}
-
-.back-button:hover {
-    background-color: var(--secondary);
-
-    .material-symbols-sharp {
-        color: var(--onSecondary);
-    }
-}
-
-.back-button:active {
-    transform: scale(0.9);
-}
-
-.back-button .material-symbols-sharp {
-    margin-left: 10px; /* Optically centers the back arrow */
 }
 
 .top-bar-title {
-    font-size: var(--text-title);
-    font-weight: 400; /* Bolder, premium look */
-    color: var(--primary); /* Ties into your app's theme */
     margin: 0;
+    overflow: hidden;
+    color: inherit;
+    font-size: var(--text-title);
+    font-weight: 300;
+    text-overflow: ellipsis;
+    text-transform: lowercase;
+    white-space: nowrap;
+}
+
+.top-app-bar.back-button {
+    flex: 0 0 50px;
+    padding: 4px;
+    cursor: pointer;
+    transition: transform 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.back-button > .material-symbols-sharp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background-color: var(--primary);
+    color: var(--onPrimary);
+}
+
+.back-button:hover > .material-symbols-sharp {
+    background-color: color-mix(in srgb, var(--primary) 85%, var(--onPrimary));
+}
+
+.back-button:active {
+    transform: scale(0.95);
+}
+
+.back-button:focus-visible {
+    outline: 2px solid var(--onSurface);
+    outline-offset: 2px;
 }
 
 .top-bar-wrapper-container {
@@ -422,31 +564,6 @@ body.theme-dark.background-off .app-container {
 
     .top-bar-wrapper-container {
         padding-top: calc(40px + var(--statusbar-pad));
-    }
-
-    .top-app-bar {
-        position: fixed;
-        top: calc(
-            10px + var(--statusbar-pad)
-        ); /* Slightly more top breathing room */
-        left: 50%;
-        transform: translateX(-50%);
-        height: 50px; /* Fixed height for uniformity */
-        width: calc(100% - 12px);
-        padding: 0 24px;
-        justify-content: center;
-        border-radius: 0px;
-        z-index: 1000;
-    }
-
-    .top-app-bar > * {
-        z-index: 1;
-    }
-
-    .top-bar-wrapper-container .back-button {
-        position: absolute;
-        left: 4px;
-        margin: 0;
     }
 
     .main-content,
@@ -483,32 +600,20 @@ body.theme-dark.background-off .app-container {
         padding-top: 0 !important;
     }
 
-    .top-bar-wrapper-container .top-app-bar {
-        position: fixed;
+    .top-bar-dock {
         top: calc(12px + var(--statusbar-pad));
-        left: 50%;
-        transform: translateX(-50%);
-        height: 50px;
         width: calc(100% - 32px);
-        max-width: 1108px;
-        padding: 0 24px;
-        justify-content: center;
-        border-radius: 0px;
-        z-index: 1000;
-    }
-
-    .top-bar-wrapper-container .top-app-bar > * {
-        z-index: 1;
-    }
-
-    .top-bar-wrapper-container .back-button {
-        position: absolute;
-        left: 4px;
-        margin: 0;
     }
 
     .top-bar-wrapper-container .main-content {
         padding-top: 0;
+    }
+}
+
+/* The nav bar is wider here too */
+@media (min-width: 600px) and (max-width: 767px) {
+    .top-bar-dock {
+        width: calc(100% - 20px);
     }
 }
 
@@ -2175,6 +2280,259 @@ body.high-contrast :is(.hios-splash, .hios-pass) {
 .hios-bookings-status.is-approved {
   color: var(--primary);
   font-weight: 700;
+}
+/* src/features/weather/weather.css */
+.hios-weather {
+  text-align: left;
+}
+
+.hios-weather h3 {
+  margin: 0 0 16px;
+  font-size: var(--text-title);
+  font-weight: 300;
+}
+
+.hios-weather ol,
+.hios-weather ul,
+.hios-weather dl,
+.hios-weather dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hios-weather .col-md-6 > .card {
+  height: 100%;
+}
+
+/* Right now: a solid accent tile. The card itself keeps the glass. */
+.hios-weather-now .card-body {
+  background: var(--primary);
+  color: var(--onPrimary);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.hios-weather .hios-weather-now h2,
+.hios-weather .hios-weather-now p {
+  margin: 0;
+  color: inherit !important; /* headings in cards are usually the accent colour */
+  text-transform: lowercase;
+}
+
+body.high-contrast .hios-weather .hios-weather-now h2 {
+  color: var(--onPrimary) !important;
+  -webkit-text-fill-color: var(--onPrimary) !important;
+}
+
+.hios-weather-now h2 {
+  font-size: var(--text-heading);
+  font-weight: 200;
+  overflow-wrap: anywhere;
+}
+
+.hios-weather-big {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 32px;
+  font-size: var(--text-display);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.hios-weather-big .material-symbols-sharp {
+  font-size: inherit;
+  font-variation-settings: "FILL" 0, "wght" 200, "opsz" 48;
+  letter-spacing: 0;
+}
+
+.hios-weather .hios-weather-now .hios-weather-sky {
+  margin: 8px 0 4px;
+  font-size: var(--text-control);
+  font-weight: 300;
+}
+
+/* Details */
+.hios-weather-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  height: 100%;
+}
+
+.hios-weather-facts > div {
+  display: flex;
+  flex-direction: column;
+  min-height: 92px;
+  padding: 12px;
+  background: color-mix(in srgb, var(--onSurface) 8%, transparent);
+}
+
+.hios-weather-facts dt {
+  font-size: var(--text-note);
+  font-weight: 400;
+}
+
+.hios-weather-facts dd {
+  margin-top: auto;
+  font-size: var(--text-note);
+}
+
+.hios-weather-facts strong {
+  display: block;
+  font-size: var(--text-heading);
+  font-weight: 200;
+  line-height: 1.2;
+}
+
+.hios-weather-facts strong small {
+  font-size: var(--text-body);
+  font-weight: 400;
+}
+
+/* Hour by hour */
+.hios-weather .hios-weather-hours {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+}
+
+.hios-weather-hours:focus-visible {
+  outline: 2px solid currentColor;
+}
+
+.hios-weather-hours li {
+  display: flex;
+  flex: 1 0 56px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.hios-weather-bar {
+  width: 100%;
+  background: var(--primary);
+}
+
+.hios-weather-hours small,
+.hios-weather-hours strong {
+  font-size: var(--text-note);
+  font-weight: 400;
+}
+
+.hios-weather-hours li:first-child strong {
+  font-weight: 700;
+}
+
+.hios-weather .hios-weather-key {
+  margin: 12px 0 0;
+  font-size: var(--text-note);
+}
+
+.hios-weather .hios-weather-key a {
+  color: inherit;
+}
+
+/* The week */
+.hios-weather-week li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 2.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+}
+
+.hios-weather-week li + li {
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.hios-weather-week .material-symbols-sharp {
+  font-size: var(--icon-tile-small);
+}
+
+.hios-weather-day strong {
+  display: block;
+  font-size: var(--text-control);
+  font-weight: 300;
+  text-transform: lowercase;
+}
+
+.hios-weather-day span {
+  font-size: var(--text-note);
+}
+
+.hios-weather-low,
+.hios-weather-high {
+  font-size: var(--text-title);
+}
+
+.hios-weather-low {
+  text-align: right;
+}
+
+.hios-weather-range {
+  position: relative;
+  height: 8px;
+  background: color-mix(in srgb, var(--onSurface) 12%, transparent);
+}
+
+.hios-weather-range span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 8px;
+  background: var(--primary);
+}
+
+/* No room for the bar beside the day on a phone */
+@media (max-width: 575.98px) {
+  .hios-weather-week li {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .hios-weather-range {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+/* Places found */
+.hios-weather .hios-weather-places {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.hios-weather-places button {
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  background: color-mix(in srgb, var(--onSurface) 8%, transparent);
+  color: inherit;
+  text-align: left;
+}
+
+.hios-weather-places button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.hios-weather-places strong {
+  display: block;
+  font-size: var(--text-title);
+  font-weight: 400;
+}
+
+.hios-weather-places span {
+  font-size: var(--text-note);
 }
 /* src/pages/help/help.css */
 /* Built from the app's usual cards and buttons; this is only what they lack */
@@ -6129,6 +6487,32 @@ input:checked + .slider {
 input:checked + .slider:before {
     background-color: var(--onPrimary);
     transform: translateX(36px);
+}
+
+/* === SEC: EASE OF ACCESS === */
+.switch input:focus-visible + .slider {
+    outline: 2px solid var(--onSurface);
+    outline-offset: 2px;
+}
+
+body.bold-text *:not(.material-symbols-sharp) {
+    font-weight: 650 !important;
+}
+
+body.underline-links main a {
+    text-decoration: underline !important;
+}
+
+/* Jumps to the end of each movement, so nothing waits for one that never runs */
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
 }
 
 /* === SEC: HIGH CONTRAST & GOOGLE SIGN-IN === */
